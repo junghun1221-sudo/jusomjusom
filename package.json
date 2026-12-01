@@ -1,0 +1,22 @@
+{
+  "name": "jusom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "주섬주섬 - 나만의 취향 수집첩 (안드로이드 앱)",
+  "scripts": {
+    "sync-web": "node scripts/sync-web.mjs",
+    "icons": "capacitor-assets generate --android",
+    "sync": "cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "8.6.2"
+  }
+}
