@@ -1,0 +1,14 @@
+{
+  "appId": "com.jusomjusom.app",
+  "appName": "주섬주섬",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#EFEBF7"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
