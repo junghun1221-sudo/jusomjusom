@@ -1,0 +1,41 @@
+# 플레이 스토어에 올릴 "출시용 AAB"를 만들어 줘요. (Actions 탭에서 직접 실행)
+# 먼저 저장소 Settings → Secrets and variables → Actions 에 아래 4개를 등록해야 해요.
+#   JUSOM_KEYSTORE_BASE64   : 서명 키(.jks)를 base64로 바꾼 글자
+#   JUSOM_KEYSTORE_PASSWORD : 키 저장소 비밀번호
+#   JUSOM_KEY_ALIAS         : 키 별칭(alias)
+#   JUSOM_KEY_PASSWORD      : 키 비밀번호
+name: 출시용 AAB 만들기
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: node scripts/prepare-android.mjs
+      - name: 서명 키 준비
+        run: echo "${{ secrets.JUSOM_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/jusom.jks"
+      - name: AAB 만들기
+        working-directory: android
+        env:
+          JUSOM_KEYSTORE_PATH: ${{ runner.temp }}/jusom.jks
+          JUSOM_KEYSTORE_PASSWORD: ${{ secrets.JUSOM_KEYSTORE_PASSWORD }}
+          JUSOM_KEY_ALIAS: ${{ secrets.JUSOM_KEY_ALIAS }}
+          JUSOM_KEY_PASSWORD: ${{ secrets.JUSOM_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jusom-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab

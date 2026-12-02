@@ -1,3 +1,5 @@
+# 깃허브에 올리면 자동으로 "테스트용 APK"를 만들어 줘요.
+# Actions 탭 → 가장 최근 실행 → 맨 아래 Artifacts 의 jusom-test-apk 를 내려받으면 돼요.
 name: 테스트용 APK 만들기
 on:
   push:

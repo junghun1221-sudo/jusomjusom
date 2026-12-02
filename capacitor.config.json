@@ -3,7 +3,7 @@
   "appName": "주섬주섬",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#EFEBF7"
+    "backgroundColor": "#FAF8FC"
   },
   "plugins": {
     "SystemBars": {
