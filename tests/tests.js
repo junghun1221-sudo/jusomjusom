@@ -309,6 +309,22 @@ T("2차 · 수집품을 고르면 이름과 크기·디자인 변경·보관함�
   ["크기", "디자인 변경", "보관함으로"].forEach(l => ok(btn(l, p), l));
   ok($1("#main .ssel"), "점선 테두리");
 });
+T("2차 · 수집품은 선반 바닥에 붙어 있어요", async () => {
+  await loadSamples(); await toShelf();
+  const row = $1("#main .shelfwall .srow"); ok(row, "선반 줄");
+  eq(W().getComputedStyle(row).alignItems, "flex-end", "아래 맞춤");
+});
+T("2차 · 빈자리에 저절로 놓인 소품도 꾸미기에서 옮기고 치울 수 있어요", async () => {
+  await loadSamples(); await toShelf();
+  const autoN = $$("#main .deco").length; ok(autoN > 0, "자동 소품이 보임");
+  await clickText("꾸미기"); await wait(() => inEdit(), 2000, "꾸미기 모드");
+  eq(sProps().length, autoN, "진짜 소품으로 바뀜");
+  sProps()[0].click(); await sleep(120);
+  await clickText("치우기", $1(".spanel")); eq(sProps().length, autoN - 1, "하나 치움");
+  await done();
+  eq($$("#main .deco").length, 0, "자동 소품이 다시 생기지 않음");
+  eq($$("#main .pobj").length, autoN - 1, "남은 소품 그대로");
+});
 T("2차 · 보관함으로 넣어도 기록은 그대로이고, 다시 진열할 수 있어요", async () => {
   await enterShelfEdit();
   const id = sItems()[0].dataset.id; sItems()[0].click(); await sleep(80);
@@ -337,14 +353,14 @@ T("2차 · 선반을 더하고, 다른 선반으로 끌어 옮겨요", async () 
   eq($$("#main .ushelf").length, 2, "선반 두 개 표시");
 });
 T("2차 · 소품을 놓고 저장하면 다시 열어도 남아 있어요", async () => {
-  await enterShelfEdit();
+  await enterShelfEdit(); const base = sProps().length;
   await clickText("소품", $1("#etool")); $1('[data-pk="bear"]').click(); await sleep(120);
-  eq(sProps().length, 1, "곰인형 놓임");
+  eq(sProps().length, base + 1, "곰인형 놓임");
   await clickText("크기", $1(".spanel")); await clickText("크게", $1("#sheet"));
-  await done(); eq(sProps().length, 1, "꾸미기 뒤에도 보임");
+  await done(); eq(sProps().length, base + 1, "꾸미기 뒤에도 보임");
   await boot({ fresh: false, hash: "shelf" }); await sleep(200);
-  eq(sProps().length, 1, "다시 연 뒤에도 보임");
-  const st = await readStore(); const p = Object.values(st.looks.shelf.props)[0]; eq(p.kind, "bear", "종류"); eq(p.size, "big", "크기");
+  eq(sProps().length, base + 1, "다시 연 뒤에도 보임");
+  const st = await readStore(); const p = Object.values(st.looks.shelf.props).find(x => x.kind === "bear") || {}; eq(p.kind, "bear", "종류"); eq(p.size, "big", "크기");
 });
 T("2차 · 취소하면 꾸미기 전으로 돌아가요", async () => {
   await enterShelfEdit();
@@ -437,7 +453,7 @@ T("3차 · 진열장에서는 책등·책 표지·양장본을 고를 수 있어
 async function openTheme() { await loadSamples(); await toShelf(); $1("#tierBtn").click(); await wait(() => $1("#thPrev"), 1500, "테마 화면"); }
 T("4차 · 테마 6가지가 있고, 고르면 미리보기가 바뀌고, 적용하면 다시 열어도 남아요", async () => {
   await openTheme();
-  eq($$("#sheet [data-thm]").length, 6, "테마 수");
+  eq($$("#sheet .tgrid")[0].querySelectorAll("[data-thm]").length, 6, "기본 테마 수");
   $1('#sheet [data-thm="walnut"]').click(); await sleep(60);
   ok(/walnut/.test($1("#thPrev").dataset.th), "미리보기 바뀜");
   await clickText("적용하기", $1("#sheet"));
@@ -462,13 +478,13 @@ T("4차 · 직접 꾸미기 설정이 저장되고, 도감에는 영향이 없�
   $1('.tab[data-v="dogam"]').click(); await sleep(120); ok(!$1("#main").dataset.th, "도감에는 테마 없음");
 });
 T("4차 · 테마를 바꿔도 배치·크기·소품은 그대로예요", async () => {
-  await enterShelfEdit();
+  await enterShelfEdit(); const base = sProps().length;
   await clickText("소품", $1("#etool")); $1('[data-pk="clock"]').click(); await sleep(80);
   const id = sItems()[2].dataset.id; sItems()[2].click(); await sleep(60); await clickText("크기", $1(".spanel")); await clickText("작게", $1("#sheet"));
   await done();
   const before = sItems().map(b => b.dataset.id).join(",");
   $1("#tierBtn").click(); await wait(() => $1("#thPrev")); $1('#sheet [data-thm="lavender"]').click(); await clickText("적용하기", $1("#sheet"));
-  eq(sItems().map(b => b.dataset.id).join(","), before, "순서 그대로"); eq(sProps().length, 1, "소품 그대로");
+  eq(sItems().map(b => b.dataset.id).join(","), before, "순서 그대로"); eq(sProps().length, base + 1, "소품 그대로");
   const st = await storeAfterSave(); eq(st.looks.shelf.items[id].size, "small", "크기 그대로");
 });
 
@@ -521,14 +537,130 @@ T("모아보기 · 기록에 장르와 페이지를 적으면 저장되고, 페�
   ok(e, "저장됨"); eq(e.genre, "에세이, 시", "장르"); eq(e.pages, 180, "페이지");
 });
 
+/* ---------- 설정 ---------- */
+async function toMore() { await loadSamples(); W().location.hash = "more"; await wait(() => $1("#main .guide"), 2000, "설정"); await sleep(80); }
+T("설정 · 이모지와 '앱처럼 쓰기'가 없고, 책 모양은 한 줄, 사용 안내가 항목별로 정리돼요", async () => {
+  await toMore();
+  const t = $1("#main").textContent;
+  ok(!/\p{Extended_Pictographic}/u.test(t), "설정에 이모지 없음");
+  ok(!/앱처럼 쓰기/.test(t), "앱처럼 쓰기 없음");
+  ok(!$1("#newEmo"), "새 종류 이모지 입력칸 없음");
+  const row = $$("#main .prow").find(r => /원목 책장의 책/.test(r.textContent));
+  ok(row && row.offsetHeight < 56, "책등/앞표지가 한 줄");
+  ok($$("#main .guide li").length >= 8, "사용 안내 항목 8개 이상");
+  ok(/앱 정보/.test(t) && /버전/.test(t), "앱 정보");
+});
+T("설정 · 종류마다 기록 항목과 숫자 칸을 정하면 담기 화면과 통계가 따라 바뀌어요", async () => {
+  await toMore();
+  setInput($1("#newName"), "러닝"); $1("#addCat").click(); await sleep(250);
+  const nb = $$("#main [data-cfld]").find(b => b.textContent.includes("러닝")); ok(nb, "기록 항목 버튼"); nb.click();
+  await wait(() => $1("#cfSave"), 2000, "기록 항목 화면");
+  $1('#sheet [data-cn="own"]').click(); setInput($1("#cfLab"), "거리"); setInput($1("#cfUnit"), "km");
+  $1('#sheet [data-cf="genre"]').click(); $1('#sheet [data-cf="rating"]').click(); setInput($1("#cfCount"), "번");
+  ok(/월별 거리 \(km\) 합계/.test($1("#cfPrev").textContent), "미리 보기");
+  $1("#cfSave").click(); await sleep(250);
+  const st0 = await readStore(); const cl = st0.cats || (st0.profile && st0.profile.cats) || []; const c = cl.find(x => x.name === "러닝");
+  ok(c, "종류 저장"); if (c) { eq(c.num && c.num.label, "거리", "숫자 칸 저장"); eq(c.fields && c.fields.genre, false, "장르 끔"); eq(c.count, "번", "세는 단위"); }
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent === "러닝").click(); await sleep(50);
+  ok($1("#fGenreF").hidden && $1("#fRateF").hidden, "장르·별점 칸 숨김");
+  ok(!$1("#fPagesF").hidden && /거리 \(km\)/.test($1("#fPagesL").textContent), "거리 칸");
+  setInput($1("#fTitle"), "한강 러닝"); setInput($1("#fPages"), "5.2"); $1("#fSave").click(); await sleep(500);
+  const fb = $1("#found button"); if (fb && !$1("#found").hidden) { fb.click(); await sleep(150); }
+  const st = await storeAfterSave(); const e = st.entries.find(x => x.title === "한강 러닝"); ok(e, "저장됨"); eq(e.pages, 5.2, "소수 거리");
+  W().location.hash = "stats"; await wait(() => $1("#statCard"), 2000, "모아보기");
+  [...$$("#statCard .stabs [data-sc]")].find(b => b.textContent === "러닝").click(); await sleep(150);
+  const t = $1("#statCard").textContent;
+  ok(/월별 거리 \(km\)/.test(t) && /거리 합계/.test(t), "거리 통계");
+  ok(!/장르/.test(t) && !/평균 별점/.test(t), "꺼 둔 칸 통계 없음");
+  ok(/1번/.test(t), "세는 단위");
+});
+T("설정 · 달력 시작 요일을 월요일로 바꾸면 달력이 월요일부터 시작해요", async () => {
+  await toMore();
+  $1('#main [data-wstart="1"]').click(); await sleep(80);
+  W().location.hash = "calendar"; await wait(() => $1(".wds"), 2000, "달력");
+  eq($1(".wds span").textContent, "월", "첫 칸");
+  const d1 = $1('.day[data-d$="-01"]'); const dow = new Date(d1.dataset.d + "T00:00").getDay();
+  eq([...d1.parentNode.children].indexOf(d1), (dow + 6) % 7, "1일 위치");
+  W().location.hash = "more"; await sleep(120); $1('#main [data-wstart="0"]').click(); await sleep(60);
+});
+T("설정 · '앱을 열면'을 진열장으로 정하면 다음에 진열장으로 열려요", async () => {
+  await toMore();
+  $1('#main [data-start="shelf"]').click(); await sleep(80);
+  await boot({ fresh: false, hash: "" });
+  ok(/진열장/.test($1("#head h1").textContent), "진열장으로 열림");
+  W().localStorage.removeItem("jusom-pref-start");
+});
+
+T("설정 · 종류의 대표 색을 바꾸면 저장되고, 취소하면 그대로예요", async () => {
+  await toMore();
+  ok($$("#main .catrow").every(r => r.offsetHeight < 60), "종류 줄이 한 줄");
+  $1('#main .btn[data-ccol="book"]').click(); await sleep(120);
+  $1('#sheet [data-cc="#D06A5A"]').click(); await sleep(40); $1("#ccCancel").click(); await sleep(150);
+  let st = await storeAfterSave(); ok(!st.cats || (st.cats.find(c => c.id === "book") || {}).color !== "#D06A5A", "취소하면 안 바뀜");
+  $1('#main .btn[data-ccol="book"]').click(); await sleep(120);
+  $1('#sheet [data-cc="#5E8FC2"]').click(); await sleep(40); $1("#ccSave").click(); await sleep(150);
+  st = await storeAfterSave(); eq(st.cats.find(c => c.id === "book").color, "#5E8FC2", "저장된 색");
+  ok(/94, 143, 194/.test($1('#main .cic[data-ccol="book"]').style.background), "목록에도 새 색");
+});
+
+/* ---------- 디자인 확장 · 테마 확장 · 진열장 사진 ---------- */
+async function openDesignFromDogam(i) {
+  $$("#main .jitem [data-id]")[i].click(); await wait(() => $1("#dDesign"), 2000, "기억 보기");
+  $1("#dDesign").click(); await wait(() => $1("#dgApply"), 2000, "디자인 화면");
+}
+T("디자인 · 종이 질감, 스티커, 입체 효과를 고르면 미리보기와 도감에 보이고 저장돼요", async () => {
+  await loadSamples();
+  const id = $$("#main .jitem [data-id]")[0].dataset.id;
+  await openDesignFromDogam(0);
+  $1('#sheet [data-tx="kraft"]').click(); $1('#sheet [data-stk="star"]').click(); $1('#sheet [data-sp="bl"]').click(); $1('#sheet [data-fx="holo"]').click(); await sleep(60);
+  ok($1("#dgPrev .dtx") && $1("#dgPrev .dstk-star.sp-bl") && $1("#dgPrev .dgl"), "미리보기에 질감·스티커·광택");
+  $1("#dgApply").click(); await sleep(200);
+  const card = $1('#main [data-id="' + id + '"]');
+  ok(card.classList.contains("d-tx-kraft") && card.classList.contains("d-fx-holo"), "도감 카드에 질감·효과");
+  ok($1(".dstk-star", card), "도감 카드에 스티커");
+  const st = await storeAfterSave(); const d = st.looks.dogam.items[id].design;
+  eq(d.tex, "kraft", "질감 저장"); eq(d.stk, "star", "스티커 저장"); eq(d.stkPos, "bl", "스티커 위치"); eq(d.fx, "holo", "효과 저장");
+});
+T("디자인 · 진열장에서도 스티커가 붙고, 이상한 값은 저장할 때 걸러져요", async () => {
+  await loadSamples(); await toShelf();
+  const b = $1("#main [data-sid^='e:']"); const id = b.dataset.id; b.click(); await wait(() => $1("#dDesign"), 2000, "기억 보기");
+  $1("#dDesign").click(); await wait(() => $1("#dgApply"), 2000, "디자인 화면");
+  $1('#sheet [data-stk="crown"]').click(); $1('#sheet [data-fx="lift"]').click(); $1("#dgApply").click(); await sleep(200);
+  ok($1('#main [data-id="' + id + '"] .dstk-crown'), "진열장 수집품에 스티커");
+  ok($1('#main [data-id="' + id + '"]').classList.contains("d-fx-lift"), "띄우기 효과");
+  const st = await storeAfterSave(); eq(st.looks.shelf.items[id].design.stk, "crown", "진열장 디자인 저장");
+  ok(!$1("#main .deco") || !/\p{Extended_Pictographic}/u.test($1("#main").textContent), "진열장 장식에 이모지 없음");
+});
+T("테마 · 계절·스페셜 테마가 묶여 보이고, 고르면 장식 무늬가 진열장에 깔려요", async () => {
+  await loadSamples(); await toShelf();
+  $1("#tierBtn").click(); await wait(() => $1("#thApply"), 2000, "테마 화면");
+  const groups = $$("#sheet .tgh").map(x => x.textContent);
+  ok(groups.some(g => /계절/.test(g)) && groups.some(g => /스페셜/.test(g)), "계절·스페셜 묶음");
+  ok($$("#sheet [data-thm]").length >= 14, "테마 14가지 이상");
+  ok($1("#sheet .nowtag"), "이번 계절 표시");
+  $1('#sheet [data-thm="starry"]').click(); await sleep(60); $1("#thApply").click(); await sleep(200);
+  const m = $1("#main"); ok(/svg/.test(m.style.getPropertyValue("--th-deco")), "장식 무늬 변수");
+  ok(/starry/.test(m.dataset.th) && /dark/.test(m.dataset.th), "어두운 테마 표시");
+  const st = await storeAfterSave(); eq(st.looks.theme.id, "starry", "테마 저장");
+});
+T("진열장 사진 · 사진으로 남기기를 누르면 미리보기 이미지가 만들어져요", async () => {
+  await loadSamples(); await toShelf();
+  $1("#shotBtn").click();
+  const img = await wait(() => $1("#shotPrev img"), 8000, "진열장 사진");
+  await img.decode();
+  ok(img.naturalWidth > 300 && img.naturalHeight > 300, "사진 크기 " + img.naturalWidth + "x" + img.naturalHeight);
+  ok(btn("저장하기", $1("#sheet")), "저장하기 버튼");
+});
+
 /* ---------- 통합 확인 ---------- */
 T("통합 · 책장 종류 4가지 모두에서 꾸민 진열장이 오류 없이 그려져요", async () => {
-  await enterShelfEdit();
+  await enterShelfEdit(); const base = sProps().length;
   await clickText("소품", $1("#etool")); $1('[data-pk="frame"]').click(); await sleep(60); await done();
   for (const t of ["glass", "gallery", "museum", "wood"]) {
     $1("#tierBtn").click(); await wait(() => $1("#thPrev"));
     const b = $1('#sheet [data-tier="' + t + '"]'); ok(b, t + " 고르기"); b.click(); await sleep(150);
-    ok(sItems().length >= 20, t + " 진열 수"); ok(sProps().length === 1, t + " 소품");
+    ok(sItems().length >= 20, t + " 진열 수"); ok(sProps().length === base + 1, t + " 소품");
   }
 });
 T("통합 · 수집품 300개에서도 도감과 진열장이 빨리 열려요", async () => {

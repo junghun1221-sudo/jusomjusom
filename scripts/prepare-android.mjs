@@ -34,5 +34,10 @@ if (!g.includes("JUSOM_KEYSTORE_PATH")) {
 }
 writeFileSync(gradlePath, g);
 
+// 설정 → 앱 정보에 보이는 버전도 package.json과 맞춰요.
+const htmlPath = "www/index.html";
+const html = readFileSync(htmlPath, "utf8");
+writeFileSync(htmlPath, html.replace(/const APP_VERSION="[^"]*"/, `const APP_VERSION="${pkg.version}"`));
+
 run("npx cap sync android");
 console.log("안드로이드 프로젝트 준비 끝!");
