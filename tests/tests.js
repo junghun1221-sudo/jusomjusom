@@ -1,0 +1,583 @@
+/* 주섬주섬 자동 확인 — 브라우저만으로 돌아가는 작은 테스트 모음
+   tests/serve.ps1로 저장소 루트를 띄운 뒤 /tests/harness.html을 열고 "전체 실행"을 누르면 돼요.
+   결과는 window.__results 에도 남아요. */
+"use strict";
+const F = document.getElementById("f");
+const W = () => F.contentWindow, D = () => F.contentDocument;
+const $$ = (s, root) => [...(root || D()).querySelectorAll(s)];
+const $1 = (s, root) => (root || D()).querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let errs = [];
+
+async function wait(fn, ms = 4000, what = "조건") {
+  const t0 = Date.now();
+  for (;;) {
+    let v; try { v = fn(); } catch (e) { v = null; }
+    if (v) return v;
+    if (Date.now() - t0 > ms) throw new Error(what + " 기다리다 시간 초과");
+    await sleep(40);
+  }
+}
+function clearStore() {
+  return new Promise(res => {
+    try { localStorage.clear(); } catch (e) {}
+    const r = indexedDB.deleteDatabase("jusom");
+    r.onsuccess = r.onerror = r.onblocked = () => res();
+  });
+}
+async function boot(opt = {}) {
+  const { fresh = true, hash = "dogam" } = opt;
+  F.src = "about:blank"; await sleep(30);
+  if (fresh) await clearStore();
+  await new Promise(res => { F.onload = res; F.src = "/www/index.html#" + hash; });
+  const w = W();
+  w.addEventListener("error", e => errs.push(String(e.message)));
+  w.addEventListener("unhandledrejection", e => errs.push("rej: " + String(e.reason && (e.reason.message || e.reason))));
+  const ce = w.console.error; w.console.error = function () { errs.push([...arguments].join(" ")); ce.apply(w.console, arguments); };
+  await wait(() => $1("#main") && $1("#main").children.length, 4000, "첫 화면");
+  await sleep(150);
+}
+function btn(text, root) {
+  return $$("button", root).find(b => b.offsetParent !== null && b.textContent.replace(/\s+/g, " ").trim().includes(text));
+}
+async function clickText(text, root) { const b = await wait(() => btn(text, root), 3000, "'" + text + "' 버튼"); b.click(); await sleep(80); return b; }
+function readStore() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("jusom", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => {
+      try {
+        const q = r.result.transaction("kv").objectStore("kv").get("memory-box-v1");
+        q.onsuccess = () => { r.result.close(); const v = q.result; res(v ? (typeof v === "string" ? JSON.parse(v) : v) : null); };
+        q.onerror = () => rej(q.error);
+      } catch (e) { r.result.close(); res(null); }
+    };
+    r.onerror = () => rej(r.error);
+  });
+}
+async function storeAfterSave() { await sleep(250); return readStore(); }
+function eq(a, b, msg) { if (a !== b) throw new Error((msg || "값") + ": 기대 " + JSON.stringify(b) + ", 실제 " + JSON.stringify(a)); }
+function ok(v, msg) { if (!v) throw new Error(msg || "확인 실패"); }
+async function loadSamples() {
+  await boot();
+  await clickText("샘플로 먼저 둘러보기");
+  await wait(() => $$("#main [data-id]").length >= 20, 5000, "샘플 카드");
+  await sleep(200);
+}
+function cards() { return $$("#main .jitem [data-id]"); }
+function setInput(el, v) { el.value = v; el.dispatchEvent(new (W().Event)("input", { bubbles: true })); }
+function pointer(el, type, x, y, extra) {
+  const r = el.getBoundingClientRect();
+  const o = Object.assign({ bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x == null ? r.left + r.width / 2 : x, clientY: y == null ? r.top + r.height / 2 : y }, extra || {});
+  el.dispatchEvent(new (W().PointerEvent)(type, o));
+}
+async function longPress(el, ms = 650) { pointer(el, "pointerdown"); await sleep(ms); pointer(el, "pointerup"); el.dispatchEvent(new (W().MouseEvent)("click", { bubbles: true, cancelable: true })); await sleep(120); }
+
+const TESTS = [];
+const T = (name, fn) => TESTS.push({ name, fn });
+
+/* ---------- 기본 기능 ---------- */
+T("빈 도감에 샘플 버튼이 보이고, 누르면 23개가 들어와요", async () => {
+  await loadSamples();
+  const st = await storeAfterSave();
+  eq(st.entries.length, 23, "저장된 기록 수");
+  ok(/VOL\. 20/.test($1("#head").textContent), "머리말 VOL. 20");
+});
+T("카드를 누르면 기억 보기가 열리고, 고쳐 쓰기로 제목을 바꿀 수 있어요", async () => {
+  await loadSamples();
+  const c = $$("#main [data-id]").find(b => b.getAttribute("aria-label").includes("아몬드"));
+  ok(c, "아몬드 카드"); c.click(); await sleep(150);
+  ok(!$1("#overlay").hidden, "기억 보기 열림");
+  await clickText("고쳐 쓰기");
+  setInput(await wait(() => $1("#fTitle")), "아몬드 (다시 읽음)");
+  await clickText("고쳐 두기");
+  const st = await storeAfterSave();
+  ok(st.entries.some(e => e.title === "아몬드 (다시 읽음)"), "바뀐 제목 저장");
+});
+T("새 기억을 담고, 지우기를 두 번 눌러 지울 수 있어요", async () => {
+  await loadSamples();
+  $1("#fab").click(); await sleep(100);
+  setInput(await wait(() => $1("#fTitle")), "테스트 기록");
+  await clickText("도감에 담기");
+  await sleep(200);
+  const ok1 = btn("좋아요", $1("#found")); if (ok1) ok1.click();
+  let st = await storeAfterSave();
+  const e = st.entries.find(x => x.title === "테스트 기록"); ok(e, "새 기록 저장");
+  const c = $1('#main [data-id="' + e.id + '"]'); ok(c, "새 카드 표시"); c.click(); await sleep(120);
+  await clickText("지우기"); await clickText("정말 지울까요?");
+  st = await storeAfterSave();
+  ok(!st.entries.some(x => x.title === "테스트 기록"), "지워짐");
+});
+T("종류 필터와 검색이 동작해요", async () => {
+  await loadSamples();
+  const chip = $$('#main .chip[data-f="book"]')[0]; chip.click(); await sleep(120);
+  const n = cards().length; eq(n, 3, "책 카드 수");
+  $$('#main .chip[data-f="all"]')[0].click(); await sleep(80);
+  $1("#searchBtn").click(); await sleep(80);
+  setInput($1("#q"), "아몬드"); await sleep(150);
+  eq(cards().length, 1, "검색 결과");
+});
+T("진열장이 열리고 20개가 진열돼요", async () => {
+  await loadSamples();
+  $1('.tab[data-v="shelf"]').click(); await sleep(250);
+  const n = $$("#main [data-id]").length; ok(n >= 20, "진열된 수 " + n);
+});
+T("다시 열어도 기록이 남아 있어요", async () => {
+  await loadSamples();
+  await boot({ fresh: false });
+  await wait(() => cards().length >= 20, 4000, "다시 연 뒤 카드");
+});
+T("개인 백업 파일을 불러오면 기록이 하나도 빠지지 않아요", async () => {
+  await boot();
+  const raw = await (await fetch("/samples/my-backup.json", { cache: "no-store" })).text();
+  const src = JSON.parse(raw);
+  const file = new File([raw], "my-backup.json", { type: "application/json" });
+  const inp = $1("#importFile"); const dt = new (W().DataTransfer)(); dt.items.add(file); inp.files = dt.files;
+  inp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+  await wait(() => cards().length >= 10, 6000, "불러온 카드");
+  const st = await storeAfterSave();
+  eq(st.entries.length, src.entries.length, "기록 수");
+  for (const e of src.entries) {
+    const g = st.entries.find(x => x.id === e.id); ok(g, "빠진 기록 " + e.id);
+    ["title", "date", "memo", "line", "place", "rating", "photo"].forEach(k => eq(String(g[k] || ""), String(e[k] || ""), e.title + " " + k));
+  }
+});
+
+/* ---------- 1차: 도감 편집 ---------- */
+const inEdit = () => document.body && $1("#etool") && !$1("#etool").hidden;
+async function enterDogamEdit() { await loadSamples(); await clickText("편집"); await wait(() => inEdit(), 2000, "편집 모드"); }
+const jitems = () => $$("#main .jitem[data-eid]");
+const firstSect = () => { const s = $1("#main .sect + .jgrid") || $1("#main .jgrid"); return $$(".jitem[data-eid]", s); };
+async function dragTo(srcIt, dstIt, after) {
+  const h = $1(".ehdl", srcIt) || srcIt;
+  pointer(h, "pointerdown"); await sleep(200);
+  const r = dstIt.getBoundingClientRect(); const x = after ? r.right - 6 : r.left + 6, y = r.top + r.height / 2;
+  pointer(D().documentElement, "pointermove", x, y); await sleep(60);
+  pointer(D().documentElement, "pointermove", x + (after ? -1 : 1), y); await sleep(60);
+  pointer(D().documentElement, "pointerup", x, y); await sleep(150);
+}
+T("1차 · 편집 버튼으로 도감 편집이 열리고, 하단이 편집 도구로 바뀌어요", async () => {
+  await enterDogamEdit();
+  ok(/도감 편집/.test($1("#head").textContent), "머리말 '도감 편집'");
+  ok(btn("취소", $1("#head")) && btn("완료", $1("#head")), "취소·완료 버튼");
+  eq(W().getComputedStyle($1("nav.bar")).display, "none", "아래 메뉴 숨김");
+  eq(W().getComputedStyle($1("#fab")).display, "none", "담기 버튼 숨김");
+  ["이동", "크기", "디자인", "초기화", "삭제"].forEach(l => ok(btn(l, $1("#etool")), l + " 버튼"));
+  ok(jitems().length >= 20 && $$(".echk", $1("#main")).length >= 20, "체크 표시");
+  ok(/길게 눌러/.test($1("#main").textContent), "안내 문구");
+});
+T("1차 · 카드를 골라 크기를 크게 바꾸고 완료하면 다시 열어도 남아 있어요", async () => {
+  await enterDogamEdit();
+  const it = jitems()[0], id = it.dataset.eid; $1("[data-id]", it).click(); await sleep(80);
+  ok(/1개 선택/.test($1("#eCount").textContent), "1개 선택 표시");
+  await clickText("크기", $1("#etool")); await clickText("크게", $1("#sheet"));
+  await clickText("완료", $1("#head"));
+  let st = await storeAfterSave(); eq(st.looks.dogam.items[id] && st.looks.dogam.items[id].size, "big", "저장된 크기");
+  const orig = (await (await fetch("/www/samples.json", { cache: "no-store" })).json()).entries.find(e => e.id === id);
+  eq(st.entries.find(e => e.id === id).size || "", orig.size || "", "기록 자체는 바뀌지 않음");
+  await boot({ fresh: false }); await wait(() => jitems().length >= 20);
+  st = await readStore(); eq(st.looks.dogam.items[id].size, "big", "다시 연 뒤 크기");
+});
+T("1차 · 취소하면 편집 전 모습으로 돌아가요", async () => {
+  await enterDogamEdit();
+  const it = jitems()[0], id = it.dataset.eid; const w0 = it.getBoundingClientRect().width;
+  $1("[data-id]", it).click(); await sleep(60);
+  await clickText("크기", $1("#etool")); await clickText("크게", $1("#sheet")); await sleep(80);
+  await clickText("취소", $1("#head")); await clickText("버리기", $1("#sheet"));
+  ok(!inEdit(), "편집 끝남");
+  const st = await storeAfterSave(); ok(!(st.looks && st.looks.dogam.items[id]), "저장 안 됨");
+  const w1 = $1('#main .jitem[data-eid="' + id + '"]').getBoundingClientRect().width; ok(Math.abs(w1 - w0) < 2, "크기 그대로");
+});
+T("1차 · 되돌리기로 방금 바꾼 것을 되돌려요", async () => {
+  await enterDogamEdit();
+  ok($1("#eUndo").disabled, "처음엔 되돌리기 꺼짐");
+  $1("[data-id]", jitems()[0]).click(); await clickText("크기", $1("#etool")); await clickText("작게", $1("#sheet")); await sleep(60);
+  ok(!$1("#eUndo").disabled, "되돌리기 켜짐"); $1("#eUndo").click(); await sleep(60);
+  ok($1("#eUndo").disabled, "되돌린 뒤 꺼짐");
+});
+T("1차 · 카드를 길게 누르면 그 카드가 골라진 채로 편집이 시작돼요", async () => {
+  await loadSamples();
+  const it = jitems()[2], id = it.dataset.eid;
+  await longPress($1("[data-id]", it), 700);
+  await wait(() => inEdit(), 1500, "편집 모드");
+  ok($1('#main .jitem[data-eid="' + id + '"]').classList.contains("sel"), "길게 누른 카드 골라짐");
+  ok($1("#overlay").hidden, "기억 보기는 안 열림");
+});
+T("1차 · 끌어서 같은 달 안에서 순서를 바꾸고 저장해요", async () => {
+  await enterDogamEdit();
+  const its = firstSect(); ok(its.length >= 3, "첫 달 카드 3개 이상");
+  const a = its[0].dataset.eid, c = its[2].dataset.eid;
+  await dragTo(its[2], its[0], false);
+  const now = firstSect().map(x => x.dataset.eid); eq(now[0], c, "끈 카드가 맨 앞");
+  await clickText("완료", $1("#head"));
+  const st = await storeAfterSave(); const o = st.looks.dogam.order;
+  ok(o.indexOf(c) < o.indexOf(a), "저장된 순서");
+});
+T("1차 · 끄는 동안 카드가 미리 새 자리로 가고, 주변 카드가 비켜나요", async () => {
+  await enterDogamEdit();
+  const its = firstSect(); ok(its.length >= 3, "첫 달 카드 3개 이상");
+  const a = its[0].dataset.eid, c = its[2].dataset.eid;
+  pointer($1(".ehdl", its[2]), "pointerdown"); await sleep(200);
+  const r = its[0].getBoundingClientRect();
+  pointer(D().documentElement, "pointermove", r.left + 6, r.top + r.height / 2); await sleep(120);
+  const mid = firstSect().map(x => x.dataset.eid);
+  eq(mid[0], c, "놓기 전에 이미 맨 앞");
+  eq(mid[1], a, "원래 첫 카드는 한 칸 비켜남");
+  ok(firstSect()[0].classList.contains("dragging"), "새 자리는 흐린 자리 표시");
+  ok($1(".dghost"), "손에 든 카드가 따라다님");
+  pointer(D().documentElement, "pointercancel", r.left + 6, r.top + r.height / 2); await sleep(150);
+  eq(firstSect()[0].dataset.eid, a, "취소되면 제자리로");
+  ok(!$1(".dghost") && !$1(".dhold"), "끌기 흔적 정리");
+  await dragTo(firstSect()[2], firstSect()[0], false);
+  eq(firstSect()[0].dataset.eid, c, "놓으면 그대로 확정");
+  $1("#eUndo").click(); await sleep(120);
+  eq(firstSect()[0].dataset.eid, a, "되돌리기 한 번에 끌기 전으로");
+});
+T("2차 · 진열장에서도 끄는 동안 수집품이 미리 비켜나요", async () => {
+  await enterShelfEdit();
+  const sids = () => $$("#main [data-sid^='e:']");
+  const s = sids(); ok(s.length >= 3, "수집품 3개 이상");
+  const a = s[0].dataset.sid, c = s[2].dataset.sid;
+  pointer(s[2], "pointerdown"); await sleep(400);
+  const r = s[0].getBoundingClientRect();
+  pointer(D().documentElement, "pointermove", r.left + 3, r.top + r.height / 2); await sleep(120);
+  const mid = sids().map(x => x.dataset.sid);
+  eq(mid[0], c, "놓기 전에 이미 맨 앞");
+  ok(mid.indexOf(a) > 0, "원래 첫 수집품이 뒤로 비켜남");
+  pointer(D().documentElement, "pointerup", r.left + 3, r.top + r.height / 2); await sleep(150);
+  eq(sids()[0].dataset.sid, c, "놓으면 확정");
+});
+T("1차 · 삭제는 확인을 받고, 완료할 때 지워져요", async () => {
+  await enterDogamEdit();
+  const id = jitems()[1].dataset.eid; $1("[data-id]", jitems()[1]).click();
+  await clickText("삭제", $1("#etool")); await clickText("1개 지우기", $1("#sheet"));
+  ok(!$1('#main .jitem[data-eid="' + id + '"]'), "화면에서 빠짐");
+  let st = await storeAfterSave(); eq(st.entries.length, 23, "완료 전엔 그대로");
+  await clickText("완료", $1("#head"));
+  st = await storeAfterSave(); eq(st.entries.length, 22, "완료 후 지워짐");
+});
+T("1차 · 종류 필터를 건 채 옮겨도 숨은 카드 순서는 그대로예요", async () => {
+  await enterDogamEdit();
+  const before = jitems().map(x => x.dataset.eid);
+  $1('#main .chip[data-f="place"]').click(); await sleep(120);
+  const its = firstSect(); ok(its.length >= 2, "장소 카드 2개 이상");
+  const moved = its[its.length - 1].dataset.eid;
+  await dragTo(its[its.length - 1], its[0], false);
+  await clickText("완료", $1("#head"));
+  const st = await storeAfterSave();
+  const order = st.looks.dogam.order.filter(id => id !== moved), base = before.filter(id => id !== moved);
+  const ents = new Map(st.entries.map(e => [e.id, e]));
+  const others = o => o.filter(id => ents.get(id) && ents.get(id).cat !== "place");
+  eq(others(order).join(","), others(base).join(","), "다른 종류 순서");
+});
+T("1차 · 도감 순서를 바꿔도 진열장 순서는 그대로예요", async () => {
+  await loadSamples();
+  $1('.tab[data-v="shelf"]').click(); await sleep(200);
+  const s0 = $$("#main [data-id]").map(b => b.dataset.id).join(",");
+  $1('.tab[data-v="dogam"]').click(); await sleep(150);
+  await clickText("편집"); const its = firstSect(); await dragTo(its[2], its[0], false); await clickText("완료", $1("#head"));
+  $1('.tab[data-v="shelf"]').click(); await sleep(200);
+  eq($$("#main [data-id]").map(b => b.dataset.id).join(","), s0, "진열장 순서");
+});
+T("1차 · 바꾼 채로 다른 화면으로 가려 하면 저장할지 물어봐요", async () => {
+  await enterDogamEdit();
+  $1("[data-id]", jitems()[0]).click(); await clickText("크기", $1("#etool")); await clickText("크게", $1("#sheet")); await sleep(60);
+  W().location.hash = "shelf"; await sleep(200);
+  ok(btn("저장하기", $1("#sheet")), "저장 여부 확인");
+  await clickText("버리기", $1("#sheet")); await sleep(150);
+  ok(!inEdit(), "편집 끝남"); ok(/진열장/.test($1("#head").textContent), "진열장으로 이동");
+});
+
+/* ---------- 2차: 진열장 꾸미기 ---------- */
+const sItems = () => $$('#main [data-sid^="e:"]');
+const sProps = () => $$('#main [data-sid^="p:"]');
+async function toShelf() { $1('.tab[data-v="shelf"]').click(); await sleep(200); }
+async function enterShelfEdit() { await loadSamples(); await toShelf(); await clickText("꾸미기"); await wait(() => inEdit(), 2000, "꾸미기 모드"); }
+async function done() { await clickText("완료", $1("#head")); await sleep(150); }
+T("2차 · 꾸미기로 들어가면 하단이 배치·선반·소품·테마·보관함으로 바뀌어요", async () => {
+  await enterShelfEdit();
+  ok(/진열장 꾸미기/.test($1("#head").textContent), "머리말");
+  ["배치", "선반", "소품", "테마", "보관함"].forEach(l => ok(btn(l, $1("#etool")), l + " 버튼"));
+  eq(W().getComputedStyle($1("nav.bar")).display, "none", "아래 메뉴 숨김");
+  eq(sItems().length, 20, "진열된 수");
+});
+T("2차 · 수집품을 고르면 이름과 크기·디자인 변경·보관함으로 메뉴가 나와요", async () => {
+  await enterShelfEdit();
+  const b = sItems()[0]; const title = b.getAttribute("aria-label").replace(/^No\.\d+ /, "").replace(/, 레어$/, "");
+  b.click(); await sleep(120);
+  const p = $1(".spanel"); ok(p, "편집 메뉴"); ok(p.textContent.includes(title), "이름 표시");
+  ["크기", "디자인 변경", "보관함으로"].forEach(l => ok(btn(l, p), l));
+  ok($1("#main .ssel"), "점선 테두리");
+});
+T("2차 · 보관함으로 넣어도 기록은 그대로이고, 다시 진열할 수 있어요", async () => {
+  await enterShelfEdit();
+  const id = sItems()[0].dataset.id; sItems()[0].click(); await sleep(80);
+  await clickText("보관함으로", $1(".spanel")); eq(sItems().length, 19, "진열 수");
+  await done();
+  let st = await storeAfterSave(); eq(st.entries.length, 23, "기록 수 그대로"); ok(st.looks.shelf.items[id].archived, "보관 표시");
+  eq(sItems().length, 19, "꾸미기 끝난 뒤 진열 수");
+  $1('.tab[data-v="dogam"]').click(); await sleep(150); eq(cards().length, 20, "도감은 그대로");
+  await toShelf(); await clickText("꾸미기"); await clickText("보관함", $1("#etool"));
+  await clickText("다시 진열", $1("#sheet")); await clickText("닫기", $1("#sheet")); await done();
+  st = await storeAfterSave(); ok(!(st.looks.shelf.items[id] && st.looks.shelf.items[id].archived), "보관 해제"); eq(sItems().length, 20, "다시 20개");
+});
+T("2차 · 선반을 더하고, 다른 선반으로 끌어 옮겨요", async () => {
+  await enterShelfEdit();
+  await clickText("선반", $1("#etool")); await clickText("선반 추가", $1("#sheet")); await clickText("닫기", $1("#sheet"));
+  const zone = await wait(() => $$("#main [data-shelfzone]").pop(), 1000, "새 선반 자리");
+  const src = sItems()[sItems().length - 1], id = src.dataset.id;
+  zone.scrollIntoView({ block: "center" }); await sleep(50);
+  pointer(src, "pointerdown"); await sleep(380);
+  const r = zone.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  pointer(D().documentElement, "pointermove", x, y); await sleep(60); pointer(D().documentElement, "pointermove", x + 1, y); await sleep(60);
+  pointer(D().documentElement, "pointerup", x, y); await sleep(150);
+  await done();
+  const st = await storeAfterSave(); const sh = st.looks.shelf.shelves; ok(sh && sh.length === 2, "선반 2개");
+  ok(sh[1].slots.includes("e:" + id), "두 번째 선반에 옮겨짐");
+  eq($$("#main .ushelf").length, 2, "선반 두 개 표시");
+});
+T("2차 · 소품을 놓고 저장하면 다시 열어도 남아 있어요", async () => {
+  await enterShelfEdit();
+  await clickText("소품", $1("#etool")); $1('[data-pk="bear"]').click(); await sleep(120);
+  eq(sProps().length, 1, "곰인형 놓임");
+  await clickText("크기", $1(".spanel")); await clickText("크게", $1("#sheet"));
+  await done(); eq(sProps().length, 1, "꾸미기 뒤에도 보임");
+  await boot({ fresh: false, hash: "shelf" }); await sleep(200);
+  eq(sProps().length, 1, "다시 연 뒤에도 보임");
+  const st = await readStore(); const p = Object.values(st.looks.shelf.props)[0]; eq(p.kind, "bear", "종류"); eq(p.size, "big", "크기");
+});
+T("2차 · 취소하면 꾸미기 전으로 돌아가요", async () => {
+  await enterShelfEdit();
+  await clickText("소품", $1("#etool")); $1('[data-pk="plant"]').click(); await sleep(100);
+  await clickText("취소", $1("#head")); await clickText("버리기", $1("#sheet"));
+  eq(sProps().length, 0, "소품 없음");
+  const st = await storeAfterSave(); ok(!st.looks || !Object.keys(st.looks.shelf.props).length, "저장 안 됨");
+});
+T("2차 · 진열장 크기를 바꿔도 도감 크기는 그대로예요", async () => {
+  await enterShelfEdit();
+  const id = sItems()[3].dataset.id; sItems()[3].click(); await sleep(80);
+  await clickText("크기", $1(".spanel")); await clickText("크게", $1("#sheet")); await done();
+  const st = await storeAfterSave(); eq(st.looks.shelf.items[id].size, "big", "진열장 크기"); ok(!st.looks.dogam.items[id], "도감 쪽은 그대로");
+});
+T("2차 · 새 기록은 꾸민 배치를 흐트러뜨리지 않고 첫 선반 앞에 놓여요", async () => {
+  await enterShelfEdit();
+  await clickText("선반", $1("#etool")); await clickText("선반 추가", $1("#sheet")); await clickText("닫기", $1("#sheet"));
+  const zone = $$("#main [data-shelfzone]").pop(); const src = sItems()[sItems().length - 2], moved = src.dataset.id;
+  zone.scrollIntoView({ block: "center" }); await sleep(50);
+  pointer(src, "pointerdown"); await sleep(380); const r = zone.getBoundingClientRect();
+  pointer(D().documentElement, "pointermove", r.left + 20, r.top + 10); await sleep(60); pointer(D().documentElement, "pointerup", r.left + 20, r.top + 10); await sleep(120);
+  await done();
+  $1("#fab").click(); await sleep(100); setInput(await wait(() => $1("#fTitle")), "새로 주운 것"); await clickText("도감에 담기"); await sleep(200);
+  const okb = btn("좋아요", $1("#found")); if (okb) okb.click(); await sleep(150);
+  const shelves = $$("#main .ushelf");
+  ok($$('[data-sid^="e:"]', shelves[0])[0].getAttribute("aria-label").includes("새로 주운 것"), "첫 선반 맨 앞");
+  ok($1('[data-id="' + moved + '"]', shelves[1]), "두 번째 선반 그대로");
+});
+T("2차 · 월별 보기에서도 보관함에 둔 것은 빠져요", async () => {
+  await enterShelfEdit();
+  sItems()[0].click(); await sleep(60); await clickText("보관함으로", $1(".spanel")); await done();
+  await clickText("월별", $1("#head")); await sleep(150);
+  eq(sItems().length, 19, "월별 보기 진열 수");
+});
+
+/* ---------- 3차: 수집품 디자인 ---------- */
+async function designFromDogamEdit(match) {
+  await enterDogamEdit();
+  const it = jitems().find(x => match($1("[data-id]", x).getAttribute("aria-label"))); ok(it, "카드 찾기");
+  $1("[data-id]", it).click(); await sleep(60); await clickText("디자인", $1("#etool"));
+  await wait(() => $1("#dgPrev"), 1500, "디자인 화면"); return it.dataset.eid;
+}
+T("3차 · 형태를 바꾸면 미리보기와 도감 카드가 바뀌고, 진열장에는 영향이 없어요", async () => {
+  const id = await designFromDogamEdit(l => /영화/.test(l));
+  ok($1("#dgPrev .s-poster"), "처음엔 포스터");
+  ok($$("#sheet [data-ps]").length >= 3, "형태 3가지 이상");
+  $1('#sheet [data-ps="ticket"]').click(); await sleep(80);
+  ok($1("#dgPrev .s-ticket"), "미리보기가 티켓");
+  await clickText("적용하기", $1("#sheet"));
+  ok($1('#main .jitem[data-eid="' + id + '"] .s-ticket'), "도감 카드가 티켓");
+  await done();
+  const st = await storeAfterSave(); eq(st.looks.dogam.items[id].design.shape, "ticket", "저장된 형태");
+  ok(!st.looks.shelf.items[id], "진열장 설정은 그대로");
+});
+T("3차 · 프레임·색상·정보 표시를 바꾸고, 기록은 그대로예요", async () => {
+  const id = await designFromDogamEdit(l => /장소/.test(l));
+  $1('#sheet [data-fr="gold"]').click(); $1('#sheet [data-col="#5E6B4E"]').click(); $1('#sheet [data-hd="title"]').click(); await sleep(60);
+  ok($1("#dgPrev .d-fr-gold"), "미리보기 금색 프레임"); ok($1("#dgPrev .d-h-title"), "미리보기 제목 숨김");
+  await clickText("적용하기", $1("#sheet")); await done();
+  const st = await storeAfterSave(); const d = st.looks.dogam.items[id].design;
+  eq(d.frame, "gold", "프레임"); eq(d.color, "#5E6B4E", "색상"); ok(d.hide.title, "제목 숨김");
+  const orig = (await (await fetch("/www/samples.json")).json()).entries.find(e => e.id === id);
+  eq(st.entries.find(e => e.id === id).title, orig.title, "기록 제목 그대로");
+});
+T("3차 · 기억 보기에서도 디자인을 바꿀 수 있고, 기본으로 되돌릴 수 있어요", async () => {
+  await loadSamples();
+  const c = cards()[0], id = c.dataset.id; c.click(); await sleep(120);
+  await clickText("디자인 변경", $1("#sheet")); await wait(() => $1("#dgPrev"));
+  $1('#sheet [data-dsz="big"]').click(); $1('#sheet [data-col="#2B2440"]').click(); await clickText("적용하기", $1("#sheet"));
+  let st = await storeAfterSave(); eq(st.looks.dogam.items[id].design.color, "#2B2440", "바로 저장");
+  c.click; $1('#main [data-id="' + id + '"]').click(); await sleep(120); await clickText("디자인 변경", $1("#sheet")); await wait(() => $1("#dgPrev"));
+  await clickText("기본으로", $1("#sheet")); await clickText("적용하기", $1("#sheet"));
+  st = await storeAfterSave(); ok(!st.looks.dogam.items[id].design, "디자인 지워짐"); eq(st.looks.dogam.items[id].size, "", "기본 크기");
+});
+T("3차 · 디자인 화면에서 취소하면 바뀌지 않아요", async () => {
+  const id = await designFromDogamEdit(l => /, 책(,|$)/.test(l));
+  $1('#sheet [data-ps="quote"]').click(); await clickText("취소", $1("#sheet"));
+  ok(!$1('#main .jitem[data-eid="' + id + '"] .s-memo'), "카드 그대로"); ok($1("#eUndo").disabled, "바뀐 것 없음");
+});
+T("3차 · 진열장에서는 책등·책 표지·양장본을 고를 수 있어요", async () => {
+  await enterShelfEdit();
+  const b = sItems().find(x => /어린 왕자/.test(x.getAttribute("aria-label"))); b.click(); await sleep(80);
+  await clickText("디자인 변경", $1(".spanel")); await wait(() => $1("#dgPrev"));
+  ["spine", "cover", "hardcover"].forEach(p => ok($1('#sheet [data-ps="' + p + '"]'), p));
+  $1('#sheet [data-ps="spine"]').click(); await clickText("적용하기", $1("#sheet"));
+  ok($1('#main [data-id="' + b.dataset.id + '"].sp'), "책등으로 꽂힘");
+});
+
+/* ---------- 4차: 진열장 테마 ---------- */
+async function openTheme() { await loadSamples(); await toShelf(); $1("#tierBtn").click(); await wait(() => $1("#thPrev"), 1500, "테마 화면"); }
+T("4차 · 테마 6가지가 있고, 고르면 미리보기가 바뀌고, 적용하면 다시 열어도 남아요", async () => {
+  await openTheme();
+  eq($$("#sheet [data-thm]").length, 6, "테마 수");
+  $1('#sheet [data-thm="walnut"]').click(); await sleep(60);
+  ok(/walnut/.test($1("#thPrev").dataset.th), "미리보기 바뀜");
+  await clickText("적용하기", $1("#sheet"));
+  ok(/walnut/.test($1("#main").dataset.th), "진열장에 적용");
+  ok(/빈티지 월넛/.test($1("#tierBtn").textContent), "버튼에 테마 이름");
+  await boot({ fresh: false, hash: "shelf" }); await sleep(150);
+  ok(/walnut/.test($1("#main").dataset.th), "다시 연 뒤에도 유지");
+});
+T("4차 · 테마 화면에서 취소하면 원래 테마로 돌아가요", async () => {
+  await openTheme();
+  $1('#sheet [data-thm="midnight"]').click(); await sleep(60);
+  ok(/midnight/.test($1("#main").dataset.th), "미리 보는 동안 적용");
+  await clickText("취소", $1("#sheet"));
+  ok(/natural/.test($1("#main").dataset.th), "원래 테마");
+});
+T("4차 · 직접 꾸미기 설정이 저장되고, 도감에는 영향이 없어요", async () => {
+  await openTheme();
+  $1("#sheet details").open = true;
+  $1('#sheet [data-tsh="none"]').click(); $1('#sheet [data-tli="warm"]').click(); $1('#sheet [data-tmat="walnut"]').click(); await sleep(50);
+  await clickText("적용하기", $1("#sheet"));
+  const st = await storeAfterSave(); eq(st.looks.theme.shadow, "none", "그림자"); eq(st.looks.theme.light, "warm", "조명"); eq(st.looks.theme.material, "walnut", "소재");
+  $1('.tab[data-v="dogam"]').click(); await sleep(120); ok(!$1("#main").dataset.th, "도감에는 테마 없음");
+});
+T("4차 · 테마를 바꿔도 배치·크기·소품은 그대로예요", async () => {
+  await enterShelfEdit();
+  await clickText("소품", $1("#etool")); $1('[data-pk="clock"]').click(); await sleep(80);
+  const id = sItems()[2].dataset.id; sItems()[2].click(); await sleep(60); await clickText("크기", $1(".spanel")); await clickText("작게", $1("#sheet"));
+  await done();
+  const before = sItems().map(b => b.dataset.id).join(",");
+  $1("#tierBtn").click(); await wait(() => $1("#thPrev")); $1('#sheet [data-thm="lavender"]').click(); await clickText("적용하기", $1("#sheet"));
+  eq(sItems().map(b => b.dataset.id).join(","), before, "순서 그대로"); eq(sProps().length, 1, "소품 그대로");
+  const st = await storeAfterSave(); eq(st.looks.shelf.items[id].size, "small", "크기 그대로");
+});
+
+/* ---------- 모아보기 ---------- */
+async function toStats() { await loadSamples(); W().location.hash = "stats"; await wait(() => $1("#main .stv"), 2000, "모아보기"); await sleep(100); }
+T("모아보기 · 이모지 없이, 뱃지마다 브론즈~다이아 등급과 다음 목표가 보여요", async () => {
+  await toStats();
+  ok(!/\p{Extended_Pictographic}/u.test($1("#main").textContent), "모아보기에 이모지 없음");
+  const bs = $$("#main .badge"); ok(bs.length >= 10, "뱃지 10개 이상");
+  ok(bs.some(b => b.classList.contains("bt-silver")), "실버 등급 뱃지가 있음");
+  ok(bs.every(b => $$(".bpip i", b).length === 5), "뱃지마다 등급 점 5개");
+  bs[0].click(); await sleep(150);
+  const t = $1("#sheet").textContent;
+  ["브론즈", "실버", "골드", "플래티넘", "다이아"].forEach(n => ok(t.includes(n), n + " 단계 안내"));
+  ok(t.includes("다음 목표"), "다음 목표 표시");
+});
+T("모아보기 · 목표를 모두 0으로 두면 도감 완성도가 숨고, '올해 목표'로 다시 정해요", async () => {
+  await toStats();
+  ok(/도감 완성도/.test($1("#main").textContent), "샘플에는 목표가 있음");
+  $1("#goalBtn").click(); await sleep(80);
+  $$("[data-goal]").forEach(i => { i.value = "0"; }); $1("#goalBtn").click(); await sleep(150);
+  ok(!/도감 완성도/.test($1("#main").textContent), "완성도 카드 숨김");
+  eq($1("#goalBtn").textContent.trim(), "올해 목표", "다시 정하는 버튼");
+  const st = await storeAfterSave(); eq(Object.keys(st.goals || {}).length, 0, "저장된 목표 없음");
+  $1("#goalBtn").click(); await sleep(80); ok($$("[data-goal]").length > 0, "목표 입력칸이 다시 열림");
+});
+T("모아보기 · 종류를 바꾸면 그 종류에 맞는 통계가 나와요 (책: 권수·페이지·장르)", async () => {
+  await toStats();
+  ok(/전체 통계/.test($1("#statCard").textContent) && /최근 12개월/.test($1("#statCard").textContent), "처음엔 전체 통계");
+  const bar = $1("#main .cbar"); ok(bar.offsetWidth > bar.closest(".card").clientWidth * 0.8 && bar.offsetHeight < 40, "종류별 수집 막대가 가로로 꽉 참");
+  $1('#main .cbar[data-sc="book"]').click(); await sleep(150);
+  const t = $1("#statCard").textContent;
+  ok(/책 통계/.test(t), "책 통계 제목");
+  ok(/월별 읽은 권수/.test(t) && /월별 읽은 페이지/.test(t), "권수·페이지 차트");
+  ok(/616쪽/.test(t.replace(/\s/g, "")), "샘플 책 페이지 합계 616쪽");
+  ok(/장르/.test(t) && /소설/.test(t), "장르 순위");
+  $1('#statCard .stabs [data-sc="movie"]').click(); await sleep(120);
+  ok(/영화 통계/.test($1("#statCard").textContent) && /자주 간 극장|월별 본 영화/.test($1("#statCard").textContent), "영화 통계로 바뀜");
+});
+T("모아보기 · 기록에 장르와 페이지를 적으면 저장되고, 페이지 칸은 책에만 보여요", async () => {
+  await loadSamples();
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("영화")).click(); await sleep(50);
+  ok($1("#fPagesF").hidden, "영화에는 페이지 칸 없음");
+  [...$$("#fCats button")].find(b => b.textContent.includes("책")).click(); await sleep(50);
+  ok(!$1("#fPagesF").hidden, "책에는 페이지 칸");
+  setInput($1("#fTitle"), "장르 확인용 책"); setInput($1("#fGenre"), "에세이, 시"); setInput($1("#fPages"), "180");
+  $1("#fSave").click(); await sleep(400);
+  const st = await storeAfterSave(); const e = st.entries.find(x => x.title === "장르 확인용 책");
+  ok(e, "저장됨"); eq(e.genre, "에세이, 시", "장르"); eq(e.pages, 180, "페이지");
+});
+
+/* ---------- 통합 확인 ---------- */
+T("통합 · 책장 종류 4가지 모두에서 꾸민 진열장이 오류 없이 그려져요", async () => {
+  await enterShelfEdit();
+  await clickText("소품", $1("#etool")); $1('[data-pk="frame"]').click(); await sleep(60); await done();
+  for (const t of ["glass", "gallery", "museum", "wood"]) {
+    $1("#tierBtn").click(); await wait(() => $1("#thPrev"));
+    const b = $1('#sheet [data-tier="' + t + '"]'); ok(b, t + " 고르기"); b.click(); await sleep(150);
+    ok(sItems().length >= 20, t + " 진열 수"); ok(sProps().length === 1, t + " 소품");
+  }
+});
+T("통합 · 수집품 300개에서도 도감과 진열장이 빨리 열려요", async () => {
+  await boot();
+  const base = (await (await fetch("/www/samples.json")).json()).entries.filter(e => !e.wish);
+  const many = []; for (let i = 0; i < 300; i++) { const b = base[i % base.length]; many.push({ ...b, id: "perf" + i, title: b.title + " " + i, collectedAt: 1700000000000 + i }); }
+  const raw = JSON.stringify({ app: "jusom", entries: many });
+  const inp = $1("#importFile"); const dt = new (W().DataTransfer)(); dt.items.add(new File([raw], "p.json", { type: "application/json" })); inp.files = dt.files;
+  inp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+  await wait(() => cards().length >= 300, 8000, "300장");
+  let t0 = performance.now(); $1('.tab[data-v="shelf"]').click(); await sleep(0); const ts = performance.now() - t0;
+  t0 = performance.now(); $1('.tab[data-v="dogam"]').click(); await sleep(0); const td = performance.now() - t0;
+  t0 = performance.now(); await clickText("편집"); const te = performance.now() - t0;
+  ok(ts < 1500 && td < 1500 && te < 1500, "진열장 " + Math.round(ts) + "ms, 도감 " + Math.round(td) + "ms, 편집 " + Math.round(te) + "ms");
+});
+T("통합 · 좁은 화면(320px)에서도 가로로 넘치지 않아요", async () => {
+  const wrap = document.getElementById("frameWrap"); const w0 = wrap.style.width; wrap.style.width = "320px";
+  try {
+    await enterShelfEdit();
+    const over = () => D().documentElement.scrollWidth - D().documentElement.clientWidth;
+    ok(over() <= 1, "진열장 꾸미기 " + over() + "px 넘침");
+    await clickText("취소", $1("#head")); $1('.tab[data-v="dogam"]').click(); await sleep(120); await clickText("편집");
+    ok(over() <= 1, "도감 편집 " + over() + "px 넘침");
+    $1("[data-id]", jitems()[0]).click(); await clickText("디자인", $1("#etool")); await wait(() => $1("#dgPrev"));
+    ok($1("#sheet").scrollWidth <= $1("#sheet").clientWidth + 1, "디자인 화면 넘침");
+  } finally { wrap.style.width = w0; }
+});
+
+/* 각 차수의 확인은 아래에 이어서 추가돼요 */
+const EXTRA = [];
+
+async function runAll() {
+  const out = document.getElementById("out"); out.innerHTML = "";
+  const results = []; window.__results = { done: false, results };
+  const list = TESTS.concat(EXTRA);
+  for (const t of list) {
+    errs = [];
+    const li = document.createElement("li"); li.textContent = t.name + " …"; out.appendChild(li);
+    let pass = true, msg = "";
+    try { await t.fn(); if (errs.length) { pass = false; msg = "콘솔 오류: " + errs.join(" | "); } }
+    catch (e) { pass = false; msg = (e && e.message || String(e)) + (errs.length ? "\n콘솔 오류: " + errs.join(" | ") : ""); }
+    li.className = pass ? "ok" : "ng"; li.innerHTML = (pass ? "통과 · " : "실패 · ") + t.name + (msg ? "<small></small>" : "");
+    if (msg) li.querySelector("small").textContent = msg;
+    results.push({ name: t.name, pass, msg });
+  }
+  const p = results.filter(r => r.pass).length;
+  document.getElementById("sum").textContent = p + " / " + results.length + " 통과";
+  window.__results.done = true; window.__results.summary = p + "/" + results.length;
+  return results;
+}
+document.getElementById("run").onclick = runAll;
+document.getElementById("only").onchange = e => document.querySelectorAll("#out li.ok").forEach(li => li.hidden = e.target.checked);

@@ -8,7 +8,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 
 if (!existsSync("android")) run("npx cap add android");
 
-run("npx capacitor-assets generate --android --iconBackgroundColor '#FDF3EA' --iconBackgroundColorDark '#FDF3EA' --splashBackgroundColor '#FAF8FC' --splashBackgroundColorDark '#13111B'");
+run("npx capacitor-assets generate --android --iconBackgroundColor '#FDF3EA' --iconBackgroundColorDark '#FDF3EA' --splashBackgroundColor '#FAF8FC' --splashBackgroundColorDark '#FAF8FC'");
 
 const gradlePath = "android/app/build.gradle";
 let g = readFileSync(gradlePath, "utf8");

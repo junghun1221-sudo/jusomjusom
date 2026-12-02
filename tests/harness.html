@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주섬주섬 자동 확인</title>
+<style>
+  body{margin:0;font:14px/1.5 system-ui,"Malgun Gothic",sans-serif;background:#F6F4FA;color:#1E1B2E;display:flex;gap:16px;padding:16px;flex-wrap:wrap}
+  #panel{flex:1 1 360px;min-width:300px}
+  h1{font-size:18px;margin:0 0 8px}
+  button{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid #6851D6;background:#6851D6;color:#fff;cursor:pointer}
+  #sum{margin:10px 0;font-weight:700}
+  ol{padding-left:20px}
+  li{margin:3px 0}
+  .ok{color:#2B6350}.ng{color:#B42F4B}.sk{color:#8B87A0}
+  li small{display:block;color:#6E6A82;white-space:pre-wrap}
+  #frameWrap{flex:none;width:390px;height:844px;border:1px solid #D6CEE8;border-radius:16px;overflow:hidden;background:#fff}
+  iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>주섬주섬 자동 확인</h1>
+  <p>앱을 오른쪽 틀 안에서 처음 상태로 열고, 버튼을 직접 눌러 보며 결과를 확인해요. 이 페이지의 저장 공간은 실제 앱과 따로 써요.</p>
+  <button id="run">전체 실행</button> <label><input type="checkbox" id="only"> 실패한 것만 보기</label>
+  <div id="sum">대기 중</div>
+  <ol id="out"></ol>
+</div>
+<div id="frameWrap"><iframe id="f" title="앱"></iframe></div>
+<script src="tests.js"></script>
+</body>
+</html>

@@ -16,19 +16,30 @@
 - `android/` — 자동 생성물. 저장소에 올리지 않는다(.gitignore).
 - `.github/workflows/` — 테스트용 APK(푸시마다), 출시용 AAB(수동 실행, 서명 키 Secrets 필요).
 - `store/` — 플레이 스토어 등록 자료(설명 문구, 개인정보처리방침, 아이콘 512, 그래픽, 스크린샷).
+- `tests/` — 브라우저만으로 도는 자동 확인(`harness.html`, `tests.js`)과 작은 PowerShell 서버(`serve.ps1`). 앱에는 들어가지 않는다.
+- `.checkpoints/` — 큰 작업 전 손으로 남긴 복사본(저장소에 올리지 않음).
 
 ## 자주 하는 일
 - 로컬 실행: `npx serve www` 또는 `python3 -m http.server -d www` 후 브라우저로 열기 (file://로 열면 samples.json을 못 읽음)
+  - Node/Python이 없을 때: `powershell -ExecutionPolicy Bypass -File tests/serve.ps1 -Root www -Port 8765`
+- 자동 확인: `tests/serve.ps1 -Root . -Port 8766`으로 저장소 루트를 띄우고 `http://localhost:8766/tests/harness.html` → "전체 실행". 테스트는 `tests/tests.js`에 있고 버튼을 직접 눌러 확인한다. 같은 주소(8766)로 앱을 다른 탭에 열어 두면 저장소를 잡고 있어서 테스트가 멈추니 닫고 돌릴 것.
 - 안드로이드 준비: `npm install && npm run prepare-android`, 열기: `npx cap open android`
 - 버전 올리기: `package.json`의 `version`과 `androidVersionCode`(+1)
 
 ## 앱 코드 요점 (www/index.html)
 - 저장: 앱/브라우저에서는 IndexedDB(`IDB`), Claude 웹 버전에서는 `window.claude` db. `mode`가 "cloud"|"local".
-- 기록 모델: `cleanEntry()` 참고 (cat, title, date, place, with, rating, line, memo, photo(dataURL), photoAR, wish(모으는 중), pocket(정리 전), face, size …).
+- 기록 모델: `cleanEntry()` 참고 (cat, title, date, place, with, rating, line, memo, genre, pages(책), photo(dataURL), photoAR, wish(모으는 중), pocket(정리 전), face, size …).
+- 모아보기: `renderStats()`, 종류별 통계 `statBlock()`, 등급 뱃지 `badgeList()`(브론즈~다이아 5단계, 기준 `th`), `BTIERS`.
 - 카드 모양 9가지: poster, book, ticket, photo, polaroid, postcard, receipt, record, memo → `cardHTML()`.
 - 도감 배치: 줄 맞춤(justified) `justifiedHTML()` — 줄마다 높이를 조정해 폭을 꽉 채움.
 - 진열장 4단계: 원목 책장 → 유리 진열장(30) → 조명 갤러리(60) → 나만의 미술관(100). `TIERS`, `woodHTML()`, `gridHTML()`.
-- 순서: `shelfOrder`(도감·진열장 공용), 크기: entry.size(small/big).
+- 보이는 모습은 기록과 따로 `looks`에 저장한다 (`cleanLooks()` 참고). 기록(entry)은 건드리지 않는다.
+  - `looks.dogam` {order, items:{id:{size,design}}} — 도감 편집
+  - `looks.shelf` {order, items:{id:{size,archived,design}}, shelves:[{id,name,slots:["e:id"|"p:id"]}]|null, props} — 진열장 꾸미기·보관함·소품
+  - `looks.theme` — 진열장 테마 (`THEMES`, `themeSpec()`)
+  - order가 null이면 예전 공용 `shelfOrder`, size가 없으면 예전 `entry.size`를 따른다(하위 호환). 화면은 `asLook(ctx,e)`로 만든 복사본을 그린다.
+- 편집 모드: `edit`(draft·undo·sel) — `startEdit()`/`finishEdit()`. 도감 편집과 진열장 꾸미기가 같은 구조, 길게 누르기·끌기는 `onPressDown`/`beginDrag`.
+- 수집품 디자인: `PRESETS`(기존 9가지 모양을 재사용), `openDesign(ctx,id)`, `designCls()`.
 - 안드로이드 전용: `CAP`(Capacitor Filesystem/Share)로 백업·카드 이미지 저장.
 
 ## 지킬 것
