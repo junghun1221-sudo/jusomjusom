@@ -656,17 +656,17 @@ button.mcard:hover .ppr,button.mcard:hover .rcp,button.mcard:hover .mmo,button.m
 .pst .stamp b{font-family:var(--fm);font-size:5.5px;color:#1F5A63;}
 .pst .stamp em{font-style:normal;font-family:var(--fm);font-size:5px;color:#C2334F;}
 .pst .vtop{right:32px;}
-/* 사진: 앨범 종이 + 네 귀퉁이 */
-.s-photo .ppr{background:#F6F1E7;border-color:#ECE3D2;padding:9px 9px 3px;border-radius:7px;}
-.alb{position:relative;display:block;transform:rotate(-1.4deg);margin:1px 2px 3px;}
-.alb .vis{border-radius:1px;box-shadow:0 2px 5px rgba(40,30,20,.22);}
-.alb .ac{position:absolute;width:13px;height:13px;background:#2E2A33;z-index:3;pointer-events:none;}
-.alb .ac1{left:-4px;top:-4px;clip-path:polygon(0 0,100% 0,0 100%);}
-.alb .ac2{right:-4px;top:-4px;clip-path:polygon(0 0,100% 0,100% 100%);}
-.alb .ac3{left:-4px;bottom:-4px;clip-path:polygon(0 0,0 100%,100% 100%);}
-.alb .ac4{right:-4px;bottom:-4px;clip-path:polygon(100% 0,0 100%,100% 100%);}
-.alb .vtop{top:7px;left:7px;}
+/* 사진: 물결 테두리 옛날 사진 (그림자는 바깥 .mcard에 줘야 테두리 모양을 따라가요) */
+.s-photo{filter:drop-shadow(0 1px 1px rgba(35,27,65,.18)) drop-shadow(0 6px 8px rgba(35,27,65,.15));}
+.s-photo .ppr{--e:3.5px;background:#FBF8F1;border:0;box-shadow:none;border-radius:0;padding:9px 8px 5px;
+  -webkit-mask:radial-gradient(circle var(--e) at 50% 0,transparent 98%,#000) 50% 0/9px 51% repeat-x,radial-gradient(circle var(--e) at 50% 100%,transparent 98%,#000) 50% 100%/9px 51% repeat-x;
+  mask:radial-gradient(circle var(--e) at 50% 0,transparent 98%,#000) 50% 0/9px 51% repeat-x,radial-gradient(circle var(--e) at 50% 100%,transparent 98%,#000) 50% 100%/9px 51% repeat-x;}
+.rare.s-photo .ppr{background:color-mix(in srgb,#C99738 16%,#FBF8F1);}
+.prt{border-radius:0;}
+.prt img{filter:sepia(.18) saturate(.9) contrast(.96);}
 .s-photo .cap b{color:#2E2A33;} .s-photo .cap .m{color:#857A66;}
+/* 책 표지 사진: 직각 모서리, 표지 비율 그대로(잘리지 않게) */
+.vis.bk{border-radius:0;}
 /* 폴라로이드: 두 장 겹친 즉석 사진 */
 .s-polaroid{position:relative;}
 .s-polaroid::before{content:"";position:absolute;inset:3px 1px 3px 7px;background:#FFFFFF;border:1px solid #ECE8F2;border-radius:2px;transform:rotate(4deg);box-shadow:0 6px 14px -8px rgba(35,27,65,.4);}
@@ -681,7 +681,7 @@ button.mcard:hover .ppr,button.mcard:hover .rcp,button.mcard:hover .mmo,button.m
   -webkit-mask:radial-gradient(circle at 0 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom right/51% 51% no-repeat;
   mask:radial-gradient(circle at 0 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom right/51% 51% no-repeat;}
 .rare.s-ticket .ppr{background:color-mix(in srgb,#C99738 16%,#FFFCF4);}
-.tkh{display:flex;justify-content:space-between;align-items:center;gap:4px;font-family:var(--fm);font-size:7px;letter-spacing:.16em;color:color-mix(in srgb,var(--cat) 70%,#000);padding:1px 4px 6px;white-space:nowrap;}
+.tkh{display:flex;justify-content:flex-end;min-height:16px;align-items:center;gap:4px;font-family:var(--fm);font-size:7px;letter-spacing:.16em;color:color-mix(in srgb,var(--cat) 70%,#000);padding:1px 4px 6px;white-space:nowrap;}
 .tkh .ntag{font-size:7.5px;}
 .tkw{border-radius:6px;}
 .tkd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
@@ -692,7 +692,6 @@ button.mcard:hover .ppr,button.mcard:hover .rcp,button.mcard:hover .mmo,button.m
 .tki>b>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tki .k{font-family:var(--fm);font-size:6.5px;letter-spacing:.14em;color:#A49C88;}
 .tki em{font-style:normal;font-size:9.5px;color:#4E4738;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-.jitem .alb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
 .jitem .tkh,.jitem .tki,.jitem .qcap{flex:none;}
 .jitem .s-polaroid .cap.qcap{height:auto;}
 .d-h-date .tdt,.d-h-no .tn{visibility:hidden;}
@@ -1337,20 +1336,20 @@ function cardHTML(e,num,opts){
   }
   let body,paper=true;const war=opts.noWide?0:wideAR(e),arS=war?war.toFixed(2):"";
   const big=e.size==="big";
-  /* 사진: 크림색 앨범 종이에 네 귀퉁이를 끼운 사진(글자는 번호만) */
-  const albumV=ar=>'<span class="alb"><span class="vis" style="aspect-ratio:'+ar+'">'+img+shine+'<span class="vtop">'+noTag+'</span></span><i class="ac ac1"></i><i class="ac ac2"></i><i class="ac ac3"></i><i class="ac ac4"></i></span>'+cap(e.place);
-  /* 폴라로이드: 두 장 겹친 즉석 사진, 아래 여백에 제목 */
+  /* 사진: 위아래 가장자리가 물결(톱니)처럼 파인 옛날 사진, 색이 살짝 바래요. 사진 위에는 글자 없음 */
   const md=pad(d.getMonth()+1)+"."+pad(d.getDate());
+  const printV=ar=>'<span class="vis prt" style="aspect-ratio:'+ar+'">'+img+shine+"</span>"+cap(e.place);
+  /* 폴라로이드: 두 장 겹친 즉석 사진, 아래 여백에 제목 */
   const polV=ar=>'<span class="vis" style="aspect-ratio:'+ar+'">'+img+shine+'</span>'+(opts.noCaption?'<span class="qcap"></span>':'<span class="cap qcap"><b>'+esc(e.title)+'</b><span class="m"><span>'+(no?'<span class="tn">'+(rare?"5★ ":"")+no+'</span> · ':"")+'<span class="tdt">'+md+"</span>"+pk+'</span><span class="rt8">'+rateTxt(e.rating)+"</span></span></span>");
   /* 티켓: 귀퉁이가 파인 종이 티켓 안에 사진 창. 글자는 사진 밖 종이에만 */
-  const tkC=ar=>'<span class="tkh"><span>ADMIT ONE</span>'+(rare?'<span class="ntag gold">5★ '+no+"</span>":'<span class="tn">'+(no?"No."+no:"")+"</span>")+'</span><span class="vis tkw" style="aspect-ratio:'+ar+'">'+(e.photo?img:'<span class="tkd"><b class="td">'+pad(d.getDate())+'</b><span class="tm">'+MON[d.getMonth()]+" "+WDE[d.getDay()]+"</span></span>")+shine+'</span><span class="tki">'+(opts.noCaption?"":"<b><span>"+esc(e.title)+'</span><span class="rt8">'+rateTxt(e.rating)+"</span></b>")+'<span class="k">DATE</span><em class="tdt">'+d.getFullYear()+"."+md+" "+WDE[d.getDay()]+"</em>"+(e.place?'<span class="k">PLACE</span><em>'+esc(e.place)+"</em>":"")+(pk?'<span class="k"></span><em>'+pk+"</em>":"")+"</span>";
+  const tkC=ar=>'<span class="tkh">'+(rare?'<span class="ntag gold">5★ '+no+"</span>":'<span class="tn">'+(no?"No."+no:"")+"</span>")+'</span><span class="vis tkw" style="aspect-ratio:'+ar+'">'+(e.photo?img:'<span class="tkd"><b class="td">'+pad(d.getDate())+'</b><span class="tm">'+MON[d.getMonth()]+" "+WDE[d.getDay()]+"</span></span>")+shine+'</span><span class="tki">'+(opts.noCaption?"":"<b><span>"+esc(e.title)+'</span><span class="rt8">'+rateTxt(e.rating)+"</span></b>")+'<span class="k">DATE</span><em class="tdt">'+d.getFullYear()+"."+md+" "+WDE[d.getDay()]+"</em>"+(e.place?'<span class="k">PLACE</span><em>'+esc(e.place)+"</em>":"")+(pk?'<span class="k"></span><em>'+pk+"</em>":"")+"</span>";
   if(war&&sh==="ticket")body=tkC(arS);
-  else if(war&&sh==="photo")body=albumV(arS);
+  else if(war&&sh==="photo")body=printV(arS);
   else if(war&&sh==="polaroid")body=polV(Math.min(1.35,war).toFixed(2));
   else if(war&&sh==="postcard")body='<span class="vis pst" style="aspect-ratio:'+arS+'">'+img+shine+'<span class="vtop">'+noTag+'</span><span class="stamp" aria-hidden="true"><b>AIR</b>'+shapeIcon("postcard",9)+"<em>"+MON[d.getMonth()]+"</em></span></span>"+cap();
   else if(war)body='<span class="vis" style="aspect-ratio:'+arS+'">'+img+shine+'<span class="vtop">'+noTag+'<span class="lbl">'+esc(sh==="poster"?"FILM":(e.place||"PHOTO"))+'</span></span><span class="vbot"><span>'+esc(shortDate(e.date))+"</span><span>"+esc(e.place||"")+"</span></span></span>"+cap();
   else if(sh==="poster")body='<span class="vis" style="aspect-ratio:3/4">'+img+shine+'<span class="vtop">'+noTag+'<span class="lbl">FILM</span></span><span class="vbot"><span>'+esc(shortDate(e.date))+"</span><span>"+esc(e.place||"")+"</span></span></span>"+cap();
-  else if(sh==="book")body=(e.photo?'<span class="vis bk" style="aspect-ratio:2/2.9">'+img+'<span class="spn"></span>':'<span class="vis cloth" style="aspect-ratio:2/2.9"><span class="bplate"><i></i><span>'+esc(e.line?"“"+e.line+"”":e.title)+"</span></span>")+shine+'<span class="vtop">'+noTag+"</span>"+(rare?'<span class="brib"></span>':"")+"</span>"+cap();
+  else if(sh==="book")body=(e.photo?'<span class="vis bk" style="aspect-ratio:'+bookAR(e).toFixed(3)+'">'+img+'<span class="spn"></span>':'<span class="vis cloth" style="aspect-ratio:2/2.9"><span class="bplate"><i></i><span>'+esc(e.line?"“"+e.line+"”":e.title)+"</span></span>")+shine+'<span class="vtop">'+noTag+"</span>"+(rare?'<span class="brib"></span>':"")+"</span>"+cap();
   else if(sh==="ticket")body=tkC("1/0.9");
   else if(sh==="record")body='<span class="vis rec2"><span class="disc"><i></i></span><span class="slv">'+img+'<span class="sn">'+no+'</span><span class="sb"><i></i>'+esc(e.place||"VINYL")+"</span></span>"+shine+"</span>"+cap();
   else if(sh==="postcard")body='<span class="vis pst" style="aspect-ratio:4/3">'+img+shine+'<span class="vtop">'+noTag+'</span><span class="stamp" aria-hidden="true"><b>AIR</b>'+shapeIcon("postcard",9)+"<em>"+MON[d.getMonth()]+"</em></span></span>"+cap();
@@ -1360,13 +1359,16 @@ function cardHTML(e,num,opts){
     body='<span class="rcp">'+shine+'<span class="rh"><span>RECEIPT</span><span>'+no+'</span></span><span class="rd">'+esc(shortDate(e.date))+(e.place?" · "+esc(e.place):"")+'</span><b class="rtl">'+esc(e.title)+"</b>"+((e.line||withText(e.with))?'<span class="rs" style="display:block">'+esc(e.line||withText(e.with))+"</span>":"")+'<span class="rr"><span>RATE</span><span class="rt8">'+(rateTxt(e.rating)||"-")+'</span></span><span class="bc" aria-hidden="true">'+bars+"</span>"+(pk?'<span style="display:block;margin-top:4px">'+pk+"</span>":"")+"</span>";}
   else if(sh==="memo"){paper=false;
     body='<span class="mmo">'+shine+'<span class="tape" aria-hidden="true"></span><span class="mh"><span>'+no+'</span><span>NOTE</span></span><span class="mp">'+esc("“"+(e.line||e.title)+"”")+'</span><span class="mf"><span>'+esc(e.line?e.title:c.name)+pk+'</span><span class="rt8">'+rateTxt(e.rating)+"</span></span></span>";}
-  else body=albumV("1/1");
+  else body=printV("1/1");
   const dl=decoLayers(e);
   return open+(paper?'<span class="ppr" style="display:block">'+body+dl+"</span>":intoLast(body,dl))+close;
 }
+/* 책 표지 사진은 표지 비율 그대로 보여 줘요(잘리지 않게). 사진 비율을 모를 때는 보통 책 비율 */
+function bookAR(e){const a=photoAR(e);return a?Math.max(.5,Math.min(1,a)):2/2.9;}
 function itemAR(e){
   const sh=shapeIn(e);const pa=(!e.wish&&e.photo)?photoAR(e):0;
   if(pa&&WIDE_SHAPES.includes(sh))return Math.max(.6,Math.min(2.1,pa));
+  if(sh==="book"&&e.photo&&!e.wish)return bookAR(e);
   return ({poster:.75,book:.69,ticket:.81,photo:1,polaroid:1,postcard:1.33,receipt:.62,record:1,memo:1.15})[sh]||1;
 }
 function justifiedHTML(list,nm,W){

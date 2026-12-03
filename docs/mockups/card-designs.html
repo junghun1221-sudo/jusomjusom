@@ -143,6 +143,37 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .dg .mh{margin:0;font-size:15px}
 .dr{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .dr .tA .stub .d{font-size:20px}
+/* ---------- 사진 D: 테이프로 붙인 사진 ---------- */
+.pD{position:relative;background:#fff;padding:5px 5px 0;box-shadow:0 1px 1px rgba(0,0,0,.05),0 8px 16px -9px rgba(35,27,65,.4);transform:rotate(1.2deg);margin-top:8px}
+.pD .tp{position:absolute;top:-7px;width:34px;height:13px;background:rgba(244,201,211,.82);z-index:2}
+.pD .tp.l{left:-8px;transform:rotate(-32deg)}.pD .tp.r{right:-8px;transform:rotate(32deg);background:rgba(203,224,206,.85)}
+.pD .im{overflow:hidden}
+.pD .cap{padding:6px 2px 6px}
+/* 사진 E: 슬라이드 필름 */
+.pE{background:#F3EFE6;border-radius:9px;padding:13px 12px 8px;box-shadow:inset 0 0 0 1px #E4DCCB,0 8px 16px -9px rgba(35,27,65,.4);position:relative}
+.pE .im{overflow:hidden;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 0 0 2px #E7E0D1}
+.pE .tx{display:flex;justify-content:space-between;font-family:var(--fm);font-size:6.5px;letter-spacing:.14em;color:#A4997F;position:absolute;left:12px;right:12px;top:3.5px}
+.pE .hand{display:block;font-size:12px;color:#3A3445;padding:7px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pE .sub{display:flex;justify-content:space-between;font-size:9.5px;color:#8C8370;padding:1px 1px 0}
+.pE .sub i{font-style:normal;color:var(--pri);font-family:var(--fm)}
+/* 사진 F: 물결 테두리 옛날 사진 */
+.pFw{filter:drop-shadow(0 1px 1px rgba(35,27,65,.18)) drop-shadow(0 6px 8px rgba(35,27,65,.16))}
+.pF{--e:3.5px;background:#FBF8F1;padding:9px 9px 0;position:relative;
+  -webkit-mask:radial-gradient(circle var(--e) at 50% 0,transparent 98%,#000) 50% 0/9px 51% repeat-x,radial-gradient(circle var(--e) at 50% 100%,transparent 98%,#000) 50% 100%/9px 51% repeat-x;
+  mask:radial-gradient(circle var(--e) at 50% 0,transparent 98%,#000) 50% 0/9px 51% repeat-x,radial-gradient(circle var(--e) at 50% 100%,transparent 98%,#000) 50% 100%/9px 51% repeat-x}
+.pF .in{display:block}
+.pF .im{overflow:hidden}
+.pF .im img{filter:sepia(.18) saturate(.9) contrast(.96)}
+.pF .cap{padding:6px 2px 9px}
+.pF .cap b{font-size:12px}
+/* 사진 G: 빨래집게로 건 사진 */
+.pGw{position:relative;padding-top:12px}
+.pGw::before{content:"";position:absolute;left:-30px;right:-30px;top:6px;height:1px;background:#B9AFA0;transform:rotate(-1.5deg)}
+.pG{background:#fff;padding:5px 5px 0;box-shadow:0 10px 16px -10px rgba(35,27,65,.45);transform:rotate(-2deg);transform-origin:50% 0;position:relative}
+.pG .pin{position:absolute;top:-14px;left:50%;width:9px;height:22px;margin-left:-4.5px;background:linear-gradient(90deg,#D8B98C,#C9A574);border-radius:2px;z-index:3;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pG .pin::after{content:"";position:absolute;left:1px;right:1px;top:9px;height:3px;background:#A0855C;border-radius:1px}
+.pG .im{overflow:hidden}
+.pG .cap{padding:6px 2px 6px}
 .pick{margin-top:30px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:13px;line-height:1.8;color:var(--muted)}
 .pick b{color:var(--ink);font-weight:400}
 </style>
@@ -167,7 +198,11 @@ const V={
   now:(e,ar,n)=>'<div class="ppr"><span class="vis" style="aspect-ratio:'+ar+'"><img alt="" src="'+e.photo+'"><span class="vtop"><span class="no">'+n+'</span><span class="lbl">'+(e.place||"PHOTO")+'</span></span></span>'+cap(e)+'</div>',
   A:(e,ar,n)=>{const t=dd(e);return '<div class="pA">'+imgIn(e,ar,'<span class="dt">\''+t.y+' '+t.mo+' '+t.d+'</span>')+cap(e)+'</div>';},
   B:(e,ar,n)=>'<div class="pBw"><div class="pB">'+img(e,ar)+'<span class="fn">'+n+'A</span></div>'+cap(e)+'</div>',
-  C:(e,ar,n)=>'<div class="pC"><span class="im" style="display:block;aspect-ratio:'+ar+'"><i></i><i></i><i></i><i></i><img alt="" src="'+e.photo+'"></span>'+cap(e)+'</div>'},
+  C:(e,ar,n)=>'<div class="pC"><span class="im" style="display:block;aspect-ratio:'+ar+'"><i></i><i></i><i></i><i></i><img alt="" src="'+e.photo+'"></span>'+cap(e)+'</div>',
+  D:(e,ar,n)=>'<div class="pD"><span class="tp l"></span><span class="tp r"></span>'+img(e,ar)+cap(e)+'</div>',
+  E:(e,ar,n)=>{const t=dd(e);return '<div class="pE"><span class="tx"><span>No.'+n+'</span><span>\''+t.y+'.'+t.mo+'</span></span>'+img(e,ar)+'<span class="hand">'+e.title+'</span><span class="sub"><span>'+(e.place||"")+'</span><i>★'+(e.rating||4).toFixed(1)+'</i></span></div>';},
+  F:(e,ar,n)=>'<div class="pFw"><div class="pF">'+img(e,ar)+cap(e)+'</div></div>',
+  G:(e,ar,n)=>'<div class="pGw"><div class="pG"><span class="pin"></span>'+img(e,ar)+cap(e)+'</div></div>'},
  polaroid:{
   now:(e,ar,n)=>'<div class="ppr" style="padding:6px 6px 2px"><span class="vis" style="aspect-ratio:1/1"><img alt="" src="'+e.photo+'"><span class="vtop"><span class="no">'+n+'</span></span></span>'+cap(e)+'</div>',
   A:(e,ar,n)=>{const t=dd(e);return '<div class="qA"><span class="tape"></span><span class="im" style="display:block"><img alt="" src="'+e.photo+'"></span><span class="mg"><b>'+e.title+'</b><span><span>'+t.mo+'.'+t.d+'</span><span>No.'+n+'</span></span></span></div>';},
@@ -181,7 +216,7 @@ const V={
   now:(e,ar,n)=>{const t=dd(e);return '<div class="ppr"><span class="vis oldtkt"><span class="ph"><img alt="" src="'+e.photo+'"></span><span class="t" style="display:flex;width:100%;justify-content:space-between"><span class="lbl">SHOW</span><span style="font-size:8px">'+n+'</span></span><span class="t d">'+t.d+'</span><span class="t mm">'+t.m+' '+t.w+'</span><span class="t p">'+(e.place||"")+'</span></span>'+cap(e)+'</div>';},
   A:(e,ar,n)=>{const t=dd(e);const h=ar==="1.6"?WW/1.6:W*0.95;return '<div class="tA" style="--cy:'+Math.round(h)+'px">'+imgIn(e,ar==="1.6"?"1.6":"1/0.95",'<span class="no">'+n+'</span>')+'<div class="cut"></div><div class="stub"><span class="d">'+t.d+'</span><span class="r"><b>'+e.title+'</b><span>'+t.m+' '+t.w+' · '+(e.place||"")+'</span></span><span class="bc"></span></div></div>';},
   B:(e,ar,n)=>{const t=dd(e);return '<div><div class="tB">'+imgIn(e,ar==="1.6"?"1.25":"0.75",'<span class="no">'+n+'</span>')+'<span class="stub"><span class="a">ADMIT ONE</span><span class="d">'+t.d+'</span><span class="mm">'+t.m+'</span><span class="mm">'+t.w+'</span></span></div>'+cap(e)+'</div>';},
-  C:(e,ar,n)=>{const t=dd(e);return '<div class="tC"><span class="hd"><span>ADMIT ONE</span><span>No.'+n+'</span></span>'+img(e,ar==="1.6"?"1.6":"1/0.9")+'<span class="inf"><b>'+e.title+'</b><span>DATE</span><em>20'+t.y+'.'+t.mo+'.'+t.d+' '+t.w+'</em><span>PLACE</span><em>'+(e.place||"")+'</em></span></div>';}}
+  C:(e,ar,n)=>{const t=dd(e);return '<div class="tC"><span class="hd"><span></span><span>No.'+n+'</span></span>'+img(e,ar==="1.6"?"1.6":"1/0.9")+'<span class="inf"><b>'+e.title+'</b><span>DATE</span><em>20'+t.y+'.'+t.mo+'.'+t.d+' '+t.w+'</em><span>PLACE</span><em>'+(e.place||"")+'</em></span></div>';}}
 };
 const SEC=[
  {k:"photo",name:"사진",en:"PHOTO",why:"지금은 사진 위에 번호와 장소 글자가 얹혀 있고 테두리도 다른 카드와 같아서 특색이 없어요.",opts:[["A","인화 사진","흰 테두리 + 필름카메라처럼 날짜가 찍혀요"],["B","필름 한 컷","필름 구멍과 컷 번호"],["C","앨범 모서리","앨범에 꽂은 듯 네 귀퉁이를 끼워요"]],ids:["sample-12","sample-17"]},
@@ -214,7 +249,15 @@ fetch("../../www/samples.json").then(r=>r.json()).then(j=>{
   R.forEach(r=>{g+='<div class="dr">';r.forEach(([k,o,id,wide,w])=>{const e={...by[id]};e.rating=e.rating||4;
     g+='<div style="width:'+w+'px;--cat:'+(COL[e.cat]||"#6956D8")+(wide?";--qar:1.3":"")+'">'+V[k][o](e,wide?"1.6":"1/1",id.slice(-2).padStart(3,"0"))+'</div>';});g+='</div>';});
   g+='</div></section>';
-  document.getElementById("app").innerHTML=g+h;
+  /* 사진 다른 안 (D~G), 비교용으로 지금 앱의 A를 맨 앞에 */
+  let p='<section><h2>사진 다른 안 <small>PHOTO · NEW</small></h2><p class="why">지금 앱에 들어간 A(인화 사진)를 맨 앞에 두고, 새로 그린 네 가지를 놓았어요.</p><div class="row">';
+  [["A","지금 앱 (A)","흰 테두리 + 찍힌 날짜"],["D","사진 D","테이프로 붙인 사진 — 양쪽 귀퉁이에 마스킹테이프"],["E","사진 E","슬라이드 필름 — 두꺼운 크림색 틀, 틀 위에 손글씨 제목"],["F","사진 F","물결 테두리 옛날 사진 — 가장자리가 톱니처럼, 살짝 바랜 색"],["G","사진 G","빨래집게로 건 사진 — 줄에 집게로 걸어 둔 모습"]].forEach(([k,l,d])=>{
+    p+='<div class="opt'+(k==="A"?" now":"")+'"><span class="lab"><b>'+l+' ·</b>'+d+'</span><div class="pair">';
+    ["sample-12","sample-17"].forEach((id,i)=>{const e={...by[id]};e.rating=e.rating||4;const wide=i===1;
+      p+='<div style="width:'+(wide?WW:W)+'px;--cat:'+(COL[e.cat]||"#6956D8")+'">'+V.photo[k](e,wide?"1.6":"1/1",id.slice(-2).padStart(3,"0"))+'</div>';});
+    p+='</div></div>';});
+  p+='</div></section>';
+  document.getElementById("app").innerHTML=p+g+h;
 }).catch(()=>{document.getElementById("app").textContent="samples.json을 못 읽었어요. 저장소 폴더를 서버로 열어 주세요.";});
 </script>
 </body>
