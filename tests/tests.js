@@ -40,6 +40,7 @@ async function boot(opt = {}) {
 function btn(text, root) {
   return $$("button", root).find(b => b.offsetParent !== null && b.textContent.replace(/\s+/g, " ").trim().includes(text));
 }
+async function clickEdit() { const b = await wait(() => $1("#editBtn"), 3000, "편집 버튼"); b.click(); await sleep(80); return b; }
 async function clickText(text, root) { const b = await wait(() => btn(text, root), 3000, "'" + text + "' 버튼"); b.click(); await sleep(80); return b; }
 function readStore() {
   return new Promise((res, rej) => {
@@ -145,7 +146,7 @@ T("개인 백업 파일을 불러오면 기록이 하나도 빠지지 않아요"
 
 /* ---------- 1차: 도감 편집 ---------- */
 const inEdit = () => document.body && $1("#etool") && !$1("#etool").hidden;
-async function enterDogamEdit() { await loadSamples(); await clickText("편집"); await wait(() => inEdit(), 2000, "편집 모드"); }
+async function enterDogamEdit() { await loadSamples(); await clickEdit(); await wait(() => inEdit(), 2000, "편집 모드"); }
 const jitems = () => $$("#main .jitem[data-eid]");
 const firstSect = () => { const s = $1("#main .sect + .jgrid") || $1("#main .jgrid"); return $$(".jitem[data-eid]", s); };
 async function dragTo(srcIt, dstIt, after) {
@@ -275,7 +276,7 @@ T("1차 · 도감 순서를 바꿔도 진열장 순서는 그대로예요", asyn
   $1('.tab[data-v="shelf"]').click(); await sleep(200);
   const s0 = $$("#main [data-id]").map(b => b.dataset.id).join(",");
   $1('.tab[data-v="dogam"]').click(); await sleep(150);
-  await clickText("편집"); const its = firstSect(); await dragTo(its[2], its[0], false); await clickText("완료", $1("#head"));
+  await clickEdit(); const its = firstSect(); await dragTo(its[2], its[0], false); await clickText("완료", $1("#head"));
   $1('.tab[data-v="shelf"]').click(); await sleep(200);
   eq($$("#main [data-id]").map(b => b.dataset.id).join(","), s0, "진열장 순서");
 });
@@ -537,6 +538,109 @@ T("모아보기 · 기록에 장르와 페이지를 적으면 저장되고, 페�
   ok(e, "저장됨"); eq(e.genre, "에세이, 시", "장르"); eq(e.pages, 180, "페이지");
 });
 
+/* ---------- 안드로이드 뒤로 버튼, 머리말 ---------- */
+T("뒤로 버튼 · 열린 창만 닫고, 편집은 취소하고, 다른 화면에서는 처음 화면으로 가요", async () => {
+  await loadSamples();
+  const back = W().jusomBack; ok(back, "뒤로 처리 함수");
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  ok(back() === true, "처리함"); ok($1("#overlay").hidden, "담기 창만 닫힘"); ok(/주섬주섬/.test($1("#head h1").textContent), "도감 그대로");
+  await clickEdit(); await wait(() => inEdit(), 2000, "편집 모드");
+  back(); await sleep(120); ok(!inEdit(), "바꾼 게 없으면 편집이 바로 끝남");
+  $1('.tab[data-v="stats"]').click(); await sleep(150);
+  back(); await sleep(150); ok(/주섬주섬/.test($1("#head h1").textContent), "도감으로 돌아옴");
+  back(); await sleep(80); ok(!$1("#overlay").hidden && /앱을 닫을까요/.test($1("#sheet").textContent), "처음 화면에서는 닫을지 물어봄");
+  ok(btn("머무르기", $1("#sheet")) && btn("닫기", $1("#sheet")), "머무르기·닫기 버튼");
+  back(); await sleep(80); ok($1("#overlay").hidden, "한 번 더 누르면 물음창만 닫힘");
+  back(); await sleep(80); await clickText("머무르기", $1("#sheet")); ok($1("#overlay").hidden && /주섬주섬/.test($1("#head h1").textContent), "머무르기는 그대로");
+});
+T("머리말 · 도감 편집은 검색 옆 아이콘이에요", async () => {
+  await loadSamples();
+  const hb = $1("#head .hb"); ok(hb && hb.querySelector("#editBtn") && hb.querySelector("#searchBtn"), "검색 옆에 편집 아이콘");
+  ok(!btn("편집", $1("#main")), "본문에는 편집 글자 버튼 없음");
+});
+
+/* ---------- 제목 검색 자동 채우기 ---------- */
+T("제목 찾기 · 키가 없으면 찾기 버튼이 숨어 있어요", async () => {
+  await loadSamples();
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("책")).click(); await sleep(50);
+  ok($1("#fFindBtn").hidden, "찾기 숨김");
+});
+T("제목 찾기 · 책을 찾아 고르면 제목·장르·쪽수·표지가 채워져요 (카카오·국립중앙도서관 흉내)", async () => {
+  await loadSamples();
+  const cv = W().document.createElement("canvas"); cv.width = 20; cv.height = 30; cv.getContext("2d").fillRect(0, 0, 20, 30);
+  const coverBlob = await new Promise(res => cv.toBlob(res, "image/png"));
+  const seen = [];
+  W().jusomKeys = { kakao: "k", nlk: "n", tmdb: "t" };
+  const heads = [];
+  W().jusomHttp = async (url, h, asBlob) => { seen.push(url); heads.push(h || {});
+    if (asBlob) return coverBlob;
+    if (/dapi\.kakao\.com\/v3\/search\/book/.test(url)) return { documents: [{ title: "작별하지 않는다", authors: ["한강"], datetime: "2021-09-09T00:00:00.000+09:00", publisher: "문학동네", thumbnail: "https://image.example/c.jpg", isbn: "8954682154 9788954682152" }] };
+    if (/nl\.go\.kr\/seoji/.test(url)) return { PAGE_NO: "1", TOTAL_COUNT: "1", docs: [{ PAGE: "332 p.", EA_ADD_CODE: "03810", KDC: "813.7" }] };
+    if (/search\/movie/.test(url)) return { results: [{ id: 1, title: "헤어질 결심", release_date: "2022-06-29", poster_path: "/p.jpg", genre_ids: [18, 9648] }] };
+    if (/\/movie\/1/.test(url)) return { runtime: 138, genres: [{ name: "드라마" }], credits: { crew: [{ job: "Director", name: "박찬욱" }] } };
+    throw new Error("unknown " + url); };
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("책")).click(); await sleep(50);
+  ok(!$1("#fFindBtn").hidden, "책에는 찾기 버튼");
+  setInput($1("#fTitle"), "작별하지"); $1("#fFindBtn").click();
+  const pick = await wait(() => $1("#fFind [data-fd]"), 3000, "찾은 목록");
+  ok(/작별하지 않는다/.test(pick.textContent) && /2021/.test(pick.textContent), "결과에 제목·연도");
+  ok(/카카오/.test($1("#fFind").textContent), "출처 표시");
+  ok(heads.some(x => x.Authorization === "KakaoAK k"), "카카오 키는 머리글로");
+  pick.click(); await wait(() => !$1("#fFind").textContent.trim(), 3000, "채우기 끝");
+  eq($1("#fTitle").value, "작별하지 않는다", "제목"); eq($1("#fGenre").value, "한국문학", "장르(부가기호 810)"); eq($1("#fPages").value, "332", "쪽수");
+  const bg = W().jusomBookGenre;
+  eq(bg("03813", ""), "한국소설", "813"); eq(bg("03840", ""), "외국문학", "840"); eq(bg("03843", ""), "외국소설", "843");
+  eq(bg("03320", ""), "경제경영", "320"); eq(bg("77810", ""), "어린이 한국문학", "아동"); eq(bg("", "981.1"), "여행", "KDC로");
+  eq(bg("", ""), "", "없으면 비움");
+  ok($1("#fPrev img"), "표지 사진"); ok(/지은이: 한강/.test($1("#fMemo").value), "지은이 메모");
+  ok(seen.some(u => /search\/book/.test(u) && u.includes(encodeURIComponent("작별하지"))), "적은 제목만 검색에 보냄");
+  ok(seen.some(u => /seoji/.test(u) && u.includes("9788954682152")), "쪽수는 ISBN으로");
+  /* 영화 */
+  W().location.hash = "dogam"; await sleep(80); $1("#overlay").hidden || W().jusomBack(); await sleep(80);
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("영화")).click(); await sleep(50);
+  setInput($1("#fTitle"), "헤어질"); $1("#fFindBtn").click();
+  const mp = await wait(() => $1("#fFind [data-fd]"), 3000, "영화 목록"); mp.click();
+  await wait(() => !$1("#fFind").textContent.trim(), 3000, "채우기 끝");
+  eq($1("#fTitle").value, "헤어질 결심", "영화 제목"); ok(/드라마/.test($1("#fGenre").value), "영화 장르"); ok(/감독: 박찬욱/.test($1("#fMemo").value), "감독");
+  delete W().jusomHttp; delete W().jusomKeys;
+});
+
+/* ---------- 티켓 읽기 ---------- */
+T("티켓 읽기 · 여러 티켓 문구에서 날짜와 장소를 찾아요", async () => {
+  await boot({ fresh: true });
+  const P = W().jusomParseTicket; ok(P, "찾기 함수");
+  const y = new Date().getFullYear();
+  let r = P("CGV 용산아이파크몰\n위키드\n2026.11.29(토) 19:30~22:10\nIMAX관 H열 12번\n예매일 2026.11.20", null, []);
+  eq(r.date, "2026-11-29", "영화 날짜(예매일 아님)"); eq(r.place, "CGV 용산아이파크몰", "영화관(관·좌석 뺌)");
+  r = P("뮤지컬 <레베카>\n관람일시 2026년 11월 22일(토) 14:00\n공연장: 블루스퀘어 신한카드홀\n결제일 2026.10.01", null, []);
+  eq(r.date, "2026-11-22", "공연 날짜"); eq(r.place, "블루스퀘어 신한카드홀", "공연장 라벨");
+  r = P("관람일 26.10.03\n샤롯데씨어터 1층 B열", null, ["샤롯데씨어터"]);
+  eq(r.date, "2026-10-03", "두 자리 연도"); eq(r.place, "샤롯데씨어터", "예전에 적은 장소 먼저");
+  r = P("MEGABOX 코엑스\n11.08(금) 20:10 5관", null, []);
+  ok(/^\d{4}-11-08$/.test(r.date), "연도 없는 날짜"); eq(r.place, "MEGABOX 코엑스", "메가박스");
+  r = P("CGV 강남\n위키드\n2026.11.29 19:30", [{ text: "CGV 강남", h: 20 }, { text: "위키드", h: 48 }, { text: "2026.11.29 19:30", h: 22 }], []);
+  eq(r.title, "위키드", "가장 큰 글자를 제목으로");
+  r = P("오늘 날씨 맑음\n하늘이 예뻐요", null, []); ok(!r.date && !r.place, "티켓이 아니면 빈칸");
+});
+T("티켓 읽기 · 사진을 고르면 찾은 날짜·장소를 눌러서 채워요 (안드로이드 글자 읽기 흉내)", async () => {
+  await loadSamples();
+  W().jusomOCR = async () => ({ text: "롯데시네마 월드타워\n2026.10.12(일) 18:40\n8관 F열 9번", lines: [] });
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("영화")).click(); await sleep(50);
+  const cv = W().document.createElement("canvas"); cv.width = 60; cv.height = 40; cv.getContext("2d").fillRect(0, 0, 60, 40);
+  const blob = await new Promise(res => cv.toBlob(res, "image/png")); const file = new (W().File)([blob], "ticket.png", { type: "image/png" });
+  const inp = $1("#fPhoto"); const dt = new (W().DataTransfer)(); dt.items.add(file); inp.files = dt.files; inp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+  await wait(() => $1("#fScan [data-tk]"), 4000, "찾았어요 칸");
+  ok(/티켓에서 찾았어요/.test($1("#fScan").textContent), "안내 문구");
+  const before = $1("#fDate").value; ok(before !== "2026-10-12", "누르기 전에는 그대로");
+  $1('#fScan [data-tk="date"]').click(); eq($1("#fDate").value, "2026-10-12", "날짜 채움");
+  $1('#fScan [data-tk="place"]').click(); eq($1("#fPlace").value, "롯데시네마 월드타워", "장소 채움");
+  delete W().jusomOCR;
+});
+
 /* ---------- 설정 ---------- */
 async function toMore() { await loadSamples(); W().location.hash = "more"; await wait(() => $1("#main .guide"), 2000, "설정"); await sleep(80); }
 T("설정 · 이모지와 '앱처럼 쓰기'가 없고, 책 모양은 한 줄, 사용 안내가 항목별로 정리돼요", async () => {
@@ -673,7 +777,7 @@ T("통합 · 수집품 300개에서도 도감과 진열장이 빨리 열려요",
   await wait(() => cards().length >= 300, 8000, "300장");
   let t0 = performance.now(); $1('.tab[data-v="shelf"]').click(); await sleep(0); const ts = performance.now() - t0;
   t0 = performance.now(); $1('.tab[data-v="dogam"]').click(); await sleep(0); const td = performance.now() - t0;
-  t0 = performance.now(); await clickText("편집"); const te = performance.now() - t0;
+  t0 = performance.now(); await clickEdit(); const te = performance.now() - t0;
   ok(ts < 1500 && td < 1500 && te < 1500, "진열장 " + Math.round(ts) + "ms, 도감 " + Math.round(td) + "ms, 편집 " + Math.round(te) + "ms");
 });
 T("통합 · 좁은 화면(320px)에서도 가로로 넘치지 않아요", async () => {
@@ -682,7 +786,7 @@ T("통합 · 좁은 화면(320px)에서도 가로로 넘치지 않아요", async
     await enterShelfEdit();
     const over = () => D().documentElement.scrollWidth - D().documentElement.clientWidth;
     ok(over() <= 1, "진열장 꾸미기 " + over() + "px 넘침");
-    await clickText("취소", $1("#head")); $1('.tab[data-v="dogam"]').click(); await sleep(120); await clickText("편집");
+    await clickText("취소", $1("#head")); $1('.tab[data-v="dogam"]').click(); await sleep(120); await clickEdit();
     ok(over() <= 1, "도감 편집 " + over() + "px 넘침");
     $1("[data-id]", jitems()[0]).click(); await clickText("디자인", $1("#etool")); await wait(() => $1("#dgPrev"));
     ok($1("#sheet").scrollWidth <= $1("#sheet").clientWidth + 1, "디자인 화면 넘침");
@@ -695,7 +799,9 @@ const EXTRA = [];
 async function runAll() {
   const out = document.getElementById("out"); out.innerHTML = "";
   const results = []; window.__results = { done: false, results };
-  const list = TESTS.concat(EXTRA);
+  /* ?grep=제목 찾기 처럼 주면 이름에 그 말이 든 것만 돌려요(쉼표로 여러 개). 작은 수정 뒤에 빠르게 확인할 때 */
+  const grep = (new URLSearchParams(location.search).get("grep") || "").split(",").map(s => s.trim()).filter(Boolean);
+  const list = TESTS.concat(EXTRA).filter(t => !grep.length || grep.some(g => t.name.includes(g)));
   for (const t of list) {
     errs = [];
     const li = document.createElement("li"); li.textContent = t.name + " …"; out.appendChild(li);
@@ -712,4 +818,5 @@ async function runAll() {
   return results;
 }
 document.getElementById("run").onclick = runAll;
+if (new URLSearchParams(location.search).get("grep")) { document.getElementById("run").textContent = "골라서 실행"; setTimeout(runAll, 300); }
 document.getElementById("only").onchange = e => document.querySelectorAll("#out li.ok").forEach(li => li.hidden = e.target.checked);

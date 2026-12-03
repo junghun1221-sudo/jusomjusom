@@ -13,6 +13,7 @@
 - `assets/` — 아이콘/시작 화면 원본. `npm run prepare-android`가 모든 크기로 변환.
 - `scripts/prepare-android.mjs` — android 폴더 생성(없을 때) + 아이콘 + 버전 + 서명 설정 + `cap sync`.
 - `scripts/sync-web.mjs` — Claude 웹 버전 HTML을 www/index.html로 옮길 때만 사용(구글 폰트 링크 → 로컬 글꼴).
+- `native/android/` — 안드로이드 전용 자바 코드 원본(`TicketReaderPlugin.java`: ML Kit 한국어 글자 인식). `prepare-android`가 android 폴더로 복사하고 MainActivity에 등록, build.gradle에 `text-recognition-korean` 의존성을 넣는다.
 - `android/` — 자동 생성물. 저장소에 올리지 않는다(.gitignore).
 - `.github/workflows/` — 테스트용 APK(푸시마다), 출시용 AAB(수동 실행, 서명 키 Secrets 필요).
 - `store/` — 플레이 스토어 등록 자료(설명 문구, 개인정보처리방침, 아이콘 512, 그래픽, 스크린샷).
@@ -22,8 +23,9 @@
 ## 자주 하는 일
 - 로컬 실행: `npx serve www` 또는 `python3 -m http.server -d www` 후 브라우저로 열기 (file://로 열면 samples.json을 못 읽음)
   - Node/Python이 없을 때: `powershell -ExecutionPolicy Bypass -File tests/serve.ps1 -Root www -Port 8765`
-- 자동 확인: `tests/serve.ps1 -Root . -Port 8766`으로 저장소 루트를 띄우고 `http://localhost:8766/tests/harness.html` → "전체 실행". 테스트는 `tests/tests.js`에 있고 버튼을 직접 눌러 확인한다. 같은 주소(8766)로 앱을 다른 탭에 열어 두면 저장소를 잡고 있어서 테스트가 멈추니 닫고 돌릴 것.
+- 자동 확인: `tests/serve.ps1 -Root . -Port 8766`으로 저장소 루트를 띄우고 `http://localhost:8766/tests/harness.html` → "전체 실행". 테스트는 `tests/tests.js`에 있고 버튼을 직접 눌러 확인한다. 작은 수정 뒤에는 `harness.html?grep=제목 찾기,뒤로`처럼 이름에 든 말로 관련 테스트만 돌리고(바로 시작됨), 전체 실행(1분 넘게 걸림)은 큰 작업을 마쳤을 때나 커밋 전에만 한다. 같은 주소(8766)로 앱을 다른 탭에 열어 두면 저장소를 잡고 있어서 테스트가 멈추니 닫고 돌릴 것.
 - 안드로이드 준비: `npm install && npm run prepare-android`, 열기: `npx cap open android`
+  - 개발 PC에는 Node가 없다. APK는 GitHub에 올리면 Actions가 만든다(`npm install`로 package.json에 새로 넣은 것까지 설치하므로 package-lock.json이 조금 뒤처져도 된다).
 - 버전 올리기: `package.json`의 `version`과 `androidVersionCode`(+1). 설정 → 앱 정보의 `APP_VERSION`은 `prepare-android`가 맞춰 준다.
 - git: PC에 git이 없으면 GitHub Desktop에 들어 있는 것을 쓴다 (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). 올리기(push)는 로그인 때문에 GitHub Desktop에서 한다.
 
@@ -46,6 +48,10 @@
 - 수집품 디자인: `PRESETS`(기존 9가지 모양을 재사용), `openDesign(ctx,id)`, `designCls()`. 질감·스티커·입체 효과는 `decoLayers()`(`TEXTURES`, `STK_SVG`, `FXS`).
 - 테마: `THEMES`(grp: 기본/season/special), 배경 무늬 `DECOS`, 선반 소재 `MATERIALS`.
 - 진열장 사진: `shelfImage()`/`openShelfShot()` — SVG foreignObject로 그려 PNG 저장·공유.
+- 티켓 읽기: 담기 화면에서 사진을 고르면 `scanTicket()` → `ticketReader()`(안드로이드 `TicketReader.readText`, 브라우저에서는 꺼짐, 자동 확인은 `window.jusomOCR`로 흉내) → `parseTicket(text,lines,places)`가 날짜·장소·제목 후보를 찾아 `#fScan`에 보여 준다. 누르기 전에는 아무 칸도 바꾸지 않는다.
+- 제목 찾기: 담기 화면 제목 옆 '찾기' → `openFind()` → `findTitles()`(책 카카오 책 검색, 영화 TMDB search. 알라딘 Open API는 종료됨) → 고르면 `pickFound()`가 `findMore()`(책 쪽수는 국립중앙도서관 서지정보 키가 있을 때만, 영화 감독·러닝타임)와 표지까지 채운다(빈 칸만). 통신은 `httpGet()`(안드로이드는 CapacitorHttp, 자동 확인은 `window.jusomHttp`). 키 `API_KEYS`{kakao,nlk,tmdb}는 저장소에서 늘 빈 값이고, `prepare-android`가 GitHub Secrets `JUSOM_KAKAO_KEY`, `JUSOM_NLK_KEY`, `JUSOM_TMDB_TOKEN`을 앱 안 복사본(android/.../public/index.html)에만 넣는다. 키가 없으면 찾기 버튼이 숨는다.
+- 안드로이드 뒤로 버튼: `@capacitor/app`의 backButton → `handleBack()` (축하 창 → 시트 → 편집 취소 → 검색 닫기 → 처음 화면 → "앱을 닫을까요?" 물음창, 닫기를 누르면 `App.exitApp()`).
+- 시스템 막대 여백: CSS는 `env()` 대신 `var(--sat)`/`var(--sab)`를 쓴다(env, Capacitor가 넣는 `--safe-area-inset-*`, 기기에서 못 받을 때 `fixInsets()`가 넣는 기본값 중 큰 값). `capacitor.config.json`의 SystemBars `insetsHandling`은 "css".
 - 안드로이드 전용: `CAP`(Capacitor Filesystem/Share)로 백업·카드 이미지 저장.
 
 ## 지킬 것

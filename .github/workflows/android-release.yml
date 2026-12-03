@@ -21,8 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: node scripts/prepare-android.mjs
+        env:
+          JUSOM_KAKAO_KEY: ${{ secrets.JUSOM_KAKAO_KEY }}
+          JUSOM_NLK_KEY: ${{ secrets.JUSOM_NLK_KEY }}
+          JUSOM_TMDB_TOKEN: ${{ secrets.JUSOM_TMDB_TOKEN }}
       - name: 서명 키 준비
         run: echo "${{ secrets.JUSOM_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/jusom.jks"
       - name: AAB 만들기

@@ -19,8 +19,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci
+      # PC에 Node가 없어서 package-lock.json을 못 맞출 때가 있어요. install은 빠진 것을 알아서 채워요.
+      - run: npm install --no-audit --no-fund
       - run: node scripts/prepare-android.mjs
+        env:
+          JUSOM_KAKAO_KEY: ${{ secrets.JUSOM_KAKAO_KEY }}
+          JUSOM_NLK_KEY: ${{ secrets.JUSOM_NLK_KEY }}
+          JUSOM_TMDB_TOKEN: ${{ secrets.JUSOM_TMDB_TOKEN }}
       - name: APK 만들기
         working-directory: android
         run: |
