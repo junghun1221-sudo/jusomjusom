@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카드 디자인 시안</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url("../../www/fonts/GowunDodum-Regular.woff2") format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url("../../www/fonts/SpaceGrotesk.woff2") format("woff2");font-weight:300 700;}
+:root{--bg:#FAF8FC;--card:#fff;--ink:#161421;--muted:#6E6A82;--line:#EAE5F3;--pri:#6956D8;
+  --fd:"Gowun Dodum","Malgun Gothic",sans-serif;--fm:"Space Grotesk",ui-monospace,monospace;
+  --shadow:0 6px 20px -3px rgba(35,27,65,.08),0 2px 6px -1px rgba(35,27,65,.05);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fd);padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.lead{color:var(--muted);font-size:13px;margin:0 0 22px;line-height:1.6}
+section{margin:0 0 34px}
+h2{font-size:17px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+h2 small{font-family:var(--fm);font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.why{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:26px 34px;padding:6px 2px 14px;align-items:flex-end}
+.opt{flex:none;display:flex;flex-direction:column;gap:8px}
+.opt>.lab{font-size:12px;color:var(--muted)}
+.opt>.lab b{color:var(--ink);font-weight:400;margin-right:4px}
+.opt.now>.lab b{color:#B0AAC2}
+.pair{display:flex;gap:10px;align-items:flex-end}
+.cap{padding:6px 2px 0;display:block}
+.cap b{display:block;font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap .m{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:2px}
+.cap .m i{font-style:normal;color:var(--pri);font-family:var(--fm)}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.no{font-family:var(--fm);font-size:8px;font-weight:700;letter-spacing:.05em;color:#fff;background:rgba(30,27,46,.72);padding:1px 5px;border-radius:99px}
+
+/* ---------- 공통: 지금 모습 흉내 ---------- */
+.ppr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:var(--shadow)}
+.vis{position:relative;display:block;border-radius:7px;overflow:hidden;color:#fff;background:var(--cat)}
+.vtop{position:absolute;top:5px;left:5px;right:5px;display:flex;justify-content:space-between;z-index:2}
+.lbl{font-family:var(--fm);font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);background:rgba(255,255,255,.15);padding:1px 4px;border-radius:3px;white-space:nowrap;overflow:hidden;max-width:62%}
+.vbot{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;display:flex;justify-content:space-between;font-family:var(--fm);font-size:7.5px;letter-spacing:.1em;color:rgba(255,255,255,.9);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55))}
+.oldtkt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 6px 8px;aspect-ratio:3/3.7;background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 72%,#000),color-mix(in srgb,var(--cat) 42%,#000))}
+.oldtkt .ph{position:absolute;inset:0;opacity:.3}
+.oldtkt .t{position:relative;z-index:2;text-align:center}
+.oldtkt .d{font-family:var(--fm);font-weight:700;font-size:26px;line-height:1;margin-top:auto}
+.oldtkt .mm{font-family:var(--fm);font-size:8.5px;letter-spacing:.08em}
+.oldtkt .p{margin-top:auto;font-size:8.5px;background:rgba(255,255,255,.16);padding:1px 6px;border-radius:4px}
+.oldst{position:absolute;top:5px;right:5px;width:22px;height:27px;background:#fff;border:1px dashed #C9C0DC;border-radius:2px;z-index:2}
+
+/* ---------- 사진 A: 인화 사진 + 날짜 찍힘 ---------- */
+.pA{background:#fff;padding:6px;border-radius:4px;box-shadow:0 1px 0 #EDE9F3,0 8px 18px -8px rgba(35,27,65,.35)}
+.pA .im{position:relative;border-radius:1px;overflow:hidden}
+.pA .dt{position:absolute;right:6px;bottom:5px;font-family:var(--fm);font-weight:700;font-size:10px;letter-spacing:.06em;color:#FF9A3C;text-shadow:0 0 4px rgba(255,120,30,.75)}
+.pA .cap{padding:7px 2px 1px}
+/* 사진 B: 필름 한 컷 */
+.pB{background:#1B1820;padding:13px 4px;border-radius:3px;position:relative;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.pB::before,.pB::after{content:"";position:absolute;left:5px;right:5px;height:6px;background:repeating-linear-gradient(90deg,#F4EFE6 0 6px,transparent 6px 12px);border-radius:1px;opacity:.9}
+.pB::before{top:3.5px}.pB::after{bottom:3.5px}
+.pB .im{overflow:hidden;border-radius:2px}
+.pB .ft{position:absolute;left:8px;right:8px;bottom:-1px;display:none}
+.pB .fn{font-family:var(--fm);font-size:6.5px;letter-spacing:.14em;color:#E9A64A;position:absolute;top:-0.5px;right:9px;background:#1B1820;padding:0 3px}
+.pBw .cap{padding-top:7px}
+/* 사진 C: 앨범 모서리 */
+.pC{background:#F6F1E7;padding:10px;border-radius:6px;box-shadow:var(--shadow)}
+.pC .im{position:relative;transform:rotate(-1.6deg);box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.pC .im i{position:absolute;width:14px;height:14px;background:#2E2A33;z-index:2}
+.pC .im i:nth-child(1){left:-4px;top:-4px;clip-path:polygon(0 0,100% 0,0 100%)}
+.pC .im i:nth-child(2){right:-4px;top:-4px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.pC .im i:nth-child(3){left:-4px;bottom:-4px;clip-path:polygon(0 0,0 100%,100% 100%)}
+.pC .im i:nth-child(4){right:-4px;bottom:-4px;clip-path:polygon(100% 0,0 100%,100% 100%)}
+.pC .cap{padding:9px 2px 0}
+
+/* ---------- 폴라로이드 A: 아래 여백에 손글씨 ---------- */
+.qA{background:#fff;padding:7px 7px 0;border-radius:2px;box-shadow:0 1px 1px rgba(0,0,0,.06),0 10px 20px -10px rgba(35,27,65,.4);transform:rotate(-1.2deg);position:relative}
+.qA .im{aspect-ratio:var(--qar,1/1);overflow:hidden;background:#222}
+.qA .mg{height:46px;display:flex;flex-direction:column;justify-content:center;padding:0 3px}
+.qA .mg b{font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qA .mg span{font-family:var(--fm);font-size:8px;color:#9A94AE;letter-spacing:.08em;display:flex;justify-content:space-between}
+.qA .tape{position:absolute;top:-7px;left:50%;width:44px;height:14px;transform:translateX(-50%) rotate(3deg);background:rgba(232,219,170,.75);box-shadow:0 1px 1px rgba(0,0,0,.05)}
+/* 폴라로이드 B: 색 프레임 */
+.qB{background:color-mix(in srgb,var(--cat) 16%,#fff);padding:8px 8px 0;border-radius:3px;box-shadow:0 10px 20px -10px rgba(35,27,65,.4)}
+.qB .im{aspect-ratio:var(--qar,1/1);overflow:hidden}
+.qB .mg{height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
+.qB .mg b{font-weight:400;font-size:12.5px;color:color-mix(in srgb,var(--cat) 70%,#000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qB .mg .no{background:color-mix(in srgb,var(--cat) 75%,#000)}
+/* 폴라로이드 C: 두 장 겹침 */
+.qC{position:relative;padding:4px 6px 0 2px}
+.qC .back{position:absolute;inset:4px 2px 4px 8px;background:#fff;transform:rotate(4deg);box-shadow:0 6px 14px -8px rgba(35,27,65,.4);border-radius:2px}
+.qC .qA{transform:rotate(-2deg)}
+.qC .qA .tape{display:none}
+
+/* ---------- 엽서 A: 에어메일 테두리 + 소인 ---------- */
+.eA{padding:5px;border-radius:5px;background:repeating-linear-gradient(135deg,#D6404E 0 8px,#fff 8px 13px,#2F5DA8 13px 21px,#fff 21px 26px);box-shadow:var(--shadow)}
+.eA .in{background:#fff;padding:4px;border-radius:2px}
+.eA .im{position:relative;overflow:hidden;border-radius:1px}
+.eA .stp{position:absolute;top:5px;right:5px;width:26px;height:31px;background:#fff;padding:2px;z-index:2;
+  -webkit-mask:radial-gradient(circle at 2px 2px,transparent 1.4px,#000 1.6px) -2px -2px/4px 4px;mask:radial-gradient(circle at 2px 2px,transparent 1.4px,#000 1.6px) -2px -2px/4px 4px}
+.eA .stp span{display:block;width:100%;height:100%;background:color-mix(in srgb,var(--cat) 80%,#fff);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:6px;color:#fff;letter-spacing:.06em}
+.eA .pm{position:absolute;top:15px;right:20px;z-index:3;width:42px;height:22px;opacity:.85}
+.eA .cap{padding:6px 2px 1px}
+/* 엽서 B: 앞·뒷면 반반 */
+.eB{background:#FBF7EE;border:1px solid #ECE3D0;border-radius:6px;padding:5px;display:flex;gap:6px;box-shadow:var(--shadow)}
+.eB .im{flex:0 0 58%;overflow:hidden;border-radius:3px}
+.eB .bk{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:4px 2px 4px 6px;border-left:1px solid #E2D8C4;min-width:0}
+.eB .bk .st{position:absolute;top:2px;right:2px;width:18px;height:22px;border:1px dashed #C9B996;display:flex;align-items:center;justify-content:center}
+.eB .bk .st i{width:12px;height:15px;background:color-mix(in srgb,var(--cat) 70%,#fff);display:block}
+.eB .ln{border-bottom:1px solid #DCCFB5;font-size:9px;line-height:1.4;color:#5B5140;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+.eB .ln.t{font-size:11px;color:var(--ink)}
+.eB .fr{font-family:var(--fm);font-size:6.5px;letter-spacing:.14em;color:#A99A7B}
+
+/* ---------- 티켓 A: 아래 떼는 칸 ---------- */
+.tA{background:#FFFDF8;border-radius:8px;box-shadow:var(--shadow);position:relative;overflow:hidden;border:1px solid #EFE7D6}
+.tA .im{position:relative;overflow:hidden}
+.tA .im .no{position:absolute;top:6px;left:6px}
+.tA .cut{position:relative;height:0;border-top:2px dashed #E3D8C2;margin:0 9px}
+.tA::before,.tA::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--bg);top:var(--cy);margin-top:-7px;z-index:2}
+.tA::before{left:-7px}.tA::after{right:-7px}
+.tA .stub{display:flex;align-items:center;gap:8px;padding:8px 10px 9px}
+.tA .stub .d{font-family:var(--fm);font-weight:700;font-size:24px;line-height:.9;color:var(--cat)}
+.tA .stub .r{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.tA .stub .r b{font-weight:400;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tA .stub .r span{font-family:var(--fm);font-size:7.5px;letter-spacing:.12em;color:#9A8F7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tA .bc{width:16px;align-self:stretch;background:repeating-linear-gradient(180deg,#3A3445 0 1px,transparent 1px 3px,#3A3445 3px 5px,transparent 5px 6px);opacity:.7}
+/* 티켓 B: 옆 떼는 칸 (가로 사진) */
+.tB{display:flex;background:#FFFDF8;border-radius:8px;box-shadow:var(--shadow);border:1px solid #EFE7D6;position:relative;overflow:hidden}
+.tB .im{flex:1;position:relative;overflow:hidden}
+.tB .im .no{position:absolute;top:6px;left:6px}
+.tB .stub{flex:0 0 26%;border-left:2px dashed #E3D8C2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;position:relative}
+.tB .stub::before,.tB .stub::after{content:"";position:absolute;left:-8px;width:14px;height:14px;border-radius:50%;background:var(--bg)}
+.tB .stub::before{top:-8px}.tB .stub::after{bottom:-8px}
+.tB .stub .a{font-family:var(--fm);font-size:6px;letter-spacing:.18em;color:#9A8F7A}
+.tB .stub .d{font-family:var(--fm);font-weight:700;font-size:22px;line-height:1;color:var(--cat)}
+.tB .stub .mm{font-family:var(--fm);font-size:7px;letter-spacing:.1em;color:#6E6452}
+/* 티켓 C: 종이 티켓 + 사진 창 */
+.tC{background:color-mix(in srgb,var(--cat) 10%,#FFFCF4);border-radius:10px;padding:7px;box-shadow:var(--shadow);position:relative;
+  -webkit-mask:radial-gradient(circle at 0 0,transparent 9px,#000 9.5px) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 9px,#000 9.5px) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 9px,#000 9.5px) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 9px,#000 9.5px) bottom right/51% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,transparent 9px,#000 9.5px) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 9px,#000 9.5px) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 9px,#000 9.5px) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 9px,#000 9.5px) bottom right/51% 51% no-repeat}
+.tC .im{border-radius:6px;overflow:hidden}
+.tC .hd{display:flex;justify-content:space-between;font-family:var(--fm);font-size:7px;letter-spacing:.16em;color:color-mix(in srgb,var(--cat) 70%,#000);padding:2px 3px 6px}
+.tC .inf{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;padding:7px 3px 2px;align-items:baseline}
+.tC .inf b{grid-column:1/3;font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.tC .inf span{font-family:var(--fm);font-size:6.5px;letter-spacing:.14em;color:#A49C88}
+.tC .inf em{font-style:normal;font-size:9.5px;color:#4E4738;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg{max-width:375px;background:#FAF8FC;border:1px solid var(--line);border-radius:20px;padding:14px 12px 20px;display:flex;flex-direction:column;gap:16px}
+.dg .mh{margin:0;font-size:15px}
+.dr{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.dr .tA .stub .d{font-size:20px}
+.pick{margin-top:30px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:13px;line-height:1.8;color:var(--muted)}
+.pick b{color:var(--ink);font-weight:400}
+</style>
+</head>
+<body>
+<h1>카드 디자인 시안</h1>
+<p class="lead">사진 · 폴라로이드 · 엽서 · 티켓 카드를 다시 그려 봤어요. 맨 앞 흐린 이름이 지금 모습이고, 그 뒤가 새 시안이에요.<br>모양마다 정사각 사진과 가로 사진을 같이 놓았어요.</p>
+<div id="app">샘플을 불러오는 중이에요…</div>
+<div class="pick">마음에 드는 걸 <b>"사진 A, 폴라로이드 A, 엽서 B, 티켓 A"</b>처럼 알려 주세요. 섞어서(예: 티켓은 A인데 바코드는 빼기) 말씀하셔도 돼요.</div>
+<script>
+const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],WD=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const COL={movie:"#9D4869",show:"#7A3E8E",exhibit:"#2F6F86",place:"#C26732",book:"#2B6350"};
+const pad=n=>String(n).padStart(2,"0");
+const W=130, WW=200; // 카드 폭(정사각용 / 가로용)
+const pm='<svg class="pm" viewBox="0 0 42 22" fill="none" stroke="#3B3550" stroke-width="1"><circle cx="11" cy="11" r="9.5"/><circle cx="11" cy="11" r="6.5" stroke-dasharray="1.5 1.5"/><path d="M22 6c3-2 6 2 9 0s6 2 9 0M22 11c3-2 6 2 9 0s6 2 9 0M22 16c3-2 6 2 9 0s6 2 9 0"/></svg>';
+function cap(e){return '<span class="cap"><b>'+e.title+'</b><span class="m"><span>'+(e.place||"")+'</span><i>★'+(e.rating||4).toFixed(1)+'</i></span></span>';}
+function dd(e){const d=new Date(e.date||"2026-11-22");return {d:pad(d.getDate()),m:MON[d.getMonth()],w:WD[d.getDay()],y:String(d.getFullYear()).slice(2),mo:pad(d.getMonth()+1)};}
+function img(e,ar){return '<span class="im" style="display:block;aspect-ratio:'+ar+'"><img alt="" src="'+e.photo+'"></span>';}
+function imgIn(e,ar,inner){return '<span class="im" style="display:block;aspect-ratio:'+ar+'"><img alt="" src="'+e.photo+'">'+(inner||"")+'</span>';}
+const V={
+ photo:{
+  now:(e,ar,n)=>'<div class="ppr"><span class="vis" style="aspect-ratio:'+ar+'"><img alt="" src="'+e.photo+'"><span class="vtop"><span class="no">'+n+'</span><span class="lbl">'+(e.place||"PHOTO")+'</span></span></span>'+cap(e)+'</div>',
+  A:(e,ar,n)=>{const t=dd(e);return '<div class="pA">'+imgIn(e,ar,'<span class="dt">\''+t.y+' '+t.mo+' '+t.d+'</span>')+cap(e)+'</div>';},
+  B:(e,ar,n)=>'<div class="pBw"><div class="pB">'+img(e,ar)+'<span class="fn">'+n+'A</span></div>'+cap(e)+'</div>',
+  C:(e,ar,n)=>'<div class="pC"><span class="im" style="display:block;aspect-ratio:'+ar+'"><i></i><i></i><i></i><i></i><img alt="" src="'+e.photo+'"></span>'+cap(e)+'</div>'},
+ polaroid:{
+  now:(e,ar,n)=>'<div class="ppr" style="padding:6px 6px 2px"><span class="vis" style="aspect-ratio:1/1"><img alt="" src="'+e.photo+'"><span class="vtop"><span class="no">'+n+'</span></span></span>'+cap(e)+'</div>',
+  A:(e,ar,n)=>{const t=dd(e);return '<div class="qA"><span class="tape"></span><span class="im" style="display:block"><img alt="" src="'+e.photo+'"></span><span class="mg"><b>'+e.title+'</b><span><span>'+t.mo+'.'+t.d+'</span><span>No.'+n+'</span></span></span></div>';},
+  B:(e,ar,n)=>'<div class="qB"><span class="im" style="display:block"><img alt="" src="'+e.photo+'"></span><span class="mg"><b>'+e.title+'</b><span class="no">'+n+'</span></span></div>',
+  C:(e,ar,n)=>{const t=dd(e);return '<div class="qC"><span class="back"></span><div class="qA"><span class="im" style="display:block"><img alt="" src="'+e.photo+'"></span><span class="mg"><b>'+e.title+'</b><span><span>'+t.mo+'.'+t.d+'</span><span>No.'+n+'</span></span></span></div></div>';}},
+ postcard:{
+  now:(e,ar,n)=>'<div class="ppr"><span class="vis" style="aspect-ratio:'+ar+'"><img alt="" src="'+e.photo+'"><span class="vtop" style="right:32px"><span class="no">'+n+'</span></span><span class="oldst"></span></span>'+cap(e)+'</div>',
+  A:(e,ar,n)=>{const t=dd(e);return '<div class="eA"><div class="in">'+imgIn(e,ar,'<span class="stp"><span>'+t.m+'</span></span>'+pm)+cap(e)+'</div></div>';},
+  B:(e,ar,n)=>{const t=dd(e);return '<div class="eB"><span class="im" style="display:block;aspect-ratio:'+(ar==="1.6"?"1.1":"0.8")+'"><img alt="" src="'+e.photo+'"></span><span class="bk"><span class="st"><i></i></span><span class="fr">POST CARD · '+n+'</span><span class="ln t">'+e.title+'</span><span class="ln">'+(e.place||"")+'</span><span class="ln">20'+t.y+'.'+t.mo+'.'+t.d+'</span></span></div>';}},
+ ticket:{
+  now:(e,ar,n)=>{const t=dd(e);return '<div class="ppr"><span class="vis oldtkt"><span class="ph"><img alt="" src="'+e.photo+'"></span><span class="t" style="display:flex;width:100%;justify-content:space-between"><span class="lbl">SHOW</span><span style="font-size:8px">'+n+'</span></span><span class="t d">'+t.d+'</span><span class="t mm">'+t.m+' '+t.w+'</span><span class="t p">'+(e.place||"")+'</span></span>'+cap(e)+'</div>';},
+  A:(e,ar,n)=>{const t=dd(e);const h=ar==="1.6"?WW/1.6:W*0.95;return '<div class="tA" style="--cy:'+Math.round(h)+'px">'+imgIn(e,ar==="1.6"?"1.6":"1/0.95",'<span class="no">'+n+'</span>')+'<div class="cut"></div><div class="stub"><span class="d">'+t.d+'</span><span class="r"><b>'+e.title+'</b><span>'+t.m+' '+t.w+' · '+(e.place||"")+'</span></span><span class="bc"></span></div></div>';},
+  B:(e,ar,n)=>{const t=dd(e);return '<div><div class="tB">'+imgIn(e,ar==="1.6"?"1.25":"0.75",'<span class="no">'+n+'</span>')+'<span class="stub"><span class="a">ADMIT ONE</span><span class="d">'+t.d+'</span><span class="mm">'+t.m+'</span><span class="mm">'+t.w+'</span></span></div>'+cap(e)+'</div>';},
+  C:(e,ar,n)=>{const t=dd(e);return '<div class="tC"><span class="hd"><span>ADMIT ONE</span><span>No.'+n+'</span></span>'+img(e,ar==="1.6"?"1.6":"1/0.9")+'<span class="inf"><b>'+e.title+'</b><span>DATE</span><em>20'+t.y+'.'+t.mo+'.'+t.d+' '+t.w+'</em><span>PLACE</span><em>'+(e.place||"")+'</em></span></div>';}}
+};
+const SEC=[
+ {k:"photo",name:"사진",en:"PHOTO",why:"지금은 사진 위에 번호와 장소 글자가 얹혀 있고 테두리도 다른 카드와 같아서 특색이 없어요.",opts:[["A","인화 사진","흰 테두리 + 필름카메라처럼 날짜가 찍혀요"],["B","필름 한 컷","필름 구멍과 컷 번호"],["C","앨범 모서리","앨범에 꽂은 듯 네 귀퉁이를 끼워요"]],ids:["sample-12","sample-17"]},
+ {k:"polaroid",name:"폴라로이드",en:"INSTANT",why:"지금은 사진 카드와 거의 똑같아요. 즉석 사진다운 두꺼운 아래 여백이 없어요.",opts:[["A","즉석 사진","두꺼운 아래 여백에 제목을 써요 + 테이프"],["B","색 프레임","종류 색으로 물든 프레임"],["C","두 장 겹침","뒤에 한 장이 더 있는 것처럼"]],ids:["sample-09","sample-19"]},
+ {k:"postcard",name:"엽서",en:"POSTCARD",why:"지금은 작은 우표 하나뿐이라 사진 카드와 구분이 잘 안 돼요.",opts:[["A","에어메일","빨강·파랑 줄무늬 테두리 + 톱니 우표와 소인"],["B","앞·뒷면 반반","왼쪽은 사진, 오른쪽은 엽서 뒷면에 손글씨처럼"]],ids:["sample-08","sample-16"]},
+ {k:"ticket",name:"티켓",en:"TICKET",why:"지금은 사진을 흐리게 깔고 그 위에 큰 날짜를 얹어서 사진이 잘 안 보여요. 새 시안은 모두 사진을 가리지 않아요.",opts:[["A","아래 떼는 칸","사진은 그대로, 점선 아래 종이 칸에 날짜·장소"],["B","옆 떼는 칸","오른쪽 떼는 칸에 날짜"],["C","종이 티켓 + 사진 창","귀퉁이가 파인 종이 티켓 안에 사진 창"]],ids:["sample-14","sample-18"]}
+];
+fetch("../../www/samples.json").then(r=>r.json()).then(j=>{
+  const by={};j.entries.forEach(e=>by[e.id]=e);
+  let h="";
+  SEC.forEach(s=>{
+    h+='<section><h2>'+s.name+' <small>'+s.en+'</small></h2><p class="why">'+s.why+'</p><div class="row">';
+    const one=(fn,label,desc,now)=>{h+='<div class="opt'+(now?" now":"")+'"><span class="lab"><b>'+label+'</b>'+desc+'</span><div class="pair">';
+      s.ids.forEach((id,i)=>{const e={...by[id]};e.rating=e.rating||4;const wide=i===1;const ar=wide?"1.6":"1/1";
+        h+='<div style="width:'+(wide?WW:W)+'px;--cat:'+(COL[e.cat]||"#6956D8")+(wide?";--qar:1.3":"")+'">'+fn(e,ar,id.slice(-2).padStart(3,"0"))+'</div>';});
+      h+='</div></div>';};
+    one(V[s.k].now,"지금","",true);
+    s.opts.forEach(([k,l,d])=>one(V[s.k][k],s.name+" "+k+" ·",l+" — "+d));
+    h+='</div></section>';
+  });
+  /* 고른 시안을 도감처럼 늘어놓은 모습 */
+  const R=[
+    [["ticket","A","sample-14",0,128],["photo","B","sample-17",1,207]],
+    [["polaroid","C","sample-09",0,108],["photo","C","sample-12",0,108],["ticket","C","sample-05",0,111]],
+    [["ticket","C","sample-18",1,200],["polaroid","C","sample-13",0,135]],
+    [["photo","C","sample-19",1,170],["ticket","A","sample-16",1,165]],
+    [["photo","B","sample-08",0,108],["ticket","A","sample-11",0,108],["polaroid","C","sample-15",1,111]]
+  ];
+  let g='<section><h2>고른 시안을 늘어놓으면 <small>PREVIEW</small></h2><p class="why">사진 B·C, 폴라로이드 C, 티켓 A·C만 섞어서 도감처럼 놓아 봤어요. 휴대폰 화면 폭이에요.</p><div class="dg"><p class="mh">2026년 11월</p>';
+  R.forEach(r=>{g+='<div class="dr">';r.forEach(([k,o,id,wide,w])=>{const e={...by[id]};e.rating=e.rating||4;
+    g+='<div style="width:'+w+'px;--cat:'+(COL[e.cat]||"#6956D8")+(wide?";--qar:1.3":"")+'">'+V[k][o](e,wide?"1.6":"1/1",id.slice(-2).padStart(3,"0"))+'</div>';});g+='</div>';});
+  g+='</div></section>';
+  document.getElementById("app").innerHTML=g+h;
+}).catch(()=>{document.getElementById("app").textContent="samples.json을 못 읽었어요. 저장소 폴더를 서버로 열어 주세요.";});
+</script>
+</body>
+</html>

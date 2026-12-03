@@ -29,7 +29,7 @@ async function boot(opt = {}) {
   const { fresh = true, hash = "dogam" } = opt;
   F.src = "about:blank"; await sleep(30);
   if (fresh) await clearStore();
-  await new Promise(res => { F.onload = res; F.src = "/www/index.html#" + hash; });
+  await new Promise(res => { F.onload = res; F.src = "/www/index.html?v=" + (window.__bust || (window.__bust = Date.now())) + "#" + hash; /* 고친 앱 파일을 캐시 말고 새로 읽어요 */ });
   const w = W();
   w.addEventListener("error", e => errs.push(String(e.message)));
   w.addEventListener("unhandledrejection", e => errs.push("rej: " + String(e.reason && (e.reason.message || e.reason))));
@@ -575,7 +575,7 @@ T("제목 찾기 · 책을 찾아 고르면 제목·장르·쪽수·표지가 �
   const heads = [];
   W().jusomHttp = async (url, h, asBlob) => { seen.push(url); heads.push(h || {});
     if (asBlob) return coverBlob;
-    if (/dapi\.kakao\.com\/v3\/search\/book/.test(url)) return { documents: [{ title: "작별하지 않는다", authors: ["한강"], datetime: "2021-09-09T00:00:00.000+09:00", publisher: "문학동네", thumbnail: "https://image.example/c.jpg", isbn: "8954682154 9788954682152" }] };
+    if (/dapi\.kakao\.com\/v3\/search\/book/.test(url)) return { documents: [{ title: "작별하지 않는다", authors: ["한강"], datetime: "2021-09-09T00:00:00.000+09:00", publisher: "문학동네", thumbnail: "https://search1.kakaocdn.net/thumb/R120x174.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1467038%3Ftimestamp%3D20240101", isbn: "8954682154 9788954682152" }] };
     if (/nl\.go\.kr\/seoji/.test(url)) return { PAGE_NO: "1", TOTAL_COUNT: "1", docs: [{ PAGE: "332 p.", EA_ADD_CODE: "03810", KDC: "813.7" }] };
     if (/search\/movie/.test(url)) return { results: [{ id: 1, title: "헤어질 결심", release_date: "2022-06-29", poster_path: "/p.jpg", genre_ids: [18, 9648] }] };
     if (/\/movie\/1/.test(url)) return { runtime: 138, genres: [{ name: "드라마" }], credits: { crew: [{ job: "Director", name: "박찬욱" }] } };
@@ -594,7 +594,9 @@ T("제목 찾기 · 책을 찾아 고르면 제목·장르·쪽수·표지가 �
   eq(bg("03813", ""), "한국소설", "813"); eq(bg("03840", ""), "외국문학", "840"); eq(bg("03843", ""), "외국소설", "843");
   eq(bg("03320", ""), "경제경영", "320"); eq(bg("77810", ""), "어린이 한국문학", "아동"); eq(bg("", "981.1"), "여행", "KDC로");
   eq(bg("", ""), "", "없으면 비움");
-  ok($1("#fPrev img"), "표지 사진"); ok(/지은이: 한강/.test($1("#fMemo").value), "지은이 메모");
+  ok($1("#fPrev img"), "표지 사진"); eq($1("#fMemo").value, "", "기록은 비워 둠"); ok(/문장/.test($1("#fMemo").placeholder), "책 기록 예시");
+  ok(seen.includes("https://t1.daumcdn.net/lbook/image/1467038?timestamp=20240101"), "표지는 썸네일 대신 원본(https)으로");
+  ok($1("#fWithF").hidden, "책은 함께한 사람 칸이 처음엔 꺼져 있음");
   ok(seen.some(u => /search\/book/.test(u) && u.includes(encodeURIComponent("작별하지"))), "적은 제목만 검색에 보냄");
   ok(seen.some(u => /seoji/.test(u) && u.includes("9788954682152")), "쪽수는 ISBN으로");
   /* 영화 */
@@ -604,8 +606,20 @@ T("제목 찾기 · 책을 찾아 고르면 제목·장르·쪽수·표지가 �
   setInput($1("#fTitle"), "헤어질"); $1("#fFindBtn").click();
   const mp = await wait(() => $1("#fFind [data-fd]"), 3000, "영화 목록"); mp.click();
   await wait(() => !$1("#fFind").textContent.trim(), 3000, "채우기 끝");
-  eq($1("#fTitle").value, "헤어질 결심", "영화 제목"); ok(/드라마/.test($1("#fGenre").value), "영화 장르"); ok(/감독: 박찬욱/.test($1("#fMemo").value), "감독");
+  eq($1("#fTitle").value, "헤어질 결심", "영화 제목"); ok(/드라마/.test($1("#fGenre").value), "영화 장르"); eq($1("#fMemo").value, "", "영화도 기록은 비워 둠");
+  ok(!$1("#fWithF").hidden, "영화는 함께한 사람 칸이 있음");
   delete W().jusomHttp; delete W().jusomKeys;
+});
+T("함께한 사람 · 추천을 누르면 쉼표 없이 들어가고, 더 고르면 ', 이름'으로 붙어요", async () => {
+  await loadSamples();
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("영화")).click(); await sleep(50);
+  const inp = $1("#fWith"); inp.focus(); inp.dispatchEvent(new Event("focus")); await sleep(50);
+  const s1 = await wait(() => $1("#fWithF .sg"), 2000, "추천 이름"); const n1 = s1.dataset.v; s1.click(); await sleep(50);
+  eq(inp.value, n1, "첫 이름은 쉼표 없이");
+  const s2 = await wait(() => $1("#fWithF .sugg:not([hidden]) .sg"), 2000, "남은 추천"); const n2 = s2.dataset.v;
+  ok(n2 !== n1, "고른 이름은 추천에서 빠짐"); s2.click(); await sleep(50);
+  eq(inp.value, n1 + ", " + n2, "두 번째는 ', 이름'으로");
 });
 
 /* ---------- 티켓 읽기 ---------- */
