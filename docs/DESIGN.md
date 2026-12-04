@@ -1,240 +1,86 @@
----
-name: Curated Archive & Scrapbook
-colors:
-  surface: '#fdf8ff'
-  surface-dim: '#ddd6f1'
-  surface-bright: '#fdf8ff'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#f7f1ff'
-  surface-container: '#f1ebff'
-  surface-container-high: '#ebe5ff'
-  surface-container-highest: '#e6dffa'
-  on-surface: '#1c192c'
-  on-surface-variant: '#484554'
-  inverse-surface: '#312e42'
-  inverse-on-surface: '#f4eeff'
-  outline: '#787585'
-  outline-variant: '#c9c4d6'
-  surface-tint: '#5d47cd'
-  primary: '#5b44ca'
-  on-primary: '#ffffff'
-  primary-container: '#745fe5'
-  on-primary-container: '#fffbff'
-  inverse-primary: '#c8bfff'
-  secondary: '#855300'
-  on-secondary: '#ffffff'
-  secondary-container: '#fea619'
-  on-secondary-container: '#684000'
-  tertiary: '#5d5a65'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#76737e'
-  on-tertiary-container: '#fffbff'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#e5deff'
-  primary-fixed-dim: '#c8bfff'
-  on-primary-fixed: '#1a0064'
-  on-primary-fixed-variant: '#452ab4'
-  secondary-fixed: '#ffddb8'
-  secondary-fixed-dim: '#ffb95f'
-  on-secondary-fixed: '#2a1700'
-  on-secondary-fixed-variant: '#653e00'
-  tertiary-fixed: '#e5e0ed'
-  tertiary-fixed-dim: '#c9c4d1'
-  on-tertiary-fixed: '#1c1a23'
-  on-tertiary-fixed-variant: '#484550'
-  background: '#fdf8ff'
-  on-background: '#1c192c'
-  surface-variant: '#e6dffa'
-typography:
-  display-lg:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 32px
-    fontWeight: '800'
-    lineHeight: 40px
-    letterSpacing: -0.02em
-  headline-lg:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 24px
-    fontWeight: '700'
-    lineHeight: 32px
-    letterSpacing: -0.015em
-  headline-sm:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 18px
-    fontWeight: '700'
-    lineHeight: 24px
-    letterSpacing: -0.01em
-  title-md:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 16px
-    fontWeight: '600'
-    lineHeight: 22px
-    letterSpacing: 0em
-  body-md:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: 20px
-    letterSpacing: 0em
-  body-sm:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 12px
-    fontWeight: '400'
-    lineHeight: 16px
-    letterSpacing: 0.01em
-  label-code:
-    fontFamily: Space Grotesk
-    fontSize: 11px
-    fontWeight: '600'
-    lineHeight: 14px
-    letterSpacing: 0.05em
-  label-badge:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 12px
-    fontWeight: '600'
-    lineHeight: 16px
-    letterSpacing: 0.02em
-  label-micro:
-    fontFamily: Space Grotesk
-    fontSize: 9px
-    fontWeight: '700'
-    lineHeight: 12px
-    letterSpacing: 0.08em
-rounded:
-  sm: 0.25rem
-  DEFAULT: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
-  full: 9999px
-spacing:
-  gutter: 0.75rem
-  gutter-desktop: 1.25rem
-  margin: 1.25rem
-  margin-desktop: 2.5rem
-  space-xs: 0.25rem
-  space-sm: 0.5rem
-  space-md: 0.75rem
-  space-lg: 1.25rem
-  space-xl: 1.75rem
----
+# 주섬주섬 디자인 규칙
 
-## Brand & Style
+이름: Curated Archive & Scrapbook (모은 것을 진열하는 스크랩북)
+기준은 **지금 앱(`www/index.html`)**이다. 이 문서와 앱이 다르면 앱이 맞고, 이 문서를 고친다.
+값은 `www/index.html`의 두 번째 `:root`("Stitch design system") 블록에 있다.
 
-The brand personality is contemplative, affectionate, warm, and tastefully tactile. It evokes the quiet, nostalgic pleasure of collecting physical ephemera—movie stubs, bookstore bookmarks, vinyl jackets, exhibition wristbands, and café coasters—reimagined inside an exquisitely refined mobile archive. 
+## 분위기
 
-The target audience consists of culture enthusiasts, introspective archivists, and aesthetic lifestyle documenters who find joy in savoring experiences rather than fast consumption. The experience must feel intimate, calm, and intrinsically rewarding.
+- 조용하고 다정하고, 손에 잡히는 느낌. 영화표, 책갈피, LP 재킷, 전시 입장권, 영수증 같은 종이 기념품을 모아 둔 서랍.
+- **기록할 일이 없는 날에도 진열장을 열어 보고 싶어지는 것**이 목표다(`docs/product-goal.md`).
+- 연보라 안개 같은 바탕, 종이 질감의 카드, 원목·유리 진열장, 금박은 별 5개(명예의 전당)에만.
 
-The aesthetic fuses **Tactile / Warm Skeuomorphism** with **Soft Neoclassical Modernism**:
-- **Tactile Paper & Cabinetry:** Physical metaphors such as perforated stamp borders, vinyl record slipcases, bookmark ribbons, and warm wooden or glass cabinet shelves.
-- **Tender Lavender Palette:** Lavender mists and warm alabaster surfaces evoke a relaxing twilight atmosphere without cold digital austerity.
-- **Collectible Micro-Details:** Archival index numbers (`No.001`), rarity tiers punctuated by warm gold foil borders, and delicate embossed badges that celebrate each collected memory.
+## 색
 
-## Colors
+| 이름 | 값 | 쓰는 곳 |
+|---|---|---|
+| `--bg` | `#FAF8FC` | 화면 바탕 |
+| `--surface` | `#F3EFF9` | 칩 바탕, 옅은 상자, 세그먼트 |
+| `--card` | `#FFFFFF` | 카드·시트·설정 상자 |
+| `--paper` / `--paperdot` | `#FFFDF8` / `#EDE6F3` | 시트·메모의 종이 무늬 |
+| `--ink` | `#161421` | 제목, 중요한 글자, 고른 칩(`--chipon`) |
+| `--muted` | `#6E6A82` | 날짜·장소·설명 글 |
+| `--line` | `#EAE5F3` | 얇은 테두리, 구분선 |
+| `--accent` | `#6851D6` | 담기 버튼, 진행 막대, 강조 링크, 선택 표시 |
+| `--accent-soft` | `#EFEBFB` | 옅은 강조 바탕(VOL 뱃지, '전시를 기다려요' 줄) |
+| `--gold` / `--gold2` / `--star` | `#C99738` / `#E8BF6A` / `#C99738` | 별점, 명예의 전당 테두리·반짝임 |
 
-The color system is anchored in dreamy lavender, creamy parchment undertones, and ink-slate neutrals, energized by radiant gold foil accents reserved for peak experiences.
+종류 대표 색(기본값, 설정에서 바꿀 수 있음): 책 `#4F8475`, 영화 `#5A6CB0`, 공연 `#B5577F`, 전시 `#A8740F`, 장소 `#8E6FC6`. 카드에서는 `--cat`으로 들어간다.
 
-### Primary Palette & Roles
-- **Primary Lavender (`#7C68EE` / `#6956D8`):** The signature accent used for active navigation pills, primary CTA floating buttons, progress fills, and archive badges.
-- **Surface Mist (`#F7F5FA` / `#EDE8F5`):** The default atmospheric background canvas and inactive pill fill, providing gentle optical relief without pure sterile white.
-- **Card Cream (`#FFFFFF` on `#FAF8FC`):** Tactile card bases, mimicking cotton rag paper stock.
+- 고른 칩은 진한 잉크(`--chipon`) 바탕에 흰 글자. 연보라는 버튼·강조에만 쓴다.
+- 금색은 별 5개(명예의 전당)와 뱃지 같은 '특별한 것'에만 쓴다. 아무 데나 쓰지 않는다.
 
-### Accent & Rarity
-- **Gold Shimmer (`#F59E0B` & `#FDE68A`):** Used strictly for rare "5-star" items, museum-grade highlight borders, bookmark seals, and trophy achievements.
-- **Category Semantic Accents:**
-  - *Film / Stage:* Velvet Plum (`#9D4869`)
-  - *Literature:* Pine Ink (`#2B6350`)
-  - *Music / Vinyl:* Night Indigo (`#262E58`)
-  - *Gourmet / Place:* Warm Ochre (`#C26732`)
+## 글꼴
 
-### Typography & Neutrals
-- **Ink Slate (`#1E1B2E`):** Primary display headings, key item titles, and high-emphasis numbers.
-- **Muted Lavender Charcoal (`#4A4660`):** Secondary metadata, dates, locations, and descriptive copy.
-- **Dust Violet (`#8B87A0`):** Inactive icons, subtle guide borders, and tertiary counters.
+- **고운돋움**(`--fd`): 모든 한글. 제목·본문·버튼 모두. 굵기는 400과 700.
+- **Space Grotesk**(`--fm`): 번호와 도장 같은 작은 글자만. `No.001`, `VOL. 27`, `FILM`, `DATE`, 날짜 도장. 대문자, 자간을 조금 넓게(0.04~0.14em).
+- 두 글꼴 모두 `www/fonts/`에 들어 있어서 인터넷 없이 동작한다. 다른 글꼴(Plus Jakarta Sans, Pretendard 등)은 쓰지 않는다.
+- 크기 기준(폰): 화면 제목 21px, 시트 제목 20px, 카드 제목 12.5px, 본문 14~15px, 보조 글 11.5~13px, 도장 글자 7~10px.
 
-## Typography
+## 아이콘과 이모지
 
-The typographic system pairs the welcoming, friendly curves of **Plus Jakarta Sans** (complemented in Korean contexts by Pretendard / Gowun Dodum) with the structural, archival precision of **Space Grotesk** for numeric stamps and specimen counters.
+- **이모지는 쓰지 않는다.** 화면 문구, 칩, 버튼 어디에도. `cat.emoji`는 예전 데이터 호환용으로만 남아 있다.
+- 종류는 카드 모양 선 아이콘(`shapeIcon`), 버튼은 선 굵기 2의 둥근 선 아이콘(`svgI`)으로 그린다.
 
-### Typographic Hierarchy & Principles
-- **Display & Section Headers (`display-lg`, `headline-lg`):** Warm, grounded weights (700-800) give screens a distinctive editorial voice. Character tracking is gently tightened (`-0.02em`) to maintain intimacy.
-- **Specimen Numbers & Catalog Stamps (`label-code`, `label-micro`):** All item serialization tags (`No.001`, `No.012`) and release timestamps use Space Grotesk in uppercase with loose tracking (`0.05em` to `0.08em`) to mirror archival print cataloging.
-- **Body & Microcopy:** Clean and high-contrast against soft surfaces. Line heights are comfortably loose to preserve the quiet, relaxed reading rhythm of a physical journal.
+## 모양과 그림자
 
-## Layout & Spacing
+- 칩·작은 버튼·뱃지: 완전히 둥글게(999px).
+- 설정 상자·시트: 16~22px. 카드 안 사진 창: 7px 안팎. 옛날 사진·책 표지는 직각.
+- 그림자는 옅게: `--shadow`(카드), `--float`(담기 버튼). 진하고 검은 그림자는 쓰지 않는다.
+- 명예의 전당: 금색 테두리 + 반짝임(`.shine`), 번호표에 `5★`.
 
-The layout balances structure with natural asymmetry, reflecting the varied shapes of physical collector items: tall book spines, square vinyl sleeves, rectangular tickets, and scalloped stamps.
+## 카드 모양 9가지 (`cardHTML()`)
 
-### Grid & Masonry System
-- **Mobile Grid:** A fluid 2-column or 3-column asymmetric masonry grid with a 12px (`0.75rem`) gutter and 20px (`1.25rem`) screen margins.
-- **Curio Shelf Grid (Cabinet View):** Horizontal shelf bands spanning 100% width with internal variable vertical alignments, mimicking objects standing together on physical wooden or glass shelves.
-- **Calendar & Monthly View:** 7-column fixed proportion grid with compact 4px spacing between calendar cells to house miniature preview stamps.
+| 모양 | 생김새 | 사진이 없을 때 |
+|---|---|---|
+| poster | 세로 포스터, 위에 번호표·`FILM`, 아래 날짜 띠 | 무늬 + 제목(시안: `docs/mockups/no-photo-and-shelf-top.html`) |
+| book | 책 표지(표지 비율 그대로, 직각). 진열장에서는 책등도 | 천 표지에 제목 판 |
+| ticket | 귀퉁이가 파인 종이 티켓 안의 사진 창, 글자는 종이에만 | 큰 날짜 |
+| photo | 위아래가 물결처럼 파인 옛날 사진(mask) | 풍경 그림(시안 참고) |
+| polaroid | 두 장 겹친 즉석 사진, 아래 여백에 제목·날짜 | 풍경 그림(시안 참고) |
+| postcard | 가로 엽서 + 우표 | 풍경 그림(시안 참고) |
+| receipt | 영수증(글자와 바코드) | 원래 글자로 된 모양 |
+| record | LP 슬리브 + 판 | 슬리브에 제목(시안 참고) |
+| memo | 테이프 붙인 메모지(한줄평) | 원래 글자로 된 모양 |
 
-### Rhythmic Padding Scale
-- `space-xs` (4px): Spacing between badge icons and counter text.
-- `space-sm` (8px): Internal tag padding, gap between card titles and star ratings.
-- `space-md` (12px): Standard inner card padding and horizontal list spacing.
-- `space-lg` (20px): Section divisions, shelf baseline buffers, and card outer padding.
-- `space-xl` (28px): Major grouping separations and header-to-content thresholds.
+- 사진 없는 그림(`noArt()`)은 기록마다 정해진 색(`ART_COL`에서 골라 늘 같은 색, 디자인에서 색을 고르면 그 색)과 무늬로 그린다. 진열장의 작은 칸도 같은 그림.
+- 같은 기록은 도감과 진열장에서 같은 모양으로 보인다. 크기·디자인만 각각 따로(`looks`).
+- 시안 비교: `docs/mockups/card-designs.html`.
 
-## Elevation & Depth
+## 화면
 
-Visual hierarchy uses **Tactile Paper Surfaces** coupled with **Warm Ambient Shadows** and delicate border lines to avoid sterile digital flatness.
+- **도감**: 달별로 나누고, 줄마다 높이를 맞춰 폭을 꽉 채우는 배치(한 줄에 많아야 3개).
+- **진열장**: 원목 책장 → 유리 진열장(30) → 조명 갤러리(60) → 나만의 미술관(100). 선반 아래 따뜻한 그림자. 소품·테마·배경 무늬로 꾸민다. 머리말에는 동그란 버튼 세 개(꾸미기, 사진으로 남기기, 보기)만 두어 선반이 바로 보이게 한다.
+- **달력**: 7칸, 기록이 있는 날은 작은 썸네일 도장.
+- **모아보기**: 한 줄짜리 막대(진열장 단계, 도감 완성도), 뱃지 판(브론즈~다이아 5단계).
+- **아래 메뉴**: 흰 반투명 막대(`--navbg`), 고른 탭은 연보라 글자와 점.
+- **담기 버튼**: 오른쪽 아래 떠 있는 연보라 알약 버튼 "+ 담기".
 
-### Surface Elevation Levels
-- **Canvas Base (`Level 0`):** Lavender milk backdrop (`#F7F5FA`). Completely un-shadowed.
-- **Resting Specimen Card (`Level 1`):** Pure warm white card stock or tinted paper backed by a soft, diffused ambient cast:
-  `box-shadow: 0 4px 16px -2px rgba(30, 27, 46, 0.06), 0 1px 3px 0 rgba(30, 27, 46, 0.04);`
-  Trimmed with an ultra-fine border: `1px solid rgba(124, 104, 238, 0.12)`.
-- **Floating Controls & Action Buttons (`Level 2`):** Primary action pills and bottom navigation dock:
-  `box-shadow: 0 8px 24px -4px rgba(105, 86, 216, 0.25), 0 2px 6px -1px rgba(30, 27, 46, 0.06);`
-- **Rare / Gold Foil Tier (`Special Level`):** 5-star collectibles feature an incandescent double-ring glow:
-  `box-shadow: 0 0 0 1.5px #F59E0B, 0 6px 20px -2px rgba(245, 158, 11, 0.28);`
+## 문구
 
-### Skeuomorphic Texture Cues
-- **Perforated Ticket Stubs:** Dashed micro-borders (`border-style: dashed`, `dash-width: 4px`) at truncation folds.
-- **Glass Cabinetry:** Semi-translucent layered acrylics with `backdrop-filter: blur(16px)` and specular top-edge highlights (`rgba(255, 255, 255, 0.6)`).
-- **Shelf Horizon Shadow:** A soft underside cast beneath shelf decks (`rgba(60, 40, 20, 0.14)`) producing physical shelf depth.
+- 한국어, 다정하고 쉬운 말. "~해요"체. 기술 용어를 쓰지 않는다.
+- 예: "새로 담은 3개가 전시를 기다려요", "기억을 지웠어요.", "명예의 전당에 올랐어요!"
 
-## Shapes
+## 클래스 이름 주의
 
-The design uses a rounded, organic shape language that evokes tumbled beach pebbles, vintage rounded photo paper, and collectible capsules.
-
-### Shape Tiers
-- **Soft Pill (`border-radius: 9999px`):** Used universally for filter chips, specimen index tags (`No.001`), interactive count bubbles, and bottom tab indicators.
-- **Curated Card Corner (`border-radius: 1rem` / `rounded-lg`):** Default for standard scrapbook entries, album art jackets, and modal dialogs.
-- **Inner Windows & Thumbnails (`border-radius: 0.5rem` / `rounded-base`):** Internal visual content within ticket stubs, receipt windows, and miniature calendar stamp tiles.
-- **Speciality Stamp Shapes:** Notched corners or scallop-mask borders for postage-stamp items and coupon stubs.
-
-## Components
-
-### 1. Collectible Cards (The Scrapbook Unit)
-- **Standard Card:** Cream-toned paper base with `rounded-lg` corners, housing a top-weighted illustration/cover asset, followed by an archival footer containing the title in `title-md`, date stamp in `body-sm`, category badge, and star rating.
-- **Specimen Number Pill:** Positioned at the top-left or bottom-right corner of each card. A semi-translucent dark slate badge (`rgba(30, 27, 46, 0.72)`) with crisp white `label-code` typography (`No.005`).
-- **Ticket Stub Variant:** Split into an image portion and a perforated date/seat stub via a vertical dashed divider with half-circle cutouts at top and bottom.
-- **Gold Rarity Variant:** A shimmering border in `#F59E0B` with an amber highlight badge marking 5-star ratings.
-
-### 2. Category Filter Chips
-- **Inactive State:** Cream-lavender surface (`#EDE8F5`), dark slate text (`#4A4660`), fully rounded pill shape (`9999px`), inline emoji/icon prefix, and a faint quantity badge in low-opacity slate.
-- **Active State:** Solid primary lavender (`#7C68EE`) fill, pure white text and icon, elevated with a soft colored drop shadow (`rgba(124, 104, 238, 0.3)`).
-
-### 3. Action Buttons & Floating CTAs
-- **Primary CTA ("+ 담기" / Add to Collection):** Floating pill button (`height: 52px`), clad in soft periwinkle lavender (`#7C68EE`) or pale lavender cream, featuring bold centered text and an iconography prefix, floating pinned at the bottom-right with Level 2 elevation.
-- **Ghost Utility Buttons:** Translucent pill outlines (`1.5px solid rgba(124, 104, 238, 0.25)`) with rounded contours for secondary actions like "책장 고르기" (Choose Shelf) or "목표 정하기" (Set Goal).
-
-### 4. Cabinet & Shelf Racks
-- **Wood & Glass Rails:** Horizontal structural shelves that display collectibles in 3D-inspired silhouettes (spines of books, standing cards, framed art tiles, miniature vinyl discs).
-- **Shelf Metadata:** Subtle title label (`headline-sm`) and count readout anchored at the top-left and top-right of each rack.
-
-### 5. Calendar Stamp Cells
-- **Day Tile:** Modular calendar matrix cells holding a micro-thumbnail stamp when a cultural memory exists on that day, complemented by a tiny lavender day-number badge. Blank days remain whisper-quiet with minimal gray numbers.
-
-### 6. Badges & Progress Trackers
-- **Collector Level Progress Bar:** Lavender or category-hued rounded track (`height: 8px`, `border-radius: 9999px`) on an ultra-pale lavender trough.
-- **Curator Badges:** Circular medallion containers (`48px x 48px`) surrounded by warm cream or gilded rims. Inactive badges are rendered in soft duotone monochrome; unlocked badges gleam in vibrant saturated colors.
-
-### 7. Bottom Navigation Bar
-- A floating, glassmorphic dock (`backdrop-filter: blur(20px)`, surface `rgba(255, 255, 255, 0.88)`), featuring rounded active selection bubbles that highlight current tabs (Archive, Showcase, Calendar, Stats, Settings) with soft lavender tinting and clean icon vectors.
+`www/index.html` 한 파일에 CSS가 모두 들어 있어서 이름이 겹치기 쉽다. 새 클래스를 만들기 전에 찾아볼 것. 이미 있는 것: `.srow`(선반 줄), `.prow`(설정 줄), `.v`, `.hbtn`, `.wpill`(모으는 중 칩).

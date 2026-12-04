@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사진 없는 카드 · 진열장 윗부분 시안</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");}
+:root{--bg:#FAF8FC;--surface:#F3EFF9;--card:#fff;--ink:#161421;--muted:#6E6A82;--line:#EAE5F3;--accent:#6851D6;--accent-soft:#EFEBFB;--accent-ink:#5440C0;--fd:"Gowun Dodum",sans-serif;--fm:"Space Grotesk",sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--fd);background:#E9E5F0;color:var(--ink);padding:28px 20px 60px;}
+h1{font-size:20px;margin-bottom:6px;}
+h2.sec{font-size:17px;margin:34px 0 6px;}
+.lead{font-size:14px;color:var(--muted);margin-bottom:18px;line-height:1.6;max-width:980px;}
+.pair{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;}
+.box{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 6px 20px rgba(40,30,80,.08);}
+.box h3{font-size:14px;margin-bottom:10px;}
+.box h3 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px;}
+.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;}
+.lab{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;}
+
+/* ---- 카드 공통 (앱과 같은 구조) ---- */
+.mcard{display:block;width:118px;}
+.vis{position:relative;display:block;border-radius:7px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--cat) 78%,#fff),color-mix(in srgb,var(--cat) 52%,#000));color:#fff;box-shadow:0 3px 10px rgba(30,20,50,.18);}
+.emb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);}
+.vtop{position:absolute;top:5px;left:5px;right:5px;display:flex;justify-content:space-between;align-items:center;gap:4px;z-index:2;}
+.vbot{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;display:flex;justify-content:space-between;gap:4px;font-family:var(--fm);font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.88);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));z-index:2;}
+.ntag{font-family:var(--fm);font-size:8.5px;font-weight:600;letter-spacing:.06em;line-height:1.55;padding:0 5px;border-radius:4px;background:rgba(20,18,30,.55);color:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.14);}
+.lbl{font-family:var(--fm);font-size:7px;letter-spacing:.14em;color:rgba(255,255,255,.8);background:rgba(255,255,255,.15);padding:1px 4px;border-radius:3px;}
+.cap{padding:6px 2px 1px;display:block;}
+.cap b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cap .m{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);}
+.prt{border-radius:0;-webkit-mask:radial-gradient(circle at 50% 0,transparent 2.2px,#000 2.6px) 0 0/7px 51% repeat-x,radial-gradient(circle at 50% 100%,transparent 2.2px,#000 2.6px) 0 100%/7px 51% repeat-x;}
+.pol{background:#fff;padding:6px 6px 22px;box-shadow:0 3px 10px rgba(30,20,50,.18);border-radius:3px;}
+.pol .vis{box-shadow:none;border-radius:1px;}
+.rec{position:relative;width:118px;aspect-ratio:1/1;background:var(--surface);border:1px solid var(--line);border-radius:7px;overflow:hidden;}
+.rec .disc{position:absolute;right:-6%;top:50%;width:64%;aspect-ratio:1/1;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,#2B2936 28%,#14131C 29%,#14131C 38%,#22202E 39%,#14131C 49%,#1E1C2B 50%,#111019 68%,#0C0B12 100%);}
+.rec .slv{position:absolute;left:7%;top:50%;width:64%;aspect-ratio:1/1;transform:translateY(-50%);border-radius:4px;overflow:hidden;background:linear-gradient(135deg,#232030,#14121E);box-shadow:0 6px 12px -4px rgba(0,0,0,.5);z-index:1;}
+
+/* ---- 새로 그리는 '사진 없는 그림' (앱으로 그대로 옮길 부분) ---- */
+.noart{position:absolute;inset:0;display:block;container-type:inline-size;overflow:hidden;}
+.noart svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+/* 포스터: 종류 색 그라데이션 + 무늬 + 큰 제목 */
+.na-poster{background:linear-gradient(172deg,color-mix(in srgb,var(--cat) 82%,#fff) 0%,var(--cat) 45%,color-mix(in srgb,var(--cat) 45%,#000) 100%);}
+.na-poster .t{position:absolute;left:9%;right:9%;top:38%;font-family:var(--fd);font-weight:700;font-size:15cqw;line-height:1.18;color:#fff;letter-spacing:-.02em;text-shadow:0 1px 6px rgba(0,0,0,.25);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;}
+.na-poster .t.long{font-size:11.5cqw;}
+.na-poster .rule{position:absolute;left:9%;top:31%;width:18%;height:2px;background:rgba(255,255,255,.75);border-radius:1px;}
+.na-poster .l1{fill:color-mix(in srgb,var(--cat) 30%,#fff);opacity:.55;}
+.na-poster .l2{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2;}
+.na-poster .l3{fill:rgba(255,255,255,.16);}
+/* 장면: 사진·폴라로이드·엽서. 글자 없이 하늘과 풍경 */
+.na-scene{background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 22%,#fff) 0%,color-mix(in srgb,var(--cat) 45%,#fff) 62%,color-mix(in srgb,var(--cat) 55%,#fff) 100%);}
+.na-scene .sun{fill:#fff;opacity:.85;}
+.na-scene .f1{fill:color-mix(in srgb,var(--cat) 55%,#fff);}
+.na-scene .f2{fill:color-mix(in srgb,var(--cat) 80%,#fff);}
+.na-scene .f3{fill:color-mix(in srgb,var(--cat) 82%,#000);}
+.na-scene .w{fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.2;stroke-linecap:round;}
+.na-scene .t{position:absolute;left:9%;right:9%;top:9%;font-family:var(--fd);font-weight:700;font-size:13cqw;line-height:1.18;color:color-mix(in srgb,var(--cat) 55%,#000);letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.6);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;}
+.na-scene .t.long{font-size:10.5cqw;}
+.na-scene .win{fill:color-mix(in srgb,var(--cat) 25%,#fff);opacity:.9;}
+/* LP 슬리브 */
+.na-rec{background:var(--cat);}
+.na-rec .r{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1;}
+.na-rec .t{position:absolute;left:9%;right:9%;bottom:20%;font-family:var(--fd);font-weight:700;font-size:13cqw;line-height:1.15;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;}
+
+/* ---- 진열장 윗부분 ---- */
+.phone{width:340px;height:560px;background:var(--bg);border-radius:28px;box-shadow:0 10px 30px rgba(40,30,80,.18);overflow:hidden;position:relative;border:6px solid #fff;}
+.head{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 14px 6px;}
+.head b{font-size:22px;display:block;}
+.head small{font-size:11px;color:var(--muted);}
+.hb{display:flex;gap:6px;align-items:center;}
+.hbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink);}
+.tierb{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:700;}
+.seg{display:flex;background:var(--surface);border-radius:999px;padding:3px;font-size:11.5px;}
+.seg span{padding:4px 9px;border-radius:999px;}
+.seg span.on{background:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.chips{display:flex;gap:6px;padding:6px 14px;overflow:hidden;}
+.chip{flex:none;font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.pill{margin:4px 12px 6px;display:flex;align-items:center;gap:8px;background:var(--accent-soft);border-radius:14px;padding:8px 12px;font-size:12px;}
+.pill b{flex:1;}
+.pill span{color:var(--accent-ink);font-weight:700;}
+.ob{display:flex;justify-content:flex-end;gap:14px;padding:4px 14px 6px;font-size:11.5px;color:var(--accent-ink);font-weight:700;}
+.shelf{padding:4px 12px 0;}
+.sh{position:relative;height:96px;display:flex;align-items:flex-end;gap:8px;padding:0 10px 9px;}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;border-radius:3px;background:linear-gradient(#D8B07E,#BE8F5A);box-shadow:0 4px 6px rgba(120,80,40,.25);}
+.sh .c{position:relative;z-index:1;flex:none;width:46px;height:62px;border-radius:3px;overflow:hidden;box-shadow:0 2px 4px rgba(40,30,30,.25);}
+.sh .c.w{width:64px;height:46px;}
+.mark{position:absolute;right:8px;font-size:10.5px;color:#C0392B;font-weight:700;background:#fff4f2;border:1px solid #f3c6bf;border-radius:6px;padding:2px 6px;}
+.mark.g{color:#227a4f;background:#eefaf3;border-color:#bfe6cf;}
+.note{margin-top:26px;max-width:1080px;background:#fff;border-radius:16px;padding:16px 20px;font-size:13.5px;line-height:1.75;}
+.note ul{padding-left:18px;margin-top:4px;}
+</style>
+</head>
+<body>
+<h1>사진 없는 카드 · 진열장 윗부분 시안</h1>
+<p class="lead">1) 사진을 넣지 않은 카드를 아이콘 대신 종류 색으로 그린 그림으로 채워요. 그림은 기록마다 조금씩 달라요(같은 기록은 늘 같은 그림). 2) 진열장 위 조작 줄을 줄여 선반이 바로 보이게 해요.</p>
+
+<h2 class="sec">1. 사진 없는 카드</h2>
+<div class="pair">
+  <div class="box"><h3>지금<small>사진이 없으면 아이콘만</small></h3><div class="grid" id="before"></div></div>
+  <div class="box"><h3>바꾼 뒤 · 포스터<small>제목을 크게, 무늬 4가지</small></h3><div class="grid" id="posters"></div></div>
+</div>
+<div class="pair" style="margin-top:22px">
+  <div class="box"><h3>바꾼 뒤 · 사진·폴라로이드·엽서<small>위에 제목, 아래 풍경 4가지(언덕, 바다, 도시, 산)</small></h3><div class="grid" id="scenes"></div></div>
+  <div class="box"><h3>바꾼 뒤 · LP<small>슬리브에 제목</small></h3><div class="grid" id="recs"></div></div>
+</div>
+<div class="pair" style="margin-top:22px">
+  <div class="box"><h3>원목 책장에서는<small>지금 vs 바꾼 뒤</small></h3>
+    <div class="shelf" style="width:330px;padding:0"><div class="sh" id="shB"></div><div class="sh" id="shA"></div></div>
+  </div>
+</div>
+
+<h2 class="sec">2. 진열장 윗부분</h2>
+<div class="pair">
+  <div>
+    <div class="phone">
+      <span class="mark" style="top:150px">조작 5줄</span>
+      <div class="head"><div><b>진열장</b><small>24개를 진열해 두었어요</small></div><div class="hb"><span class="tierb">원목 · 내추럴</span><span class="seg"><span class="on">전체</span><span>월별</span></span></div></div>
+      <div class="chips"><span class="chip on">전체 27</span><span class="chip">책 5</span><span class="chip">영화 8</span><span class="chip">공연 4</span><span class="chip">전시 3</span></div>
+      <div class="pill"><b>새로 담은 3개가 전시를 기다려요</b><span>놓기 ›</span></div>
+      <div class="ob"><span>꾸미기</span><span>사진으로 남기기</span></div>
+      <div class="shelf"><div class="sh" id="p1"></div><div class="sh" id="p2"></div><div class="sh" id="p3"></div></div>
+    </div>
+    <p class="lab" style="font-size:13px">지금</p>
+  </div>
+  <div>
+    <div class="phone">
+      <span class="mark g" style="top:112px">조작 2줄</span>
+      <div class="head" style="align-items:center"><div><b>진열장</b></div><div class="hb">
+        <span class="hbtn" title="꾸미기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5 18 6a2.1 2.1 0 0 0-3-3l-8.5 8.5"/><path d="M6.5 11.5c-2 0-3.5 1.6-3.5 3.6 0 1.4-.6 2.4-1.5 2.9 1 .9 2.5 1.5 4 1.5 2.7 0 4.5-2 4.5-4.5l-3.5-3.5Z"/></svg></span>
+        <span class="hbtn" title="사진으로 남기기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span>
+        <span class="hbtn" title="보기 · 책장"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>
+      </div></div>
+      <div class="chips"><span class="chip on">전체 27</span><span class="chip">책 5</span><span class="chip">영화 8</span><span class="chip">공연 4</span><span class="chip">전시 3</span></div>
+      <div class="pill"><b>새로 담은 3개가 전시를 기다려요</b><span>놓기 ›</span></div>
+      <div class="shelf"><div class="sh" id="q1"></div><div class="sh" id="q2"></div><div class="sh" id="q3"></div><div class="sh" id="q4"></div></div>
+    </div>
+    <p class="lab" style="font-size:13px">바꾼 뒤</p>
+  </div>
+</div>
+
+<div class="note">
+  <b>정리</b>
+  <ul>
+    <li><b>사진 없는 카드</b>: 포스터는 종류 색 그라데이션 위에 제목을 크게, 사진·폴라로이드·엽서는 위에 제목, 아래 풍경, LP는 슬리브에 제목. 무늬와 풍경은 기록마다 정해져서 다시 열어도 같아요. 사진을 넣으면 지금처럼 사진이 보여요.</li>
+    <li>책(표지 글자), 티켓(큰 날짜), 영수증, 메모지는 지금도 사진 없이 예뻐서 그대로 둬요.</li>
+    <li><b>진열장 윗부분</b>: 꾸미기·사진으로 남기기를 머리말 동그란 버튼으로 올리고, 책장 단계·테마와 전체/월별은 세 번째 버튼(보기) 안으로 모아요. 머리말 아래 회색 설명 글은 지워요(지금 책장 단계는 보기 버튼 안에서 보여요).</li>
+    <li>종류 칩과 '전시를 기다려요' 줄(있을 때만)은 그대로. 선반이 한 줄 반쯤 더 보여요.</li>
+  </ul>
+</div>
+
+<script>
+/* 앱의 hsh와 같은 간단한 해시: 같은 기록은 늘 같은 그림 */
+function hsh(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICON='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M8 3v18M16 3v18"/></svg>';
+/* 포스터 무늬 4가지 */
+function posterArt(e){const h=hsh(e.id),m=h%4,x=20+(h>>>3)%60;let g="";
+  if(m===0)g='<circle class="l1" cx="'+(60+(h>>>5)%25)+'" cy="'+(30+(h>>>7)%10)+'" r="'+(12+(h>>>9)%6)+'"/>';
+  else if(m===1)g=[0,1,2].map(i=>'<path class="l3" d="M'+(x-40+i*18)+' 0 L'+(x-28+i*18)+' 0 L'+(x+12+i*18)+' 133 L'+(x+i*18)+' 133Z"/>').join("");
+  else if(m===2)g=[18,30,42,54].map(r=>'<circle class="l2" cx="'+x+'" cy="133" r="'+r+'"/>').join("");
+  else{for(let i=0;i<6;i++)for(let j=0;j<4;j++)g+='<circle class="l3" cx="'+(12+i*15)+'" cy="'+(8+j*11)+'" r="1.6"/>';}
+  const long=[...e.title].length>8;
+  return '<span class="noart na-poster"><svg viewBox="0 0 100 133" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+g+'</svg><span class="rule"></span><span class="t'+(long?" long":"")+'">'+esc(e.title)+"</span></span>";}
+/* 풍경 4가지: 언덕, 바다, 도시, 산 */
+function sceneArt(e){const h=hsh(e.id),m=h%4,sx=24+(h>>>4)%52;let g='<circle class="sun" cx="'+sx+'" cy="'+(44+(h>>>6)%8)+'" r="7"/>';
+  if(m===0)g+='<path class="f2" d="M0 70 Q30 52 55 66 T100 60 V100 H0Z"/><path class="f3" d="M0 82 Q35 66 70 80 T100 76 V100 H0Z"/>';
+  else if(m===1)g+='<rect class="f2" x="0" y="62" width="100" height="38"/><path class="w" d="M10 72 q5 -3 10 0 M40 80 q5 -3 10 0 M70 70 q5 -3 10 0 M24 90 q5 -3 10 0 M62 92 q5 -3 10 0"/><rect class="f3" x="0" y="96" width="100" height="4"/>';
+  else if(m===2){const b=[[4,58,14],[20,46,12],[34,62,16],[52,40,13],[67,54,15],[84,48,14]];g+='<path class="f1" d="M0 74 Q50 64 100 74 V100 H0Z"/>'+b.map(([x,y,w])=>'<rect class="f3" x="'+x+'" y="'+y+'" width="'+w+'" height="'+(100-y)+'"/>'+'<rect class="win" x="'+(x+3)+'" y="'+(y+6)+'" width="2.4" height="2.4"/><rect class="win" x="'+(x+w-6)+'" y="'+(y+14)+'" width="2.4" height="2.4"/>').join("");}
+  else g+='<path class="f2" d="M-5 84 L28 40 L52 70 L70 50 L105 86 V100 H-5Z"/><path class="f1" d="M28 40 L22 48 L28 46 L34 49Z" style="fill:#fff;opacity:.8"/><path class="f3" d="M0 90 Q40 80 100 92 V100 H0Z"/>';
+  const long=[...e.title].length>8;
+  return '<span class="noart na-scene"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+g+'</svg><span class="t'+(long?" long":"")+'">'+esc(e.title)+"</span></span>";}
+function recArt(e){let g="";for(let r=10;r<=70;r+=6)g+='<circle class="r" cx="100" cy="100" r="'+r+'"/>';return '<span class="noart na-rec"><svg viewBox="0 0 100 100" aria-hidden="true">'+g+'</svg><span class="t">'+esc(e.title)+"</span></span>";}
+
+const C={movie:"#5A6CB0",book:"#4F8475",show:"#B5577F",exhibit:"#A8740F",place:"#8E6FC6",sports:"#3F8FB8"};
+const posterE=[{id:"a1",title:"ㄹㅈㅂㅈㅂ",cat:"movie"},{id:"b7",title:"하하호호",cat:"movie"},{id:"c3",title:"인터스텔라 재개봉",cat:"movie"},{id:"zz",title:"뮤지컬 레베카",cat:"show"}];
+const sceneE=[{id:"s0",title:"속초 바다",cat:"place"},{id:"s5",title:"남산 둘레길",cat:"place"},{id:"t2",title:"Suwon",cat:"sports"},{id:"q9",title:"북촌",cat:"exhibit"}];
+const poster=(e,art)=>'<div><span class="mcard" style="--cat:'+C[e.cat]+'"><span class="vis" style="aspect-ratio:3/4">'+(art||'<span class="emb">'+ICON+"</span>")+'<span class="vtop"><span class="ntag">024</span><span class="lbl">FILM</span></span><span class="vbot"><span>12.04</span><span></span></span></span><span class="cap"><b>'+esc(e.title)+'</b><span class="m"><span>영화</span><span></span></span></span></span></div>';
+// 앞쪽(지금)
+document.getElementById("before").innerHTML=poster(posterE[0])+'<div><span class="mcard" style="--cat:'+C.place+'"><span class="vis prt" style="aspect-ratio:1/1"><span class="emb">'+ICON+'</span></span><span class="cap"><b>속초 바다</b><span class="m"><span>장소</span></span></span></span></div>';
+document.getElementById("posters").innerHTML=posterE.map((e,i)=>poster(e,posterArt({...e,id:["k0","k1","k2","k3"].find(x=>hsh(x)%4===i)||e.id}))).join("");
+document.getElementById("scenes").innerHTML=sceneE.map((e,i)=>{const id=["p0","p1","p2","p3","p4","p5","p6","p7","p8","p9","pa","pb"].find(x=>hsh(x)%4===i)||e.id;const art=sceneArt({...e,id});
+  if(i===1)return '<div><span class="mcard pol" style="--cat:'+C[e.cat]+';width:118px"><span class="vis" style="aspect-ratio:1/1">'+art+'</span></span><p class="lab">폴라로이드</p></div>';
+  if(i===3)return '<div><span class="mcard" style="--cat:'+C[e.cat]+';width:150px"><span class="vis" style="aspect-ratio:4/3">'+art+'</span><span class="cap"><b>'+esc(e.title)+'</b></span></span><p class="lab">엽서</p></div>';
+  return '<div><span class="mcard" style="--cat:'+C[e.cat]+'"><span class="vis prt" style="aspect-ratio:1/1">'+art+'</span><span class="cap"><b>'+esc(e.title)+'</b><span class="m"><span>'+(e.cat==="place"?"장소":"Sports")+'</span></span></span></span><p class="lab">옛날 사진</p></div>';}).join("");
+document.getElementById("recs").innerHTML='<div><span class="rec" style="--cat:#262E58;display:block"><span class="disc"></span><span class="slv">'+recArt({id:"r1",title:"가을 재즈 페스티벌"})+'</span></span><p class="lab">LP</p></div>';
+// 책장
+const shelfC=(e,art,w)=>'<span class="c'+(w?" w":"")+'" style="--cat:'+C[e.cat]+'"><span class="vis" style="position:absolute;inset:0;border-radius:3px;box-shadow:none">'+(art||'<span class="emb" style="transform:scale(.6)">'+ICON+"</span>")+"</span></span>";
+const row=[posterE[0],posterE[1],sceneE[0],posterE[2],sceneE[2]];
+document.getElementById("shB").innerHTML=row.map((e,i)=>shelfC(e,null,i===2||i===4)).join("");
+document.getElementById("shA").innerHTML=row.map((e,i)=>{const art=(i===2||i===4)?sceneArt(e):posterArt(e);return shelfC(e,art,i===2||i===4);}).join("");
+["p1","p2","p3","q1","q2","q3","q4"].forEach((id,k)=>{const r=[posterE[(k)%4],sceneE[(k+1)%4],posterE[(k+2)%4],sceneE[(k+3)%4],posterE[(k+1)%4]];
+  document.getElementById(id).innerHTML=r.map((e,i)=>{const w=i%2===1;const ee={...e,id:e.id+id+i};return shelfC(ee,w?sceneArt(ee):posterArt(ee),w);}).join("");});
+</script>
+</body>
+</html>

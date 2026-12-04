@@ -38,8 +38,12 @@ async function boot(opt = {}) {
   await sleep(150);
 }
 function btn(text, root) {
-  return $$("button", root).find(b => b.offsetParent !== null && b.textContent.replace(/\s+/g, " ").trim().includes(text));
+  const vis = $$("button", root).filter(b => b.offsetParent !== null);
+  /* 글자가 없는 동그란 버튼(진열장 꾸미기 등)은 aria-label로 찾음 */
+  return vis.find(b => b.textContent.replace(/\s+/g, " ").trim().includes(text)) || vis.find(b => b.getAttribute("aria-label") === text);
 }
+/* 진열장 머리말 '보기' → 책장과 테마 */
+async function openTierBtn() { $1("#viewBtn").click(); (await wait(() => $1("#sheet #tierBtn"), 1500, "보기 창")).click(); }
 async function clickEdit() { const b = await wait(() => $1("#editBtn"), 3000, "편집 버튼"); b.click(); await sleep(80); return b; }
 async function clickText(text, root) { const b = await wait(() => btn(text, root), 3000, "'" + text + "' 버튼"); b.click(); await sleep(80); return b; }
 function readStore() {
@@ -558,7 +562,7 @@ T("2차 · 새 기록은 꾸민 선반에 끼어들지 않고 전시를 기다�
 T("2차 · 월별 보기에서도 보관함에 둔 것은 빠져요", async () => {
   await enterShelfEdit();
   sItems()[0].click(); await sleep(60); await clickText("보관함으로", $1(".spanel")); await done();
-  await clickText("월별", $1("#head")); await sleep(150);
+  $1("#viewBtn").click(); await clickText("월별", $1("#sheet")); await clickText("확인", $1("#sheet")); await sleep(150);
   eq(sItems().length, 19, "월별 보기 진열 수");
 });
 
@@ -616,7 +620,7 @@ T("3차 · 진열장에서는 책등·책 표지·양장본을 고를 수 있어
 });
 
 /* ---------- 4차: 진열장 테마 ---------- */
-async function openTheme() { await loadSamples(); await toShelf(); $1("#tierBtn").click(); await wait(() => $1("#thPrev"), 1500, "테마 화면"); }
+async function openTheme() { await loadSamples(); await toShelf(); await openTierBtn(); await wait(() => $1("#thPrev"), 1500, "테마 화면"); }
 T("4차 · 테마 6가지가 있고, 고르면 미리보기가 바뀌고, 적용하면 다시 열어도 남아요", async () => {
   await openTheme();
   eq($$("#sheet .tgrid")[0].querySelectorAll("[data-thm]").length, 6, "기본 테마 수");
@@ -624,7 +628,7 @@ T("4차 · 테마 6가지가 있고, 고르면 미리보기가 바뀌고, 적용
   ok(/walnut/.test($1("#thPrev").dataset.th), "미리보기 바뀜");
   await clickText("적용하기", $1("#sheet"));
   ok(/walnut/.test($1("#main").dataset.th), "진열장에 적용");
-  ok(/빈티지 월넛/.test($1("#tierBtn").textContent), "버튼에 테마 이름");
+  ok(/빈티지 월넛/.test($1("#viewBtn").getAttribute("aria-label")), "보기 버튼에 테마 이름");
   await boot({ fresh: false, hash: "shelf" }); await sleep(150);
   ok(/walnut/.test($1("#main").dataset.th), "다시 연 뒤에도 유지");
 });
@@ -649,7 +653,7 @@ T("4차 · 테마를 바꿔도 배치·크기·소품은 그대로예요", async
   const id = sItems()[2].dataset.id; sItems()[2].click(); await sleep(60); await clickText("크기", $1(".spanel")); await clickText("작게", $1("#sheet"));
   await done();
   const before = sItems().map(b => b.dataset.id).join(",");
-  $1("#tierBtn").click(); await wait(() => $1("#thPrev")); $1('#sheet [data-thm="lavender"]').click(); await clickText("적용하기", $1("#sheet"));
+  await openTierBtn(); await wait(() => $1("#thPrev")); $1('#sheet [data-thm="lavender"]').click(); await clickText("적용하기", $1("#sheet"));
   eq(sItems().map(b => b.dataset.id).join(","), before, "순서 그대로"); eq(sProps().length, base + 1, "소품 그대로");
   const st = await storeAfterSave(); eq(st.looks.shelf.items[id].size, "small", "크기 그대로");
 });
@@ -917,7 +921,7 @@ T("디자인 · 진열장에서도 스티커가 붙고, 이상한 값은 저장�
 });
 T("테마 · 계절·스페셜 테마가 묶여 보이고, 고르면 장식 무늬가 진열장에 깔려요", async () => {
   await loadSamples(); await toShelf();
-  $1("#tierBtn").click(); await wait(() => $1("#thApply"), 2000, "테마 화면");
+  await openTierBtn(); await wait(() => $1("#thApply"), 2000, "테마 화면");
   const groups = $$("#sheet .tgh").map(x => x.textContent);
   ok(groups.some(g => /계절/.test(g)) && groups.some(g => /스페셜/.test(g)), "계절·스페셜 묶음");
   ok($$("#sheet [data-thm]").length >= 14, "테마 14가지 이상");
@@ -935,13 +939,24 @@ T("진열장 사진 · 사진으로 남기기를 누르면 미리보기 이미�
   ok(img.naturalWidth > 300 && img.naturalHeight > 300, "사진 크기 " + img.naturalWidth + "x" + img.naturalHeight);
   ok(btn("저장하기", $1("#sheet")), "저장하기 버튼");
 });
+T("진열장 머리말 · 꾸미기·사진·보기가 동그란 버튼으로 올라가고, 보기에서 월별로 바꿀 수 있어요", async () => {
+  await loadSamples(); await toShelf();
+  ok($1("#head #ordStart") && $1("#head #shotBtn") && $1("#head #viewBtn"), "머리말 버튼 세 개");
+  ok(!$1("#main .orderbar"), "선반 위 조작 줄 없음");
+  ok(/진열해 두었어요/.test($1("#head .sub").textContent), "회색 설명 글은 그대로");
+  $1("#viewBtn").click(); await clickText("월별", $1("#sheet")); await clickText("확인", $1("#sheet")); await sleep(150);
+  ok($1("#main .sect"), "월별 묶음"); ok($1("#viewBtn").classList.contains("on"), "보기 버튼에 표시");
+  $1("#viewBtn").click(); await clickText("전체", $1("#sheet")); await clickText("확인", $1("#sheet")); await sleep(150);
+  ok(!$1("#viewBtn").classList.contains("on"), "전체로 돌아옴");
+  $1("#ordStart").click(); await wait(() => inEdit(), 2000, "꾸미기 모드");
+});
 
 /* ---------- 통합 확인 ---------- */
 T("통합 · 책장 종류 4가지 모두에서 꾸민 진열장이 오류 없이 그려져요", async () => {
   await enterShelfEdit(); const base = sProps().length;
   await clickText("소품", $1("#etool")); $1('[data-pk="frame"]').click(); await sleep(60); await done();
   for (const t of ["glass", "gallery", "museum", "wood"]) {
-    $1("#tierBtn").click(); await wait(() => $1("#thPrev"));
+    await openTierBtn(); await wait(() => $1("#thPrev"));
     const b = $1('#sheet [data-tier="' + t + '"]'); ok(b, t + " 고르기"); b.click(); await sleep(150);
     ok(sItems().length >= 20, t + " 진열 수"); ok(sProps().length === base + 1, t + " 소품");
   }

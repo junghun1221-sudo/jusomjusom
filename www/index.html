@@ -184,6 +184,9 @@ input[type=text],input[type=search],input[type=number],input[type=date],textarea
 .hright2{display:flex;gap:6px;align-items:center;flex:none;}
 .tchip{display:flex;align-items:center;gap:5px;height:38px;padding:0 11px;border-radius:12px;border:0;background:var(--surface);color:var(--ink);font-family:var(--fd);font-weight:700;font-size:13px;white-space:nowrap;}
 .tchip span{font-size:16px;}
+.tchip.vtier{width:100%;height:46px;padding:0 14px;gap:8px;}
+.tchip.vtier .vtn{flex:1;text-align:left;font-size:14px;}
+.tchip.vtier .vgo{font-size:13px;color:var(--accent-ink);}
 .shelfwall{margin:2px 0 6px;}
 .srow{display:flex;align-items:flex-end;gap:8px;padding:12px 12px 0;}
 .srow .sp+.sp{margin-left:-6px;}
@@ -194,7 +197,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],textarea
 .spine i{width:100%;height:3px;background:rgba(255,255,255,.5);}
 .spine span{writing-mode:vertical-rl;font-family:var(--fd);font-weight:700;font-size:11.5px;overflow:hidden;flex:1;white-space:nowrap;}
 .v{display:block;position:relative;box-shadow:0 8px 12px -8px rgba(40,30,70,.6);}
-.vph{display:flex;align-items:center;justify-content:center;color:#fff;}
+.vph{display:flex;align-items:center;justify-content:center;color:#fff;position:relative;overflow:hidden;}
 .v-poster,.v-frame{background:#3A3150;border-radius:3px;}
 .v-pol{background:#FFFFFF;padding:4px 4px 12px;}
 .v-post{background:#FFFFFF;padding:4px;border-radius:3px;}
@@ -618,6 +621,32 @@ button.mcard:hover .ppr,button.mcard:hover .rcp,button.mcard:hover .mmo,button.m
 .vis{position:relative;display:block;border-radius:7px;overflow:hidden;background:var(--cat);background:linear-gradient(165deg,color-mix(in srgb,var(--cat) 78%,#fff),color-mix(in srgb,var(--cat) 52%,#000));color:#fff;}
 .vis>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
 .emb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);}
+/* 사진 없는 카드 그림 noArt() — 색은 --art(기록마다 다름) */
+.noart{position:absolute;inset:0;display:block;container-type:inline-size;overflow:hidden;}
+.noart svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.noart .t{position:absolute;left:9%;right:9%;font-family:var(--fd);font-weight:700;line-height:1.18;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;text-align:left;}
+.na-poster{background:linear-gradient(172deg,color-mix(in srgb,var(--art) 82%,#fff) 0%,var(--art) 45%,color-mix(in srgb,var(--art) 45%,#000) 100%);}
+.na-poster .t{top:38%;font-size:15cqw;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.25);-webkit-line-clamp:3;}
+.na-poster .t.long{font-size:11.5cqw;}
+.na-poster .rule{position:absolute;left:9%;top:31%;width:18%;height:2px;background:rgba(255,255,255,.75);border-radius:1px;}
+.na-poster .l1{fill:color-mix(in srgb,var(--art) 30%,#fff);opacity:.55;}
+.na-poster .l2{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2;}
+.na-poster .l3{fill:rgba(255,255,255,.16);}
+.na-scene{background:linear-gradient(180deg,color-mix(in srgb,var(--art) 22%,#fff) 0%,color-mix(in srgb,var(--art) 45%,#fff) 62%,color-mix(in srgb,var(--art) 55%,#fff) 100%);}
+.na-scene .sun{fill:#fff;opacity:.85;}
+.na-scene .f1{fill:color-mix(in srgb,var(--art) 55%,#fff);}
+.na-scene .f2{fill:color-mix(in srgb,var(--art) 80%,#fff);}
+.na-scene .f3{fill:color-mix(in srgb,var(--art) 82%,#000);}
+.na-scene .snow{fill:#fff;opacity:.85;}
+.na-scene .w{fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.2;stroke-linecap:round;}
+.na-scene .win{fill:color-mix(in srgb,var(--art) 25%,#fff);opacity:.9;}
+.na-scene .t{top:9%;font-size:13cqw;color:color-mix(in srgb,var(--art) 55%,#000);text-shadow:0 1px 0 rgba(255,255,255,.6);-webkit-line-clamp:2;}
+.na-scene .t.long{font-size:10.5cqw;}
+.na-rec{background:var(--art);}
+.na-rec .r{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1;}
+.na-rec .t{bottom:20%;font-size:13cqw;line-height:1.15;color:#fff;-webkit-line-clamp:2;}
+/* 진열장 칸이 아주 작으면 글자는 빼고 그림만 */
+@container (max-width:44px){.noart .t,.noart .rule{display:none;}}
 .vtop{position:absolute;top:5px;left:5px;right:5px;display:flex;justify-content:space-between;align-items:center;gap:4px;z-index:2;}
 .vbot{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;display:flex;justify-content:space-between;gap:4px;font-family:var(--fm);font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.88);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));z-index:2;}
 .vbot span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1392,7 +1421,7 @@ function cardHTML(e,num,opts){
   const noTag=no?'<span class="ntag'+(rare?" gold":"")+'">'+(rare?"5★ ":"")+no+"</span>":"";
   const pk=(rvN?'<span class="pk rv">'+ordTxt(rvN)+"</span>":"")+(e.pocket?'<span class="pk">정리 전</span>':"");
   const cap=left=>opts.noCaption?"":'<span class="cap"><b>'+esc(e.title)+'</b><span class="m"><span>'+esc(left||c.name)+pk+'</span><span class="rt8">'+rateTxt(e.rating)+"</span></span></span>";
-  const img=e.photo?'<img alt="" src="'+esc(e.photo)+'"'+(posCss(e)?' style="'+posCss(e)+'"':"")+">":'<span class="emb">'+shapeIcon(sh,30)+"</span>";
+  const img=e.photo?'<img alt="" src="'+esc(e.photo)+'"'+(posCss(e)?' style="'+posCss(e)+'"':"")+">":noArt(e,sh);
   const shine=rare?'<span class="shine"></span>':"";
   if(e.wish){
     const ar=({poster:"3/4",book:"2/2.9",ticket:"3/3.7",photo:"1/1",polaroid:"1/1",postcard:"4/3",receipt:"3/4",record:"1/1",memo:"1/1"})[sh]||"1/1";
@@ -1613,10 +1642,15 @@ function renderHead(){
   }else{
     const sn=view==="shelf"&&n?n-shelfModel().wait.length:n;
     const sub={shelf:(sn?sn+"개를 진열해 두었어요":"모은 기억을 구경하는 곳"),calendar:"날짜별로 보는 수집첩",stats:"내 취향 한눈에 보기",more:"보기, 종류, 백업 관리"}[view];
-    h='<div><h1>'+TITLES[view]+'</h1><p class="sub">'+sub+"</p></div>"+(view==="shelf"?'<div class="hright2"><button class="tchip" id="tierBtn" aria-label="나만의 진열장, 지금 '+esc(shelfTier().nm+" · "+themeSpec(themeCur()).nm)+'">'+tierIc(shelfTier(),15)+esc(themeSpec(themeCur()).nm)+'</button>'+grpHTML("shelf")+'</div>':"");
+    /* 진열장 머리말: 꾸미기·사진으로 남기기·보기(진열 방식, 책장·테마)를 동그란 버튼으로 모아 선반이 바로 보이게 */
+    const mon=view==="shelf"&&groupMode("shelf")==="month";
+    h='<div><h1>'+TITLES[view]+'</h1><p class="sub">'+sub+"</p></div>"+(view==="shelf"?'<div class="hb">'
+      +(n?'<button class="hbtn" id="ordStart" aria-label="꾸미기">'+svgI('<path d="M9.5 14.5 18 6a2.1 2.1 0 0 0-3-3l-8.5 8.5"></path><path d="M6.5 11.5c-2 0-3.5 1.6-3.5 3.6 0 1.4-.6 2.4-1.5 2.9 1 .9 2.5 1.5 4 1.5 2.7 0 4.5-2 4.5-4.5l-3.5-3.5Z"></path>',15)+"</button>":"")
+      +(sn?'<button class="hbtn" id="shotBtn" aria-label="사진으로 남기기">'+svgI('<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"></path><circle cx="12" cy="13.2" r="3.4"></circle>',15)+"</button>":"")
+      +'<button class="hbtn'+(mon?" on":"")+'" id="viewBtn" aria-label="보기, 지금 '+esc(shelfTier().nm+" · "+themeSpec(themeCur()).nm)+(mon?" · 월별":"")+'">'+svgI('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle>',15)+(mon?'<span class="dot"></span>':"")+"</button></div>":"");
   }
   $("head").innerHTML=h;
-  if(view==="shelf"){bindGrp("shelf");$("tierBtn").addEventListener("click",()=>openThemePicker());}
+  if(view==="shelf"){const os=$("ordStart");if(os)os.addEventListener("click",()=>startEdit("shelf"));const sh=$("shotBtn");if(sh)sh.addEventListener("click",openShelfShot);$("viewBtn").addEventListener("click",openShelfView);}
   const so=$("sortBtn");if(so)so.addEventListener("click",openSort);
   const eb=$("editBtn");if(eb)eb.addEventListener("click",()=>startEdit("dogam"));
   const sb=$("searchBtn");if(sb)sb.addEventListener("click",()=>{if(searchOpen||query){searchOpen=false;query="";render();}else{searchOpen=true;render();const q=$("q");if(q)q.focus();}});
@@ -1624,6 +1658,27 @@ function renderHead(){
 function monthName(ym){const p=ym.split("-");return (+p[1])+"월";}
 
 const hsh=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h);};
+/* 사진 없는 카드 그림: 아이콘 대신 기록마다 정해진 색·무늬로 그린다(같은 기록은 늘 같은 그림). 디자인에서 색을 고르면 그 색 */
+const ART_COL=["#5A6CB0","#4F8475","#B5577F","#A8740F","#8E6FC6","#3F8FB8","#C46A4A","#6B8E4E","#D08C9C","#2F6F73","#7A5C99","#B88A3C","#4A5A8C","#A0524F"];
+const artColor=e=>(e&&e._d&&e._d.color)||ART_COL[hsh(e.id+"·c")%ART_COL.length];
+function noArt(e,sh){
+  const h=hsh(e.id),t=esc(e.title||""),long=[...(e.title||"")].length>8?" long":"",st=' style="--art:'+artColor(e)+'"';
+  if(sh==="photo"||sh==="polaroid"||sh==="postcard"){
+    const m=h%4,sx=24+(h>>>4)%52;let g='<circle class="sun" cx="'+sx+'" cy="'+(44+(h>>>6)%8)+'" r="7"/>';
+    if(m===0)g+='<path class="f2" d="M0 70 Q30 52 55 66 T100 60 V100 H0Z"/><path class="f3" d="M0 82 Q35 66 70 80 T100 76 V100 H0Z"/>';
+    else if(m===1)g+='<rect class="f2" x="0" y="62" width="100" height="38"/><path class="w" d="M10 72 q5 -3 10 0 M40 80 q5 -3 10 0 M70 70 q5 -3 10 0 M24 90 q5 -3 10 0 M62 92 q5 -3 10 0"/><rect class="f3" x="0" y="96" width="100" height="4"/>';
+    else if(m===2)g+='<path class="f1" d="M0 74 Q50 64 100 74 V100 H0Z"/>'+[[4,58,14],[20,46,12],[34,62,16],[52,40,13],[67,54,15],[84,48,14]].map(([x,y,w])=>'<rect class="f3" x="'+x+'" y="'+y+'" width="'+w+'" height="'+(100-y)+'"/><rect class="win" x="'+(x+3)+'" y="'+(y+6)+'" width="2.4" height="2.4"/><rect class="win" x="'+(x+w-6)+'" y="'+(y+14)+'" width="2.4" height="2.4"/>').join("");
+    else g+='<path class="f2" d="M-5 84 L28 40 L52 70 L70 50 L105 86 V100 H-5Z"/><path class="snow" d="M28 40 L22 48 L28 46 L34 49Z"/><path class="f3" d="M0 90 Q40 80 100 92 V100 H0Z"/>';
+    return '<span class="noart na-scene"'+st+' aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">'+g+'</svg><span class="t'+long+'">'+t+"</span></span>";}
+  if(sh==="record"){let g="";for(let r=10;r<=70;r+=6)g+='<circle class="r" cx="100" cy="100" r="'+r+'"/>';
+    return '<span class="noart na-rec"'+st+' aria-hidden="true"><svg viewBox="0 0 100 100">'+g+'</svg><span class="t">'+t+"</span></span>";}
+  const m=h%4,x=20+(h>>>3)%60;let g="";
+  if(m===0)g='<circle class="l1" cx="'+(60+(h>>>5)%25)+'" cy="'+(30+(h>>>7)%10)+'" r="'+(12+(h>>>9)%6)+'"/>';
+  else if(m===1)g=[0,1,2].map(i=>'<path class="l3" d="M'+(x-40+i*18)+' 0 L'+(x-28+i*18)+' 0 L'+(x+12+i*18)+' 133 L'+(x+i*18)+' 133Z"/>').join("");
+  else if(m===2)g=[18,30,42,54].map(r=>'<circle class="l2" cx="'+x+'" cy="133" r="'+r+'"/>').join("");
+  else{for(let i=0;i<6;i++)for(let j=0;j<4;j++)g+='<circle class="l3" cx="'+(12+i*15)+'" cy="'+(8+j*11)+'" r="1.6"/>';}
+  return '<span class="noart na-poster"'+st+' aria-hidden="true"><svg viewBox="0 0 100 133" preserveAspectRatio="xMidYMid slice">'+g+'</svg><span class="rule"></span><span class="t'+long+'">'+t+"</span></span>";
+}
 const SPINE_COL=["#3E5D4E","#3B3F7A","#D9B44A","#8A4B5E","#4766A8","#4F8475","#B5577F","#7A5C3A"];
 const WOOD_BOX={poster:[74,108],record:[92,88],photo:[70,70],polaroid:[64,76],postcard:[100,68],ticket:[62,96],receipt:[52,88],memo:[64,64]};
 const GRID={glass:{cols:4,rowH:108},gallery:{cols:3,rowH:112},museum:{cols:3,rowH:122}};
@@ -1635,7 +1690,7 @@ function vis(e,w,h){return intoLast(vis0(e,w,h),decoLayers(e));}
 function vis0(e,w,h){
   const c={...catOf(e.cat),color:colorIn(e)},sh=shapeIn(e);e=placeView(e,c);w=Math.max(24,Math.floor(w));h=Math.max(24,Math.floor(h));
   const op=posCss(e);
-  const im=(a,b,r)=>e.photo?'<img alt="" src="'+esc(e.photo)+'" style="width:'+a+'px;height:'+b+'px;object-fit:cover;display:block;border-radius:'+(r||"0")+";"+op+'">':'<span class="vph" style="width:'+a+'px;height:'+b+'px;border-radius:'+(r||"0")+';background:'+c.color+'">'+shapeIcon(sh,Math.max(14,Math.round(Math.min(a,b)/2.6)))+"</span>";
+  const im=(a,b,r)=>e.photo?'<img alt="" src="'+esc(e.photo)+'" style="width:'+a+'px;height:'+b+'px;object-fit:cover;display:block;border-radius:'+(r||"0")+";"+op+'">':'<span class="vph" style="width:'+a+'px;height:'+b+'px;border-radius:'+(r||"0")+';background:'+artColor(e)+'">'+noArt(e,sh)+"</span>";
   const fit=ar=>{let a=w,b=w/ar;if(b>h){b=h;a=h*ar;}return [Math.round(a),Math.round(b)];};
   if(sh==="book"){const f=fit(.69);return '<span class="v">'+im(f[0],f[1],"2px 5px 5px 2px")+"</span>";}
   const pa=e.photo?photoAR(e):0;
@@ -1763,7 +1818,6 @@ function renderShelf(main){
   if(model.wait.length){const w=model.wait;
     h+='<button class="spwait" id="waitGo" aria-label="새로 담은 '+w.length+'개가 전시를 기다려요. 놓으러 가기"><span class="wst" aria-hidden="true">'+w.slice(0,3).map(e=>{const c=colorIn(e);return '<i style="background:'+c+'">'+(e.photo?'<img alt="" src="'+esc(e.photo)+'">':"")+"</i>";}).join("")+'</span><b>새로 담은 '+w.length+'개가 전시를 기다려요</b><span class="wgo">놓기 ›</span></button>';}
   if(month)list=list.slice().sort((a,b)=>b.date.slice(0,7).localeCompare(a.date.slice(0,7)));
-  if(col.length)h+='<div class="orderbar"><button class="lnk" id="ordStart">'+BRUSH_IC+'꾸미기</button>'+(list.length?'<button class="lnk" id="shotBtn">'+CAMERA_IC+"사진으로 남기기</button>":"")+"</div>";
   if(!list.length){
     h+='<div class="empty">'+(!col.length?'<div class="big">진열장이 아직 비어 있어요</div>기억을 하나 담으면 원목 책장에 바로 꽂혀요.':!shown.length?"모두 보관함에 넣어 두었어요. 꾸미기 → 보관함에서 다시 진열할 수 있어요.":shelfFilter==="rare"?"아직 명예의 전당에 오른 기억이 없어요. 별 5개를 준 기억이 여기 진열돼요.":"이 종류는 아직 진열된 게 없어요.")+"</div>";
   }else if(!month&&!model.auto){
@@ -1774,9 +1828,7 @@ function renderShelf(main){
     groupBy(list,"shelf").forEach(g=>{if(!g.k){h+='<div class="sect"><h2>'+(fc?esc(fc.name)+" 전시실":shelfFilter==="rare"?"명예의 전당":"전체 전시실")+"</h2><small>"+g.items.length+"개</small></div>"+displayHTML(g.items,nm,W,dop);return;}const p=g.k.split("-");h+='<div class="sect"><h2>'+(fc?esc(fc.name)+" 전시실 · ":shelfFilter==="rare"?"명예의 전당 · ":"")+(+p[1])+"월"+(fc||shelfFilter==="rare"?"":" 전시실")+"</h2><small>"+p[0]+"년 · "+g.items.length+"개</small></div>"+displayHTML(g.items,nm,W,dop);});
   }
   main.innerHTML=h;
-  const os=$("ordStart");if(os)os.addEventListener("click",()=>startEdit("shelf"));
   const wg=$("waitGo");if(wg)wg.addEventListener("click",()=>startEdit("shelf"));
-  const sb=$("shotBtn");if(sb)sb.addEventListener("click",openShelfShot);
   main.querySelectorAll(".chip[data-sf]").forEach(b=>b.addEventListener("click",()=>{shelfFilter=b.dataset.sf;render();}));
 }
 /* ---------- shelves model (진열장 꾸미기) ---------- */
@@ -2477,6 +2529,17 @@ function openSort(){
   bind("so",v=>{sortMode=v;});bind("spc",v=>{special=v;});
   $("soReset").addEventListener("click",()=>{sortMode="new";special="none";closeSheet();render();});
   $("soDone").addEventListener("click",closeSheet);
+}
+/* 진열장 '보기': 진열 방식(전체/월별)은 바로 바뀌고, 책장·테마는 나만의 진열장 창으로 */
+function openShelfView(){
+  const t=shelfTier(),th=themeSpec(themeCur());
+  let h='<p class="eyebrow">VIEW</p><h3>진열장 보기</h3><div class="field"><span class="lab">진열 방식</span>'+grpHTML("shelf").replace('class="mseg"','class="seg"')+"</div>";
+  h+='<div class="field"><span class="lab">책장과 테마</span><button type="button" class="tchip vtier" id="tierBtn" aria-label="나만의 진열장, 지금 '+esc(t.nm+" · "+th.nm)+'">'+tierIc(t,15)+'<span class="vtn">'+esc(t.nm)+" · "+esc(th.nm)+'</span><span class="vgo">바꾸기 ›</span></button></div>';
+  h+='<div class="actions"><button class="btn primary" id="svDone">확인</button></div>';
+  openSheet(h,"진열장 보기");
+  document.querySelectorAll("#sheet [data-grp]").forEach(b=>b.addEventListener("click",()=>{setGroupMode("shelf",b.dataset.grp);document.querySelectorAll("#sheet [data-grp]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
+  $("tierBtn").addEventListener("click",()=>{closeSheet();openThemePicker();});
+  $("svDone").addEventListener("click",closeSheet);
 }
 function renderCal(main){
   const now=new Date();

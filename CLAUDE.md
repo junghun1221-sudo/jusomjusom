@@ -39,8 +39,10 @@
 - 축하 창 `showFound()`: 버튼 없이 저절로 닫힘(평범하면 2.2초, 첫 발견·명예의 전당·뱃지 등 특별한 소식은 4~5초). 누르면 바로 닫힘.
 - 모아보기: `renderStats()`, 종류별 통계 `statBlock()`, 등급 뱃지 `badgeList()`(브론즈~다이아 5단계, 기준 `th`), `BTIERS`.
 - 카드 모양 9가지: poster, book, ticket, photo, polaroid, postcard, receipt, record, memo → `cardHTML()`.
+  - 사진이 없으면 아이콘 대신 `noArt(e,sh)` 그림(포스터 무늬·풍경·LP 슬리브 + 제목). 색은 `artColor(e)`(기록마다 `ART_COL`에서 고정, 디자인 색 우선). 진열장 `vis0`도 같은 그림.
   - photo는 위아래가 물결처럼 파인 옛날 사진(`printV`, CSS mask라 그림자는 `.s-photo`의 drop-shadow로), 책 표지 사진은 직각 모서리에 표지 비율 그대로(`bookAR`, 잘리지 않게), polaroid는 두 장 겹친 즉석 사진(`polV`, 아래 여백에 제목·날짜), ticket은 귀퉁이가 파인 종이 티켓 안의 사진 창(`tkC`, 글자는 사진 밖 종이에만). 시안 비교는 `docs/mockups/card-designs.html`.
 - 도감 배치: 줄 맞춤(justified) `justifiedHTML()` — 줄마다 높이를 조정해 폭을 꽉 채움.
+- 진열장 머리말: 동그란 버튼 꾸미기(`#ordStart`)·사진으로 남기기(`#shotBtn`)·보기(`#viewBtn` → `openShelfView()`: 전체/월별, 책장과 테마 `#tierBtn` → `openThemePicker()`). 회색 설명 글("N개를 진열해 두었어요")은 둔다.
 - 진열장 4단계: 원목 책장 → 유리 진열장(30) → 조명 갤러리(60) → 나만의 미술관(100). `TIERS`, `woodHTML()`, `gridHTML()`.
 - 보이는 모습은 기록과 따로 `looks`에 저장한다 (`cleanLooks()` 참고). 기록(entry)은 건드리지 않는다.
   - `looks.dogam` {order, items:{id:{size,design}}} — 도감 편집
