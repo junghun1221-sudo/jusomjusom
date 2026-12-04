@@ -109,6 +109,33 @@ T("새 기억을 담고, 지우기를 두 번 눌러 지울 수 있어요", asyn
   st = await storeAfterSave();
   ok(!st.entries.some(x => x.title === "테스트 기록"), "지워짐");
 });
+T("책은 장소 칸 대신 지은이 칸이 나오고, 지은이로 저장돼요", async () => {
+  await loadSamples();
+  $1("#fab").click(); await sleep(100);
+  setInput(await wait(() => $1("#fTitle")), "지은이 테스트");
+  setInput($1("#fPlace"), "CGV");
+  await clickText("책", $1("#fCats")); await sleep(60);
+  eq($1("#fPlaceL").textContent, "지은이", "칸 이름"); eq($1("#fPlace").value, "", "장소 값은 따로 둠");
+  setInput($1("#fPlace"), "한강");
+  await clickText("도감에 담기"); await sleep(200);
+  const ok1 = btn("좋아요", $1("#found")); if (ok1) ok1.click();
+  const st = await storeAfterSave();
+  const e = st.entries.find(x => x.title === "지은이 테스트"); ok(e, "저장");
+  eq(e.author, "한강", "지은이"); eq(e.place, "", "장소는 비어 있음");
+  $1('#main [data-id="' + e.id + '"]').click(); await sleep(150);
+  ok(/지은이\s*한강/.test($1("#sheet").textContent), "자세히 보기에 지은이");
+});
+T("도감 · 명예의 전당 분류를 고르면 별 5개만 보이고, 다른 종류를 누르면 풀려요", async () => {
+  await loadSamples();
+  const chip = $1('#main .chip[data-f="rare"]'); ok(chip, "명예의 전당 칩"); chip.click(); await sleep(120);
+  const labs = $$("#main .jitem [data-id]").map(b => b.getAttribute("aria-label") || "");
+  ok(labs.length > 0 && labs.every(l => /명예의 전당/.test(l)), "별 5개만 보임 (" + labs.length + ")");
+  eq($1('#main .chip[data-f="rare"]').getAttribute("aria-pressed"), "true", "칩 눌림");
+  eq($1('#main .chip[data-f="all"]').getAttribute("aria-pressed"), "false", "전체는 꺼짐");
+  $1('#main .chip[data-f="movie"]').click(); await sleep(120);
+  eq($1('#main .chip[data-f="rare"]').getAttribute("aria-pressed"), "false", "다른 종류를 누르면 풀림");
+  ok($$("#main .jitem [data-id]").some(b => !/명예의 전당/.test(b.getAttribute("aria-label"))), "다시 다 보임");
+});
 T("종류 필터와 검색이 동작해요", async () => {
   await loadSamples();
   const chip = $$('#main .chip[data-f="book"]')[0]; chip.click(); await sleep(120);
@@ -165,7 +192,7 @@ T("1차 · 편집 버튼으로 도감 편집이 열리고, 하단이 편집 도�
   eq(W().getComputedStyle($1("#fab")).display, "none", "담기 버튼 숨김");
   ["이동", "크기", "디자인", "초기화", "삭제"].forEach(l => ok(btn(l, $1("#etool")), l + " 버튼"));
   ok(jitems().length >= 20 && $$(".echk", $1("#main")).length >= 20, "체크 표시");
-  ok(/길게 눌러/.test($1("#main").textContent), "안내 문구");
+  ok(/끌어서 옮기거나/.test($1("#main").textContent), "안내 문구");
 });
 T("1차 · 카드를 골라 크기를 크게 바꾸고 완료하면 다시 열어도 남아 있어요", async () => {
   await enterDogamEdit();
@@ -202,6 +229,31 @@ T("1차 · 카드를 길게 누르면 그 카드가 골라진 채로 편집이 �
   await longPress($1("[data-id]", it), 700);
   await wait(() => inEdit(), 1500, "편집 모드");
   ok($1('#main .jitem[data-eid="' + id + '"]').classList.contains("sel"), "길게 누른 카드 골라짐");
+  ok($1("#overlay").hidden, "기억 보기는 안 열림");
+});
+/* 꾹 누르지 않고 바로 끌기: 먼저 옆으로 20px 움직여 끌기를 시작하고 목표로 간다 */
+async function quickDrag(srcIt, dstIt, hold) {
+  const r0 = srcIt.getBoundingClientRect(), x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2;
+  pointer(srcIt, "pointerdown", x0, y0); await sleep(hold || 0);
+  pointer(D().documentElement, "pointermove", x0 - 20, y0); await sleep(60);
+  const r = (typeof dstIt === "function" ? dstIt() : dstIt).getBoundingClientRect(), x = r.left + 6, y = r.top + r.height / 2;
+  pointer(D().documentElement, "pointermove", x, y); await sleep(250);
+  pointer(D().documentElement, "pointermove", x + 1, y); await sleep(60);
+  pointer(D().documentElement, "pointerup", x, y); await sleep(150);
+}
+T("1차 · 편집 중에는 꾹 누르지 않고 옆으로 끌기만 해도 옮겨져요", async () => {
+  await enterDogamEdit();
+  const its = firstSect(); ok(its.length >= 3, "첫 달 카드 3개 이상");
+  const c = its[2].dataset.eid;
+  await quickDrag($1("[data-id]", its[2]), its[0]);
+  eq(firstSect()[0].dataset.eid, c, "끈 카드가 맨 앞");
+});
+T("1차 · 카드를 길게 눌러 편집이 켜지면 손을 떼지 않고 바로 끌어 옮겨요", async () => {
+  await loadSamples(); await wait(() => firstSect().length >= 3, 3000, "카드");
+  const c = firstSect()[2].dataset.eid;
+  await quickDrag($1("[data-id]", firstSect()[2]), () => firstSect()[0], 650);
+  ok(inEdit(), "편집 켜짐");
+  eq(firstSect()[0].dataset.eid, c, "끈 카드가 맨 앞");
   ok($1("#overlay").hidden, "기억 보기는 안 열림");
 });
 T("1차 · 끌어서 같은 달 안에서 순서를 바꾸고 저장해요", async () => {
@@ -304,7 +356,7 @@ T("2차 · 꾸미기로 들어가면 하단이 배치·선반·소품·테마·�
 });
 T("2차 · 수집품을 고르면 이름과 크기·디자인 변경·보관함으로 메뉴가 나와요", async () => {
   await enterShelfEdit();
-  const b = sItems()[0]; const title = b.getAttribute("aria-label").replace(/^No\.\d+ /, "").replace(/, 레어$/, "");
+  const b = sItems()[0]; const title = b.getAttribute("aria-label").replace(/^No\.\d+ /, "").replace(/, 명예의 전당$/, "");
   b.click(); await sleep(120);
   const p = $1(".spanel"); ok(p, "편집 메뉴"); ok(p.textContent.includes(title), "이름 표시");
   ["크기", "디자인 변경", "보관함으로"].forEach(l => ok(btn(l, p), l));
@@ -361,7 +413,8 @@ T("2차 · 소품을 놓고 저장하면 다시 열어도 남아 있어요", asy
   await done(); eq(sProps().length, base + 1, "꾸미기 뒤에도 보임");
   await boot({ fresh: false, hash: "shelf" }); await sleep(200);
   eq(sProps().length, base + 1, "다시 연 뒤에도 보임");
-  const st = await readStore(); const p = Object.values(st.looks.shelf.props).find(x => x.kind === "bear") || {}; eq(p.kind, "bear", "종류"); eq(p.size, "big", "크기");
+  /* 빈자리에 저절로 놓인 곰인형이 있을 수 있어서, 크게 바꾼 곰인형을 찾는다 */
+  const st = await readStore(); const bears = Object.values(st.looks.shelf.props).filter(x => x.kind === "bear"); ok(bears.length >= 1, "곰인형 저장"); ok(bears.some(x => x.size === "big"), "크게 바꾼 크기");
 });
 T("2차 · 취소하면 꾸미기 전으로 돌아가요", async () => {
   await enterShelfEdit();
