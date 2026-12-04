@@ -720,6 +720,16 @@ button.mcard:hover .ppr,button.mcard:hover .rcp,button.mcard:hover .mmo,button.m
 .wv .q{position:static;font-family:var(--fm);font-size:28px;font-weight:700;color:var(--line);}
 .wv .wl{position:absolute;top:5px;left:6px;display:flex;align-items:center;gap:3px;font-size:9px;color:var(--muted);}
 .pk{display:inline-block;font-size:8.5px;background:var(--accent-soft);color:var(--accent-ink);border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px;font-family:var(--fd);}
+.pk.rv{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);}
+.cap .pk{vertical-align:-2px;}
+.rvrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;}
+.rvrow::-webkit-scrollbar{display:none;}
+.rvi{flex:0 0 148px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 11px;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:3px;}
+.rvi.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.rvi .o{font-family:var(--fd);font-weight:700;font-size:12px;color:var(--accent-ink);}
+.rvi .d{font-size:12.5px;color:var(--muted);}
+.rvi .s{font-size:13px;color:var(--star);letter-spacing:1px;}
+.rvi .l{font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
 .dhead .mcard,.dwide .mcard,.pick .mcard,.found .mcard{pointer-events:none;}
 .found .fwrap{width:160px;}
 
@@ -1168,6 +1178,20 @@ const collected=()=>entries.filter(e=>!e.wish);
 const wishes=()=>entries.filter(e=>e.wish).sort((a,b)=>b.createdAt-a.createdAt);
 const pockets=()=>entries.filter(e=>e.pocket&&!e.wish).sort((a,b)=>b.collectedAt-a.collectedAt);
 function numberMap(){const m={};collected().slice().sort((a,b)=>(a.collectedAt-b.collectedAt)||a.id.localeCompare(b.id)).forEach((e,i)=>{m[e.id]=i+1;});return m;}
+/* 다시 보기·다시 가기: 같은 종류에 같은 제목(띄어쓰기·문장부호 무시)을 또 기록하면 날짜 순서로 몇 번째인지 센다.
+   한 번 그릴 때 여러 카드가 부르므로 그 사이에만 저장해 두고 바로 비운다. */
+let _rvMap=null;
+const rvKey=e=>{const t=String(e.title||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");return t?e.cat+"|"+t:"";};
+function revisitMap(){
+  if(_rvMap)return _rvMap;
+  const g={};collected().forEach(e=>{const k=rvKey(e);if(k)(g[k]||(g[k]=[])).push(e);});
+  const m={};Object.values(g).forEach(list=>{if(list.length<2)return;
+    list.sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.collectedAt-b.collectedAt)||a.id.localeCompare(b.id));
+    list.forEach((e,i)=>{m[e.id]={n:i+1,list};});});
+  _rvMap=m;queueMicrotask(()=>{_rvMap=null;});return m;
+}
+const ORD=["","첫","두","세","네","다섯","여섯","일곱","여덟","아홉","열"];
+const ordTxt=n=>(ORD[n]?ORD[n]+" ":n)+"번째";
 function levelOf(n){let i=0;TIERS.forEach((l,k)=>{if(n>=l.n)i=k;});return {i,cur:TIERS[i],next:TIERS[i+1]||null};}
 /* badges: each one keeps going through five medal grades, so there is always a next goal */
 const BTIERS=[{id:"bronze",nm:"브론즈"},{id:"silver",nm:"실버"},{id:"gold",nm:"골드"},{id:"platinum",nm:"플래티넘"},{id:"diamond",nm:"다이아"}];
@@ -1336,13 +1360,14 @@ function cardHTML(e,num,opts){
   const rare=!e.wish&&e.rating===5;
   const tag=opts.static?"div":"button";
   const d=parseDate(e.date)||new Date();
-  const label=(e.wish?"모으는 중: ":(num?nos(num)+" ":""))+e.title+", "+c.name+(rare?", 명예의 전당":"")+(e.pocket?", 정리 전":"");
+  const rv=e.wish?null:revisitMap()[e.id],rvN=rv&&rv.n>1?rv.n:0;
+  const label=(e.wish?"모으는 중: ":(num?nos(num)+" ":""))+e.title+", "+c.name+(rvN?", "+ordTxt(rvN):"")+(rare?", 명예의 전당":"")+(e.pocket?", 정리 전":"");
   const attrs=opts.static?"":' data-id="'+esc(e.id)+'" aria-label="'+esc(label)+'"';
   const cls="mcard s-"+sh+(rare?" rare":"")+(e.wish?" wish":"")+designCls(e);
   const open="<"+tag+' class="'+cls+'" style="--cat:'+c.color+'"'+attrs+">",close="</"+tag+">";
   const no=num?String(num).padStart(3,"0"):"";
   const noTag=no?'<span class="ntag'+(rare?" gold":"")+'">'+(rare?"5★ ":"")+no+"</span>":"";
-  const pk=e.pocket?'<span class="pk">정리 전</span>':"";
+  const pk=(rvN?'<span class="pk rv">'+ordTxt(rvN)+"</span>":"")+(e.pocket?'<span class="pk">정리 전</span>':"");
   const cap=left=>opts.noCaption?"":'<span class="cap"><b>'+esc(e.title)+'</b><span class="m"><span>'+esc(left||c.name)+pk+'</span><span class="rt8">'+rateTxt(e.rating)+"</span></span></span>";
   const img=e.photo?'<img alt="" src="'+esc(e.photo)+'"'+(posCss(e)?' style="'+posCss(e)+'"':"")+">":'<span class="emb">'+shapeIcon(sh,30)+"</span>";
   const shine=rare?'<span class="shine"></span>':"";
@@ -2719,7 +2744,8 @@ function openDetail(id){
   let h=wide?('<div class="dwide">'+card+"</div><div>"+pillH):('<div class="dhead"><div>'+card+"</div><div>"+pillH);
   h+='<div class="dtitle">'+esc(e.title)+"</div>";
   if(e.wish)h+='<div class="muted" style="font-size:14px">아직 모으는 중이에요.</div>';
-  else{h+='<div style="font-family:Gowun Dodum,sans-serif;font-weight:700" class="muted">'+nos(num||0)+(e.rating===5?' <span style="color:var(--star)">명예의 전당</span>':"")+(e.pocket?' <span class="pk">정리 전</span>':"")+"</div>";if(e.rating&&catFields(c).rating)h+='<div style="font-size:18px;margin-top:4px">'+starStr(e.rating)+"</div>";}
+  const rv=e.wish?null:revisitMap()[e.id];
+  if(!e.wish){h+='<div style="font-family:Gowun Dodum,sans-serif;font-weight:700" class="muted">'+nos(num||0)+(rv&&rv.n>1?' <span class="pk rv">'+ordTxt(rv.n)+"</span>":"")+(e.rating===5?' <span style="color:var(--star)">명예의 전당</span>':"")+(e.pocket?' <span class="pk">정리 전</span>':"")+"</div>";if(e.rating&&catFields(c).rating)h+='<div style="font-size:18px;margin-top:4px">'+starStr(e.rating)+"</div>";}
   h+=wide?"</div>":"</div></div>";
   if(e.line&&catFields(c).line)h+='<p class="quote">“'+esc(e.line)+"”</p>";
   h+='<dl class="kv">';
@@ -2731,6 +2757,9 @@ function openDetail(id){
   if(N&&e.pages)h+="<dt>"+esc(N.label)+"</dt><dd>"+numFmt(e.pages)+esc(N.unit)+"</dd>";
   h+="</dl>";
   if(e.memo)h+='<p class="memo-lab">'+(e.wish?"메모":"기록")+'</p><div class="memo">'+esc(e.memo)+"</div>";
+  if(rv){h+='<p class="memo-lab">같은 기억, 다른 날 · '+rv.list.length+'번</p><div class="rvrow" id="dRv">'+rv.list.map((x,i)=>{const t=(F.line&&x.line)||x.memo||"";
+    return '<button type="button" class="rvi'+(x.id===e.id?" cur":"")+'" data-rv="'+esc(x.id)+'"'+(x.id===e.id?' aria-current="true"':"")+'><span class="o">'+ordTxt(i+1)+(x.id===e.id?" · 지금 보는 기록":"")+'</span><span class="d">'+esc(fullDate(x.date))+"</span>"
+      +(F.rating&&x.rating?'<span class="s">'+starStr(x.rating)+"</span>":"")+'<span class="l'+(t?"":" muted")+'">'+esc(t||"적은 글이 없어요")+"</span></button>";}).join("")+"</div>";}
   if(!e.wish&&shapeOf(c)==="book"){const f=bookFaceOf(e);h+='<div class="row" style="margin-top:14px;justify-content:space-between"><span class="help" style="font-size:13.5px">원목 책장에 놓는 방식</span><div class="mseg" role="group" aria-label="원목 책장에 놓는 방식"><button data-face="spine" aria-pressed="'+(f==="spine")+'">책등</button><button data-face="cover" aria-pressed="'+(f==="cover")+'">앞표지</button></div></div>';}
   if(!e.wish){const sz=sizeIn("dogam",e);h+='<div class="row" style="margin-top:12px;justify-content:flex-end"><div class="mseg" role="group" aria-label="도감에 붙일 크기"><button data-size="small" aria-pressed="'+(sz==="small")+'">작게</button><button data-size="" aria-pressed="'+(sz==="")+'">자동</button><button data-size="big" aria-pressed="'+(sz==="big")+'">크게</button></div></div>';}
   if(!e.wish)h+='<div class="row" style="margin-top:12px;justify-content:space-between"><span class="help" style="font-size:13.5px">'+(view==="shelf"?"진열장":"도감")+'에서 보이는 모습</span><button class="btn small" id="dDesign">'+IC.design+" 디자인 변경</button></div>";
@@ -2739,6 +2768,8 @@ function openDetail(id){
   openSheet(h,e.wish?"모으는 중":"기억 보기");
   const on=(i,f)=>{const el=$(i);if(el)el.addEventListener("click",f);};
   on("dClose",closeSheet);
+  document.querySelectorAll("[data-rv]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.rv!==e.id)openDetail(b.dataset.rv);}));
+  const cur=document.querySelector(".rvi.cur");if(cur&&cur.parentNode.scrollWidth>cur.parentNode.clientWidth)cur.parentNode.scrollLeft=Math.max(0,cur.offsetLeft-cur.parentNode.offsetLeft-20);
   document.querySelectorAll("[data-size]").forEach(b=>b.addEventListener("click",async()=>{
     const v=b.dataset.size;document.querySelectorAll("[data-size]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
     if(!Array.isArray(looks.dogam.order)&&shelfOrder.length)looks.dogam.order=shelfOrder.slice();

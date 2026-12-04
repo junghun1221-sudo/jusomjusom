@@ -125,6 +125,26 @@ T("책은 장소 칸 대신 지은이 칸이 나오고, 지은이로 저장돼�
   $1('#main [data-id="' + e.id + '"]').click(); await sleep(150);
   ok(/지은이\s*한강/.test($1("#sheet").textContent), "자세히 보기에 지은이");
 });
+T("같은 작품을 또 담으면 '두 번째' 표시가 붙고, 자세히 보기에 지난 기록이 나란히 보여요", async () => {
+  await loadSamples();
+  const old = (await readStore()).entries.find(x => x.title === "아몬드"); ok(old, "샘플 아몬드");
+  $1("#fab").click(); await sleep(100);
+  setInput(await wait(() => $1("#fTitle")), "아몬드 !");
+  await clickText("책", $1("#fCats")); await sleep(60);
+  await clickText("도감에 담기"); await sleep(200);
+  const ok1 = btn("좋아요", $1("#found")); if (ok1) ok1.click();
+  const st = await storeAfterSave();
+  const e = st.entries.find(x => x.title === "아몬드 !"); ok(e, "저장");
+  const c = await wait(() => $1('#main [data-id="' + e.id + '"]'), 3000, "새 카드");
+  ok(/두 번째/.test(c.getAttribute("aria-label")), "카드 이름에 두 번째");
+  ok(!/번째/.test($1('#main [data-id="' + old.id + '"]').getAttribute("aria-label")), "첫 기록엔 표시 없음");
+  c.click(); await sleep(150);
+  const items = $$("#sheet .rvi"); eq(items.length, 2, "나란히 보이는 기록 수");
+  ok(items[1].classList.contains("cur"), "지금 보는 기록은 두 번째");
+  items[0].click(); await sleep(150);
+  ok($1("#sheet .rvi.cur") === $$("#sheet .rvi")[0], "첫 번째 기록으로 넘어감");
+  ok(/아몬드/.test($1("#sheet .dtitle").textContent) && !/!/.test($1("#sheet .dtitle").textContent), "지난 기록 제목");
+});
 T("도감 · 명예의 전당 분류를 고르면 별 5개만 보이고, 다른 종류를 누르면 풀려요", async () => {
   await loadSamples();
   const chip = $1('#main .chip[data-f="rare"]'); ok(chip, "명예의 전당 칩"); chip.click(); await sleep(120);
