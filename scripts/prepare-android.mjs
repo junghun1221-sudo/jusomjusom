@@ -32,6 +32,28 @@ if (!g.includes("JUSOM_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
             }`);
 }
+// 테스트용 APK 서명을 늘 같은 키로: 깃허브 액션은 실행마다 새 debug 키를 만들어서, 그대로면 폰에서 '업데이트'가 안 되고 지웠다 다시 깔아야 해요.
+// native/android/test-signing.p12 는 테스트용 키(비밀번호 android)일 뿐, 출시용 키와는 따로예요.
+const testKs = "native/android/test-signing.p12";
+if (existsSync(testKs) && !g.includes("test-signing.p12")) {
+  let alias = "jusomtest";
+  try {
+    const out = execSync(`keytool -list -v -storetype pkcs12 -keystore ${testKs} -storepass android`, { encoding: "utf8" });
+    const m = out.match(/^Alias name:\s*(.+)$/m) || out.match(/^별칭 이름:\s*(.+)$/m);
+    if (m) alias = m[1].trim();
+  } catch (e) { console.warn("keytool로 테스트 키 별칭을 못 읽었어요. 'jusomtest'로 해 볼게요."); }
+  g = g.replace(/android\s*\{/, `android {
+    signingConfigs {
+        debug {
+            storeFile rootProject.file("../${testKs}")
+            storeType "pkcs12"
+            storePassword "android"
+            keyAlias "${alias}"
+            keyPassword "android"
+        }
+    }`);
+  console.log("테스트용 APK는 고정 키로 서명해요. 별칭:", alias);
+}
 // 티켓 읽기: 폰 안에서 글자를 읽는 ML Kit 한국어 인식기
 if (!g.includes("text-recognition-korean")) {
   g = g.replace(/dependencies\s*\{/, `dependencies {\n    implementation 'com.google.mlkit:text-recognition-korean:16.0.1'`);

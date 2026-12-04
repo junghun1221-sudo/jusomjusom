@@ -12,6 +12,7 @@
 - `samples/my-backup.json` — 개발자 개인 기록 백업(실제 포스터 사진 포함). 앱에 넣지 말 것. 앱의 설정 → 백업 불러오기로 쓰는 용도.
 - `assets/` — 아이콘/시작 화면 원본. `npm run prepare-android`가 모든 크기로 변환.
 - `scripts/prepare-android.mjs` — android 폴더 생성(없을 때) + 아이콘 + 버전 + 서명 설정 + `cap sync`.
+  - 테스트용 APK(debug)는 `native/android/test-signing.p12`(테스트 전용 키, 비밀번호 android)로 늘 같은 서명을 한다. 그래서 폰에서 지우지 않고 덮어 설치(업데이트)된다. 출시용 키와는 따로다. 이 파일을 바꾸면 폰에서 한 번 지웠다 깔아야 하니 바꾸지 말 것.
 - `scripts/sync-web.mjs` — Claude 웹 버전 HTML을 www/index.html로 옮길 때만 사용(구글 폰트 링크 → 로컬 글꼴).
 - `native/android/` — 안드로이드 전용 자바 코드 원본(`TicketReaderPlugin.java`: ML Kit 한국어 글자 인식). `prepare-android`가 android 폴더로 복사하고 MainActivity에 등록, build.gradle에 `text-recognition-korean` 의존성을 넣는다.
 - `android/` — 자동 생성물. 저장소에 올리지 않는다(.gitignore).
