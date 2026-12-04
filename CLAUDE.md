@@ -34,6 +34,9 @@
 - 기록 모델: `cleanEntry()` 참고 (cat, title, date, place, with, rating, line, memo, genre, pages(책), photo(dataURL), photoAR, wish(모으는 중), pocket(정리 전), face, size …).
 - 책 모양 종류(`isBookCat`)는 장소 칸이 '지은이' 칸이 된다. 값은 `entry.author`에 따로 두고(장소 뱃지·추천에 안 섞이게), 화면은 `placeLab()`/`whereOf()`/`placeView()`로 바꿔 보여 준다. 예전에 책에 적은 place 값은 숨기기만 한다.
 - 종류별 기록 항목: `cat.fields`(끈 칸만 false: place, with, genre, rating, line. 단 책 모양은 with가 기본으로 꺼져 있고 켜면 true), `cat.num`({label,unit} 숫자 칸, null=일부러 끔, 없으면 책 모양은 페이지/쪽), `cat.count`(세는 단위). `catFields()`/`catNum()`/`catUnit()`, 설정 화면 `openCatFields()`. 숫자 칸 값은 예전 이름 그대로 `entry.pages`에 둔다(소수 한 자리). 꺼 둔 칸의 값은 지우지 않고 숨기기만 한다.
+- 종류 순서는 `cats` 배열 순서 그대로(칩·담기 기본 종류·통계). 기본(`DEFAULT_CATS`)은 책이 맨 앞. 설정 → 종류 관리 "순서 바꾸기"(`catOrderMode`, 위·아래 화살표)로 바꾼다.
+- 담기 화면 순서: 종류 → 사진(`#fPhotoTop`, 티켓 읽기 때문에 제목보다 위) → 제목 → 날짜·장소 …
+- 축하 창 `showFound()`: 버튼 없이 저절로 닫힘(평범하면 2.2초, 첫 발견·명예의 전당·뱃지 등 특별한 소식은 4~5초). 누르면 바로 닫힘.
 - 모아보기: `renderStats()`, 종류별 통계 `statBlock()`, 등급 뱃지 `badgeList()`(브론즈~다이아 5단계, 기준 `th`), `BTIERS`.
 - 카드 모양 9가지: poster, book, ticket, photo, polaroid, postcard, receipt, record, memo → `cardHTML()`.
   - photo는 위아래가 물결처럼 파인 옛날 사진(`printV`, CSS mask라 그림자는 `.s-photo`의 drop-shadow로), 책 표지 사진은 직각 모서리에 표지 비율 그대로(`bookAR`, 잘리지 않게), polaroid는 두 장 겹친 즉석 사진(`polV`, 아래 여백에 제목·날짜), ticket은 귀퉁이가 파인 종이 티켓 안의 사진 창(`tkC`, 글자는 사진 밖 종이에만). 시안 비교는 `docs/mockups/card-designs.html`.
@@ -43,6 +46,7 @@
   - `looks.dogam` {order, items:{id:{size,design}}} — 도감 편집
   - `looks.shelf` {order, items:{id:{size,archived,design}}, shelves:[{id,name,slots:["e:id"|"p:id"]}]|null, props, noDeco} — 진열장 꾸미기·보관함·소품
     - 원목 책장 빈자리 자동 소품은 꾸미기에 들어갈 때 진짜 소품(props)으로 바뀌고 `noDeco:true`가 붙는다(다시 저절로 생기지 않음). "처음 모습으로"가 지운다.
+    - 꾸민 진열장(`shelfCustom()`: shelves가 있거나 `custom:true`)에서는 새 기록이 선반에 끼어들지 않고 `shelfModel().wait`에 모인다. 진열장에 "새로 담은 N개가 전시를 기다려요" 줄(`.spwait`, 누르면 꾸미기), 꾸미기 위에 대기 칸(`.wtray`, `editWaiting()`, 끌어서 놓기 또는 `placeWaiting("front"|"back")`). `finishEdit`이 저절로 놓이는 모습(최신순 한 줄)과 같으면 custom을 지운다.
     - CSS `.srow`는 선반 줄 전용이다. 설정 줄은 `.prow`. 클래스 이름이 겹치지 않게 조심(`.v`, `.hbtn`도 이미 있음).
   - `looks.theme` — 진열장 테마 (`THEMES`, `themeSpec()`)
   - order가 null이면 예전 공용 `shelfOrder`, size가 없으면 예전 `entry.size`를 따른다(하위 호환). 화면은 `asLook(ctx,e)`로 만든 복사본을 그린다.

@@ -109,10 +109,49 @@ T("새 기억을 담고, 지우기를 두 번 눌러 지울 수 있어요", asyn
   st = await storeAfterSave();
   ok(!st.entries.some(x => x.title === "테스트 기록"), "지워짐");
 });
+T("평범하게 담으면 축하 카드가 버튼 없이 잠깐 떴다가 저절로 닫혀요", async () => {
+  await loadSamples();
+  $1("#fab").click(); await sleep(100);
+  setInput(await wait(() => $1("#fTitle")), "저절로 닫힘");
+  await clickText("도감에 담기");
+  const f = await wait(() => !$1("#found").hidden && $1("#found"), 2000, "축하 카드");
+  ok(/새로운 기억을 주웠어요/.test(f.textContent), "문구");
+  ok(!$1("#found button"), "버튼 없음");
+  await wait(() => $1("#found").hidden, 3500, "저절로 닫힘");
+});
+T("특별한 소식(첫 발견)이 있으면 축하 카드가 조금 더 오래 남았다가 닫히고, 누르면 바로 닫혀요", async () => {
+  await boot();
+  $1("#fab").click(); await sleep(100);
+  setInput(await wait(() => $1("#fTitle")), "첫 기록");
+  await clickText("도감에 담기");
+  await wait(() => !$1("#found").hidden, 2000, "축하 카드");
+  ok(!$1("#found button"), "버튼 없음");
+  await sleep(2600);
+  ok(!$1("#found").hidden, "아직 열려 있음");
+  $1("#found .box").click(); await sleep(60); ok($1("#found").hidden, "누르면 닫힘");
+});
+T("처음 종류 순서는 책이 맨 앞이고, 설정에서 순서를 바꾸면 담기 화면과 도감에도 그대로 나와요", async () => {
+  await boot();
+  $1("#fab").click(); await sleep(100);
+  const chips = () => $$("#fCats .chip").map(b => b.textContent.trim());
+  eq(chips()[0], "책", "처음 맨 앞"); eq($1("#fCats .chip[aria-pressed=true]").textContent.trim(), "책", "책이 골라져 있음");
+  await clickText("취소", $1("#sheet"));
+  $1('.tab[data-v="more"]').click(); await sleep(200);
+  await clickText("순서 바꾸기");
+  $1('[data-cdn="0"]').click(); await sleep(250);
+  await clickText("다 했어요");
+  const st = await storeAfterSave(); const order = (st.cats || st.categories || []).map(c => c.id);
+  eq(order.slice(0, 2).join(), "movie,book", "저장된 순서");
+  $1('.tab[data-v="dogam"]').click(); await sleep(150);
+  $1("#fab").click(); await sleep(100);
+  eq(chips().slice(0, 2).join(), "영화,책", "담기 화면 순서");
+  eq($1("#fCats .chip[aria-pressed=true]").textContent.trim(), "영화", "맨 앞이 골라져 있음");
+});
 T("책은 장소 칸 대신 지은이 칸이 나오고, 지은이로 저장돼요", async () => {
   await loadSamples();
   $1("#fab").click(); await sleep(100);
   setInput(await wait(() => $1("#fTitle")), "지은이 테스트");
+  await clickText("영화", $1("#fCats")); await sleep(60);
   setInput($1("#fPlace"), "CGV");
   await clickText("책", $1("#fCats")); await sleep(60);
   eq($1("#fPlaceL").textContent, "지은이", "칸 이름"); eq($1("#fPlace").value, "", "장소 값은 따로 둠");
@@ -410,6 +449,57 @@ T("2차 · 보관함으로 넣어도 기록은 그대로이고, 다시 진열할
   await clickText("다시 진열", $1("#sheet")); await clickText("닫기", $1("#sheet")); await done();
   st = await storeAfterSave(); ok(!(st.looks.shelf.items[id] && st.looks.shelf.items[id].archived), "보관 해제"); eq(sItems().length, 20, "다시 20개");
 });
+async function addQuick(title) {
+  $1("#fab").click(); await sleep(100);
+  setInput(await wait(() => $1("#fTitle")), title);
+  await clickText("도감에 담기"); await sleep(200);
+  const ok1 = btn("좋아요", $1("#found")); if (ok1) ok1.click(); else if (!$1("#found").hidden) $1("#found").click(); /* 저절로 닫히는 축하 카드도 바로 닫기 */
+  const st = await storeAfterSave(); return st.entries.find(x => x.title === title);
+}
+const trayIts = () => $$("#main .wtray .witem");
+T("2차 · 꾸미지 않은 진열장은 새 기록이 맨 앞에 바로 들어가요", async () => {
+  await loadSamples(); await toShelf();
+  const e = await addQuick("자동 진열 테스트"); await toShelf();
+  ok(!$1("#waitGo"), "기다림 줄 없음");
+  eq(sItems()[0] ? sItems()[0].dataset.id : $$("#main [data-id]")[0].dataset.id, e.id, "맨 앞");
+});
+T("2차 · 꾸민 진열장에 새로 담으면 '전시를 기다려요'에 모이고, 뒤에서부터 놓을 수 있어요", async () => {
+  await enterShelfEdit();
+  const its = sItems(); const moved = its[2].dataset.sid;
+  await quickDrag(its[2], its[0]); eq(sItems()[0].dataset.sid, moved, "옮김");
+  await done();
+  let st = await storeAfterSave(); ok(st.looks.shelf.custom, "꾸민 진열장으로 저장");
+  const before = $$("#main [data-id]").map(b => b.dataset.id);
+  const e = await addQuick("대기 테스트"); await toShelf();
+  const pill = await wait(() => $1("#waitGo"), 3000, "기다림 줄");
+  ok(/1개가 전시를 기다려요/.test(pill.textContent), "문구");
+  ok(!$1('#main [data-id="' + e.id + '"]'), "선반엔 아직 없음");
+  eq($$("#main [data-id]").map(b => b.dataset.id).join(), before.join(), "꾸민 배치 그대로");
+  pill.click(); await wait(() => inEdit(), 2000, "꾸미기 열림");
+  eq(trayIts().length, 1, "대기 칸 1개");
+  ok(/직접 놓을 수 있어요/.test($1("#main .wtray").textContent), "직접 놓기 안내");
+  await clickText("뒤에서부터 놓기");
+  ok(!$1("#main .wtray"), "대기 칸 사라짐");
+  const all = sItems(); eq(all[all.length - 1].dataset.sid, "e:" + e.id, "마지막 선반 끝");
+  await done();
+  ok(!$1("#waitGo"), "기다림 줄 사라짐");
+  st = await storeAfterSave(); ok(st.looks.shelf.order.includes(e.id), "자리 저장");
+});
+T("2차 · 기다리는 기록은 끌어서 원하는 자리에 놓거나, 앞에서부터 놓을 수 있어요", async () => {
+  await enterShelfEdit();
+  const its = sItems(); await quickDrag(its[2], its[0]); await done();
+  const a = await addQuick("대기 끌기"); const b = await addQuick("대기 앞에");
+  await toShelf(); (await wait(() => $1("#waitGo"), 3000, "기다림 줄")).click(); await wait(() => inEdit(), 2000, "꾸미기");
+  eq(trayIts().length, 2, "대기 칸 2개");
+  const t = trayIts().find(x => x.dataset.sid === "e:" + a.id);
+  await quickDrag(t, () => sItems().filter(x => x.closest(".wtray") === null)[1], 350);
+  eq(trayIts().length, 1, "하나 남음");
+  const sh = sItems().filter(x => !x.closest(".wtray")).map(x => x.dataset.sid);
+  ok(sh.indexOf("e:" + a.id) >= 0 && sh.indexOf("e:" + a.id) <= 2, "끈 자리 근처에 놓임");
+  await clickText("앞에서부터 놓기");
+  eq(sItems()[0].dataset.sid, "e:" + b.id, "첫 선반 맨 앞");
+  ok(!$1("#main .wtray"), "대기 칸 사라짐");
+});
 T("2차 · 선반을 더하고, 다른 선반으로 끌어 옮겨요", async () => {
   await enterShelfEdit();
   await clickText("선반", $1("#etool")); await clickText("선반 추가", $1("#sheet")); await clickText("닫기", $1("#sheet"));
@@ -449,7 +539,7 @@ T("2차 · 진열장 크기를 바꿔도 도감 크기는 그대로예요", asyn
   await clickText("크기", $1(".spanel")); await clickText("크게", $1("#sheet")); await done();
   const st = await storeAfterSave(); eq(st.looks.shelf.items[id].size, "big", "진열장 크기"); ok(!st.looks.dogam.items[id], "도감 쪽은 그대로");
 });
-T("2차 · 새 기록은 꾸민 배치를 흐트러뜨리지 않고 첫 선반 앞에 놓여요", async () => {
+T("2차 · 새 기록은 꾸민 선반에 끼어들지 않고 전시를 기다려요", async () => {
   await enterShelfEdit();
   await clickText("선반", $1("#etool")); await clickText("선반 추가", $1("#sheet")); await clickText("닫기", $1("#sheet"));
   const zone = $$("#main [data-shelfzone]").pop(); const src = sItems()[sItems().length - 2], moved = src.dataset.id;
@@ -459,8 +549,10 @@ T("2차 · 새 기록은 꾸민 배치를 흐트러뜨리지 않고 첫 선반 �
   await done();
   $1("#fab").click(); await sleep(100); setInput(await wait(() => $1("#fTitle")), "새로 주운 것"); await clickText("도감에 담기"); await sleep(200);
   const okb = btn("좋아요", $1("#found")); if (okb) okb.click(); await sleep(150);
+  await toShelf();
   const shelves = $$("#main .ushelf");
-  ok($$('[data-sid^="e:"]', shelves[0])[0].getAttribute("aria-label").includes("새로 주운 것"), "첫 선반 맨 앞");
+  ok(!$$("#main [aria-label]").some(b => /새로 주운 것/.test(b.getAttribute("aria-label")) && b.closest(".ushelf")), "선반엔 아직 없음");
+  ok(/1개가 전시를 기다려요/.test((await wait(() => $1("#waitGo"), 3000, "기다림 줄")).textContent), "기다림 줄");
   ok($1('[data-id="' + moved + '"]', shelves[1]), "두 번째 선반 그대로");
 });
 T("2차 · 월별 보기에서도 보관함에 둔 것은 빠져요", async () => {

@@ -51,6 +51,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],textarea
 .sect{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 2px 6px;}
 .sect h2{font-family:var(--fd);font-weight:700;font-size:17px;margin:0;}
 .sect small{color:var(--muted);font-size:13px;}
+.card h2 .lnk{border:0;background:transparent;color:var(--accent-ink);font-family:var(--fd);font-weight:700;font-size:13.5px;padding:6px 2px;}
 .sect .lnk{border:0;background:transparent;color:var(--accent-ink);font-family:var(--fd);font-weight:700;font-size:14px;padding:8px 4px;}
 .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);}
 .card h2{font-family:var(--fd);font-weight:700;font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
@@ -421,6 +422,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],textarea
 .cic{flex:none;width:24px;height:24px;border-radius:8px;border:0;padding:0;color:#fff;display:flex;align-items:center;justify-content:center;}
 button.cic{width:28px;height:28px;cursor:pointer;}
 .catrow .nmb{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:0;line-height:1.25;color:inherit;font:inherit;cursor:pointer;}
+.catrow.cord .nm b{font-weight:400;}
 .catrow .nmb b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .catrow .nmb small{font-size:11px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .trow{display:flex;gap:8px;align-items:center;}
@@ -512,6 +514,7 @@ nav.bar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:rep
 .found .fwrap{width:150px;margin:0 auto 18px;text-align:left;color:#fff;}
 .found .fwrap.wide{width:290px;}
 .found .fwrap .tk{color:var(--ink);}
+.found .fhint{margin-top:14px;font-size:12.5px;opacity:.7;}
 .found .k{font-family:var(--fd);font-weight:700;font-size:15px;opacity:.85;}
 .found .h{font-family:var(--fd);font-weight:700;font-size:26px;line-height:1.3;margin:4px 0 10px;}
 .found .bd{display:inline-flex;align-items:center;gap:6px;background:var(--gold2);color:#3A2A08;border-radius:12px;padding:6px 12px;font-family:var(--fd);font-weight:700;font-size:14px;margin:4px;}
@@ -720,6 +723,25 @@ button.mcard:hover .ppr,button.mcard:hover .rcp,button.mcard:hover .mmo,button.m
 .wv .q{position:static;font-family:var(--fm);font-size:28px;font-weight:700;color:var(--line);}
 .wv .wl{position:absolute;top:5px;left:6px;display:flex;align-items:center;gap:3px;font-size:9px;color:var(--muted);}
 .pk{display:inline-block;font-size:8.5px;background:var(--accent-soft);color:var(--accent-ink);border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px;font-family:var(--fd);}
+/* 전시를 기다려요: 진열장 한 줄 + 꾸미기 대기 칸 */
+.spwait{display:flex;align-items:center;gap:9px;width:calc(100% - 4px);margin:2px 2px 8px;border:0;background:var(--accent-soft);color:var(--ink);border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;text-align:left;}
+.spwait b{flex:1;font-weight:700;min-width:0;}
+.spwait .wgo{color:var(--accent-ink);font-weight:700;font-size:12.5px;white-space:nowrap;}
+.wst{display:flex;flex:none;}
+.wst i{display:block;width:17px;height:23px;border-radius:3px;margin-left:-6px;border:1.5px solid var(--card);box-shadow:0 1px 2px rgba(0,0,0,.18);overflow:hidden;}
+.wst i:first-child{margin-left:0;}
+.wst img{width:100%;height:100%;object-fit:cover;display:block;}
+.wtray{margin:0 2px 12px;background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:10px 12px 12px;}
+.wtray .wh{display:flex;flex-direction:column;gap:1px;margin-bottom:8px;}
+.wtray .wh b{font-size:13.5px;}
+.wtray .wh b em{font-style:normal;font-family:var(--fm,inherit);color:var(--accent);margin-left:4px;}
+.wtray .wh small{font-size:11.5px;color:var(--muted);}
+.wtray .wcards{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;min-height:60px;padding:2px 2px 4px;scrollbar-width:none;}
+.wtray .wcards::-webkit-scrollbar{display:none;}
+.wtray .witem{flex:none;display:block;touch-action:pan-y;cursor:grab;}
+.wtray .witem.dragging{opacity:.25;}
+.wtray .wbtns{display:flex;gap:6px;margin-top:8px;}
+.wtray .wbtns .btn{flex:1;}
 .pk.rv{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);}
 .cap .pk{vertical-align:-2px;}
 .rvrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;}
@@ -1040,8 +1062,8 @@ body.in-edit nav.bar,body.in-edit .fab{display:none!important;}
 (function(){
 "use strict";
 const DEFAULT_CATS=[
-  {id:"movie",name:"영화",emoji:"🎬",color:"#5A6CB0",shape:"poster"},
   {id:"book",name:"책",emoji:"📚",color:"#4F8475",shape:"book"},
+  {id:"movie",name:"영화",emoji:"🎬",color:"#5A6CB0",shape:"poster"},
   {id:"show",name:"공연",emoji:"🎭",color:"#B5577F",shape:"ticket"},
   {id:"exhibit",name:"전시",emoji:"🖼️",color:"#A8740F",shape:"ticket"},
   {id:"place",name:"장소",emoji:"📍",color:"#8E6FC6",shape:"photo"}
@@ -1166,6 +1188,7 @@ function cleanLooks(l){
     if(!o.shelf.shelves.length)o.shelf.shelves=null;
   }
   if(s.noDeco===true)o.shelf.noDeco=true;
+  if(s.custom===true)o.shelf.custom=true;
   const t=l.theme;if(t&&typeof t==="object"&&typeof t.id==="string"){o.theme={id:t.id.slice(0,24)};if(okColor(t.bg))o.theme.bg=t.bg.toUpperCase();["material","shadow","light"].forEach(k=>{if(typeof t[k]==="string"&&/^[a-z]{2,16}$/.test(t[k]))o.theme[k]=t[k];});if(typeof t.deco==="string"&&/^[a-z]{0,16}$/.test(t.deco))o.theme.deco=t.deco;}
   return o;
 }
@@ -1588,7 +1611,8 @@ function renderHead(){
       +'<div class="hb">'+(canE?'<button class="hbtn" id="editBtn" aria-label="도감 편집">'+ARRANGE_IC+"</button>":"")+'<button class="hbtn" id="searchBtn" aria-label="검색" aria-expanded="'+(searchOpen||!!query)+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>'
       +'<button class="hbtn'+(fon?" on":"")+'" id="sortBtn" aria-label="늘어놓기'+(fon?", 바꿔 둠":"")+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>'+(fon?'<span class="dot"></span>':"")+"</button></div>";
   }else{
-    const sub={shelf:(n?n+"개를 진열해 두었어요":"모은 기억을 구경하는 곳"),calendar:"날짜별로 보는 수집첩",stats:"내 취향 한눈에 보기",more:"보기, 종류, 백업 관리"}[view];
+    const sn=view==="shelf"&&n?n-shelfModel().wait.length:n;
+    const sub={shelf:(sn?sn+"개를 진열해 두었어요":"모은 기억을 구경하는 곳"),calendar:"날짜별로 보는 수집첩",stats:"내 취향 한눈에 보기",more:"보기, 종류, 백업 관리"}[view];
     h='<div><h1>'+TITLES[view]+'</h1><p class="sub">'+sub+"</p></div>"+(view==="shelf"?'<div class="hright2"><button class="tchip" id="tierBtn" aria-label="나만의 진열장, 지금 '+esc(shelfTier().nm+" · "+themeSpec(themeCur()).nm)+'">'+tierIc(shelfTier(),15)+esc(themeSpec(themeCur()).nm)+'</button>'+grpHTML("shelf")+'</div>':"");
   }
   $("head").innerHTML=h;
@@ -1718,8 +1742,13 @@ function renderShelf(main){
   let h="";
   if(E){
     h+='<div class="ebar"><p>끌면 다른 자리나 다른 선반으로 옮겨져요(위아래로 옮길 땐 살짝 길게 눌러 끌어요). 눌러서 고르면 크기와 디자인을 바꿀 수 있어요.</p></div>';
+    const wt=editWaiting();
+    if(wt.length||E.trayDrag)h+='<div class="wtray" role="group" aria-label="전시를 기다리는 기록"><div class="wh"><b>전시를 기다려요<em>'+wt.length+'</em></b><small>하나씩 끌어서 원하는 자리에 직접 놓을 수 있어요</small></div>'
+      +'<div class="wcards">'+wt.map(e=>{const l=asLook("shelf",e);const s=shapeIn(l);const ww=s==="book"?34:s==="ticket"?36:44;return '<span class="witem" data-sid="e:'+esc(e.id)+'" aria-label="'+esc(e.title)+'">'+vis(l,ww,56)+"</span>";}).join("")+"</div>"
+      +'<div class="wbtns"><button class="btn small" id="wFront">앞에서부터 놓기</button><button class="btn small" id="wBack">뒤에서부터 놓기</button></div></div>';
     h+=shelvesHTML(shelfModel(),nm,W,true);
     main.innerHTML=h;main.classList.add("editing");
+    const wf=$("wFront");if(wf){wf.addEventListener("click",()=>placeWaiting("front"));$("wBack").addEventListener("click",()=>placeWaiting("back"));}
     main.querySelectorAll('[data-sid^="p:"]').forEach(b=>b.addEventListener("click",()=>{if(Date.now()-suppressClick<700)return;toggleSel(b.dataset.sid);}));
     return;
   }
@@ -1731,6 +1760,8 @@ function renderShelf(main){
   const flt=e=>shelfFilter==="all"||(shelfFilter==="rare"?e.rating===5:e.cat===shelfFilter);
   const model=shelfModel();const month=groupMode("shelf")==="month";
   let list=[];model.shelves.forEach(s=>s.items.forEach(it=>{if(!it._prop&&flt(it))list.push(it);}));
+  if(model.wait.length){const w=model.wait;
+    h+='<button class="spwait" id="waitGo" aria-label="새로 담은 '+w.length+'개가 전시를 기다려요. 놓으러 가기"><span class="wst" aria-hidden="true">'+w.slice(0,3).map(e=>{const c=colorIn(e);return '<i style="background:'+c+'">'+(e.photo?'<img alt="" src="'+esc(e.photo)+'">':"")+"</i>";}).join("")+'</span><b>새로 담은 '+w.length+'개가 전시를 기다려요</b><span class="wgo">놓기 ›</span></button>';}
   if(month)list=list.slice().sort((a,b)=>b.date.slice(0,7).localeCompare(a.date.slice(0,7)));
   if(col.length)h+='<div class="orderbar"><button class="lnk" id="ordStart">'+BRUSH_IC+'꾸미기</button>'+(list.length?'<button class="lnk" id="shotBtn">'+CAMERA_IC+"사진으로 남기기</button>":"")+"</div>";
   if(!list.length){
@@ -1744,32 +1775,48 @@ function renderShelf(main){
   }
   main.innerHTML=h;
   const os=$("ordStart");if(os)os.addEventListener("click",()=>startEdit("shelf"));
+  const wg=$("waitGo");if(wg)wg.addEventListener("click",()=>startEdit("shelf"));
   const sb=$("shotBtn");if(sb)sb.addEventListener("click",openShelfShot);
   main.querySelectorAll(".chip[data-sf]").forEach(b=>b.addEventListener("click",()=>{shelfFilter=b.dataset.sf;render();}));
 }
 /* ---------- shelves model (진열장 꾸미기) ---------- */
 const byDate=(a,b)=>(b.date.localeCompare(a.date))||(b.collectedAt-a.collectedAt);
+/* 진열장을 꾸며 둔 뒤(custom, 또는 선반을 나눈 뒤)에는 새로 담은 기록이 선반에 끼어들지 않고 '전시를 기다려요'에 모인다.
+   꾸미지 않은 진열장은 예전처럼 최신순으로 맨 앞에 저절로 들어간다. */
+const shelfCustom=L=>!!(L.shelves||L.custom);
 function shelfModel(){
   const L=lk("shelf");const col=collected();const byId=new Map(col.map(e=>[e.id,e]));
-  const arch=id=>L.items[id]&&L.items[id].archived;
-  if(!L.shelves)return {auto:true,shelves:[{id:"auto",name:"",items:orderedBy(col.filter(e=>!arch(e.id)),orderOf("shelf")).map(e=>asLook("shelf",e))}]};
+  const arch=id=>L.items[id]&&L.items[id].archived;const custom=shelfCustom(L);
+  if(!L.shelves){
+    const vis=col.filter(e=>!arch(e.id)),ord=orderOf("shelf"),idx=new Set(ord);
+    const on=custom?vis.filter(e=>idx.has(e.id)):vis;
+    return {auto:true,wait:custom?vis.filter(e=>!idx.has(e.id)).sort(byDate):[],shelves:[{id:"auto",name:"",items:orderedBy(on,ord).map(e=>asLook("shelf",e))}]};
+  }
   const placed=new Set();
   const shelves=L.shelves.map(s=>({id:s.id,name:s.name,items:s.slots.map(t=>{const k=t.slice(2);
     if(t[0]==="e"){const e=byId.get(k);if(!e||arch(k)||placed.has(k))return null;placed.add(k);return asLook("shelf",e);}
     const p=L.props[k];return p?{_prop:true,id:k,kind:p.kind,size:p.size}:null;}).filter(Boolean)}));
-  const rest=col.filter(e=>!placed.has(e.id)&&!arch(e.id)).sort(byDate).map(e=>asLook("shelf",e));
-  if(rest.length)shelves[0].items=rest.concat(shelves[0].items);
-  return {auto:false,shelves};
+  const wait=col.filter(e=>!placed.has(e.id)&&!arch(e.id)).sort(byDate);
+  return {auto:false,wait,shelves};
 }
-/* turn a looks.shelf into explicit shelves: every shown record and placed prop gets a slot */
+/* turn a looks.shelf into explicit shelves: every placed record and prop gets a slot (waiting ones stay out when custom) */
 function materializeShelves(d){
   const col=collected();const byId=new Map(col.map(e=>[e.id,e]));const arch=id=>d.items[id]&&d.items[id].archived;
-  if(!d.shelves)return [{id:newId(),name:"",slots:orderedBy(col.filter(e=>!arch(e.id)),Array.isArray(d.order)?d.order:shelfOrder).map(e=>"e:"+e.id)}];
+  if(!d.shelves){const vis=col.filter(e=>!arch(e.id)),ord=Array.isArray(d.order)?d.order:shelfOrder,idx=new Set(ord);
+    return [{id:newId(),name:"",slots:orderedBy(d.custom?vis.filter(e=>idx.has(e.id)):vis,ord).map(e=>"e:"+e.id)}];}
   const placed=new Set();
-  const sh=d.shelves.map(s=>({id:s.id,name:s.name,slots:s.slots.filter(t=>{const k=t.slice(2);if(t[0]==="e"){if(!byId.has(k)||arch(k)||placed.has(k))return false;placed.add(k);return true;}return !!d.props[k];})}));
-  const rest=col.filter(e=>!placed.has(e.id)&&!arch(e.id)).sort(byDate).map(e=>"e:"+e.id);
-  if(rest.length)sh[0].slots=rest.concat(sh[0].slots);
-  return sh;
+  return d.shelves.map(s=>({id:s.id,name:s.name,slots:s.slots.filter(t=>{const k=t.slice(2);if(t[0]==="e"){if(!byId.has(k)||arch(k)||placed.has(k))return false;placed.add(k);return true;}return !!d.props[k];})}));
+}
+/* 꾸미는 중에 아직 자리가 없는 기록(최신순) */
+function editWaiting(){
+  const d=edit.draft;const placed=new Set(flatShelfIds(d));
+  return collected().filter(e=>!placed.has(e.id)&&!(d.items[e.id]&&d.items[e.id].archived)).sort(byDate);
+}
+function placeWaiting(where){
+  const w=editWaiting();if(!w.length)return;pushUndo();const sh=edit.draft.shelves;
+  if(where==="front")sh[0].slots=w.map(e=>"e:"+e.id).concat(sh[0].slots);
+  else{const s=sh[sh.length-1];s.slots=s.slots.concat(w.slice().reverse().map(e=>"e:"+e.id));}
+  render();toast(where==="front"?"첫 선반 맨 앞부터 놓았어요.":"마지막 선반 끝에 이어서 놓았어요.");
 }
 function flatShelfIds(d){const out=[];(d.shelves||[]).forEach(s=>s.slots.forEach(t=>{if(t[0]==="e")out.push(t.slice(2));}));return out;}
 /* one plain unnamed shelf without props is stored as "auto" so the friendly automatic decorations stay */
@@ -2168,6 +2215,11 @@ async function finishEdit(save){
   }else{
     if(!Array.isArray(looks.dogam.order))looks.dogam.order=shelfOrder.slice();
     const d=E.draft;if(d.shelves)d.order=flatShelfIds(d);looks.shelf=compactShelves(d);
+    /* 저절로 놓이는 모습(최신순, 선반 하나)과 똑같으면 꾸미지 않은 것으로 본다 */
+    const L2=looks.shelf;
+    if(L2.shelves)L2.custom=true;
+    else{const auto=collected().filter(e=>!(L2.items[e.id]&&L2.items[e.id].archived)).sort(byDate).map(e=>e.id);
+      if(L2.order.length===auto.length&&L2.order.every((id,i)=>id===auto[i]))delete L2.custom;else L2.custom=true;}
     if(E.theme!==undefined)looks.theme=E.theme;
   }
   render();
@@ -2305,6 +2357,7 @@ function beginDrag(it,x,y){
   drag={id:idOf(it),it,g,dx:x-r.left,dy:y-r.top,x,y,dg,holder:null,lock:0,lockT:null,bad:false,
     base:dg?edit.draft.order.slice():JSON.stringify(edit.draft.shelves||null),key:null};
   drag.key=dragKey();
+  edit.trayDrag=!!it.closest(".wtray"); /* 대기 칸에서 꺼내는 동안은 칸이 비어도 자리를 지켜 화면이 튀지 않게 */
   if(!edit.sel.has(drag.id)){edit.sel.add(drag.id);it.classList.add("sel");}
   moveDrag(x,y);
 }
@@ -2356,7 +2409,7 @@ function moveDrag(x,y){
   d.bad=false;previewDrag(c);
 }
 function endDrag(commit){
-  const d=drag;drag=null;clearInterval(scrollTimer);clearTimeout(d.lockT);
+  const d=drag;drag=null;clearInterval(scrollTimer);clearTimeout(d.lockT);if(edit)edit.trayDrag=false;
   d.g.remove();d.it.classList.remove("dragging");if(d.holder)d.holder.remove();
   document.querySelectorAll(".drop-shelf").forEach(n=>n.classList.remove("drop-shelf"));
   const fin=d.dg?edit.draft.order:edit.draft.shelves;
@@ -2581,6 +2634,7 @@ const GUIDE=[
   ["M12 4v11M7 10l5 5 5-5M5 20h14","백업","기록은 이 기기 안에 저장돼요. 가끔 <b>백업 파일 받기</b>로 따로 보관해 두세요."]
 ];
 function agoText(t){if(!t)return "";const d=Math.floor((Date.now()-t)/86400000);return d<=0?"오늘":d===1?"어제":d+"일 전";}
+let catOrderMode=false;
 function renderMore(main){
   const seg=(key,cur,opts,lab)=>'<div class="mseg" role="group" aria-label="'+lab+'">'+opts.map(([v,t])=>'<button data-'+key+'="'+v+'" aria-pressed="'+(cur===v)+'">'+t+"</button>").join("")+"</div>";
   const srow=(lab,ctl)=>'<div class="prow"><span>'+lab+"</span>"+ctl+"</div>";
@@ -2589,9 +2643,15 @@ function renderMore(main){
   h+=srow("원목 책장의 책",seg("bface",bookFace,[["spine","책등"],["cover","앞표지"]],"원목 책장에서 책 기본 모양"));
   h+=srow("달력 시작 요일",seg("wstart",pref("wstart","0"),[["0","일요일"],["1","월요일"]],"달력 시작 요일"));
   h+="</section>";
-  h+='<section class="card"><h2>종류 관리</h2>';
+  h+='<section class="card"><h2><span>종류 관리</span>'+(cats.length>1?'<button class="lnk" id="catOrd" aria-pressed="'+catOrderMode+'">'+(catOrderMode?"다 했어요":"순서 바꾸기")+"</button>":"")+"</h2>";
+  if(catOrderMode){
+    h+='<p class="help" style="margin:-4px 0 8px;font-size:12.5px">맨 위 종류가 담기 화면에서 먼저 골라져 있어요. 도감·진열장·모아보기도 이 순서를 따라요.</p>';
+    cats.forEach((c,i)=>{h+='<div class="catrow cord"><span class="cic" style="background:'+c.color+'">'+shapeIcon(shapeOf(c),13)+'</span><span class="nm"><b>'+esc(c.name)+'</b></span><button class="btn small" data-cup="'+i+'"'+(i===0?" disabled":"")+' aria-label="'+esc(c.name)+' 위로">'+svgI('<path d="m6 15 6-6 6 6"></path>',16)+'</button><button class="btn small" data-cdn="'+i+'"'+(i===cats.length-1?" disabled":"")+' aria-label="'+esc(c.name)+' 아래로">'+svgI('<path d="m6 9 6 6 6-6"></path>',16)+"</button></div>";});
+    h+="</section>";
+  }else{
   cats.forEach(c=>{h+='<div class="catrow"><button class="cic" data-ccol="'+esc(c.id)+'" style="background:'+c.color+'" aria-label="'+esc(c.name)+' 대표 색 바꾸기">'+shapeIcon(shapeOf(c),13)+'</button><button class="nm nmb" data-cfld="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 기록 항목 고르기"><b>'+esc(c.name)+'</b><small>'+esc(fieldSummary(c))+' ›</small></button><button class="btn small" data-shape="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 카드 모양 고르기, 지금 '+SHAPES[shapeOf(c)]+'">'+SHAPES[shapeOf(c)]+' ›</button><button class="btn small" data-ccol="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 대표 색 바꾸기"><i class="csdot" style="background:'+c.color+'"></i></button><button class="btn small" data-del="'+esc(c.id)+'">삭제</button></div>';});
   h+='<div class="addcat"><input class="name" id="newName" maxlength="20" placeholder="새 종류 이름 (예: 콘서트, 맛집, 여행)" aria-label="새 종류 이름"><button class="btn small" id="newShapeBtn" aria-label="새 종류 카드 모양 고르기">'+SHAPES[newShape]+' 모양 ›</button><button class="btn primary" id="addCat">추가</button></div></section>';
+  }
   const lastB=+pref("lastBackup","0");
   h+='<section class="card"><h2><span>백업</span>'+(mode==="cloud"?"":'<small class="h2n">'+(lastB?"마지막 백업 "+agoText(lastB):"아직 백업한 적 없어요")+"</small>")+'</h2><p class="help" style="margin-bottom:10px;font-size:12.5px">'+(mode==="cloud"?"수집첩은 내 Claude 계정에 저장돼서 다른 기기에서 열어도 그대로 보여요. 그래도 가끔 백업 파일을 받아두면 안심이에요.":(CAP?"수집첩은 이 휴대폰 안에 저장돼요. 앱을 지우거나 휴대폰을 바꾸면 사라지니 백업 파일을 자주 받아두세요.":"수집첩은 지금 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있으니 백업 파일을 자주 받아두세요."))+'</p><div class="row"><button class="btn" id="exportBtn">백업 파일 받기</button><button class="btn" id="importBtn">백업 불러오기</button>'+(samplesAvailable&&!entries.some(e=>e.id.startsWith("sample-"))?'<button class="btn" id="sampleBtn">샘플 넣어보기</button>':"")+"</div>";
   if(entries.some(e=>e.id.startsWith("sample-")))h+='<p class="help" style="margin:12px 0 8px;font-size:12.5px">지금 수집첩에는 구경용 샘플 기록이 들어 있어요. 직접 담은 기록은 그대로 두고 샘플만 지울 수 있어요.</p><button class="btn danger" id="clearSample">샘플 기록 지우기</button>';
@@ -2607,9 +2667,15 @@ function renderMore(main){
   main.querySelectorAll("[data-shape]").forEach(b=>b.addEventListener("click",()=>openShapePicker(b.dataset.shape)));
   main.querySelectorAll("[data-ccol]").forEach(b=>b.addEventListener("click",()=>openCatColor(b.dataset.ccol)));
   main.querySelectorAll("[data-cfld]").forEach(b=>b.addEventListener("click",()=>openCatFields(b.dataset.cfld)));
+  const co=$("catOrd");if(co)co.addEventListener("click",()=>{catOrderMode=!catOrderMode;render();});
+  const mv=async(i,j)=>{if(j<0||j>=cats.length)return;const a=cats.slice();[a[i],a[j]]=[a[j],a[i]];cats=a;render();
+    const b=main.querySelector('[data-'+(j<i?"cup":"cdn")+'="'+j+'"]');if(b&&!b.disabled)b.focus();await saveProfile();};
+  main.querySelectorAll("[data-cup]").forEach(b=>b.addEventListener("click",()=>mv(+b.dataset.cup,+b.dataset.cup-1)));
+  main.querySelectorAll("[data-cdn]").forEach(b=>b.addEventListener("click",()=>mv(+b.dataset.cdn,+b.dataset.cdn+1)));
+  if($("newShapeBtn")){
   $("newShapeBtn").addEventListener("click",()=>openShapePicker(null));
   $("addCat").addEventListener("click",addCat);
-  $("newName").addEventListener("keydown",e=>{if(e.key==="Enter")addCat();});
+  $("newName").addEventListener("keydown",e=>{if(e.key==="Enter")addCat();});}
   $("exportBtn").addEventListener("click",exportData);
   $("importBtn").addEventListener("click",()=>$("importFile").click());
   const smb=$("sampleBtn");if(smb)smb.addEventListener("click",()=>{smb.disabled=true;loadSamples();});
@@ -2998,6 +3064,8 @@ function openForm(id,asWish,fillWish,presetDate){
   if(!e&&!asWish)h+='<p class="help" style="margin:-6px 0 12px;font-size:13px">바쁘면 <button type="button" id="toQuick" style="border:0;background:none;padding:4px 0;color:var(--accent-ink);font-family:Gowun Dodum,sans-serif;font-weight:700;font-size:14px">제목만 주머니에 쏙</button> 넣어두고 나중에 정리해요.</p>';
   if(!e)h+='<div class="seg" role="group" aria-label="담는 방식"><button type="button" id="segC" aria-pressed="'+(!form.wish)+'">다 모았어요</button><button type="button" id="segW" aria-pressed="'+form.wish+'">모으는 중</button></div>';
   h+='<div class="field"><span class="lab">종류</span><div class="fchips" id="fCats">'+catChips(form.cat)+"</div></div>";
+  /* 사진을 먼저 고르면 티켓 글자 읽기로 제목·날짜·장소를 채울 수 있어서 제목보다 위에 둔다(모으는 중에는 숨김) */
+  h+='<div id="fPhotoTop">'+photoField+"</div>";
   h+='<div class="field"><label for="fTitle">제목</label><div class="trow"><input type="text" id="fTitle" maxlength="200" placeholder="'+esc(titleHint(catOf(form.cat)))+'" value="'+esc(e?e.title:"")+'"><button type="button" class="btn small" id="fFindBtn" hidden>찾기</button></div><div id="fFind"></div></div>';
   h+='<div id="collectOnly">';
   h+='<div class="two" id="fDP"><div class="field"><label for="fDate">날짜</label><input type="date" id="fDate" value="'+esc(e&&!e.wish?e.date:(presetDate||today()))+'"></div>';
@@ -3009,13 +3077,12 @@ function openForm(id,asWish,fillWish,presetDate){
   for(let i=1;i<=5;i++)h+='<button type="button" data-r="'+i+'" aria-label="'+i+'점">★</button>';
   h+="</div></div>";
   h+='<div class="field" id="fLineF"><label for="fLine">한줄평</label><input type="text" id="fLine" maxlength="300" placeholder="한 문장으로 남긴다면?" value="'+esc(e?e.line:"")+'"></div>';
-  h+=photoField;
   h+="</div>";
   h+='<div class="field"><label for="fMemo" id="memoLab">기록</label><textarea id="fMemo" placeholder="보고 느낀 것을 차분히 적어 두세요">'+esc(e?e.memo:"")+"</textarea></div>";
   h+='<div class="actions"><button class="btn" id="fCancel">취소</button><button class="btn primary" id="fSave"></button></div>';
   openSheet(h,title);
   const paintMode=()=>{
-    $("collectOnly").hidden=form.wish;
+    $("collectOnly").hidden=form.wish;$("fPhotoTop").hidden=form.wish;
     $("memoLab").textContent=form.wish?"메모 (언제까지, 어디서 등)":"기록";
     $("fMemo").placeholder=form.wish?"언제, 어디서 만날지 적어 두세요":memoHint(catOf(form.cat));
     $("fSave").textContent=form.wish?(e?"고쳐 두기":"모으는 중에 담기"):(isNewCollect()?"도감에 담기":(form.wasPocket?"정리 완료":"고쳐 두기"));
@@ -3129,11 +3196,14 @@ function showFound(e,num,info){
   if(info.levelUp)extra.push('<span class="bd">'+tierIc(info.levelUp,15)+" 진열장이 "+esc(info.levelUp.nm)+"(으)로 업그레이드됐어요</span>");
   (info.badges||[]).forEach(b=>extra.push('<span class="bd bt-'+BTIERS[b.tier-1].id+'">'+badgeIc(b,15)+" "+esc(b.nm)+" "+BTIERS[b.tier-1].nm+" 뱃지</span>"));
   if(extra.length)h+="<div>"+extra.join("")+"</div>";
-  h+='<div style="margin-top:18px"><button class="btn primary" id="foundOk">좋아요</button></div></div>';
-  const f=$("found");f.innerHTML=h;f.hidden=false;$("foundOk").focus();
-  $("foundOk").addEventListener("click",closeFound);f.onclick=ev=>{if(ev.target===f)closeFound();};
+  /* 버튼 없이 저절로 닫는다. 특별한 소식(첫 발견, 명예의 전당, 뱃지, 업그레이드…)은 읽을 수 있게 조금 더 오래. 누르면 바로 닫힘 */
+  const special=head!=="새로운 기억을 주웠어요!"||extra.length>0;
+  h+='<div class="fhint">누르면 바로 닫혀요</div></div>';
+  const f=$("found");f.innerHTML=h;f.hidden=false;clearTimeout(foundT);
+  f.onclick=closeFound;foundT=setTimeout(closeFound,special?(extra.length>1?5200:4000):2200);
 }
-function closeFound(){$("found").hidden=true;$("found").innerHTML="";}
+let foundT=null;
+function closeFound(){clearTimeout(foundT);$("found").hidden=true;$("found").innerHTML="";}
 
 function compress(file){
   return new Promise((res,rej)=>{

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진열장 대기 칸 시안</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");}
+:root{--bg:#FAF8FC;--surface:#F3EFF9;--card:#fff;--ink:#161421;--muted:#6E6A82;--line:#EAE5F3;--accent:#6851D6;--accent-soft:#EFEBFB;--accent-ink:#5440C0;--fd:"Gowun Dodum",sans-serif;--fm:"Space Grotesk",sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--fd);background:#E9E5F0;color:var(--ink);padding:28px 20px 60px;}
+h1{font-size:20px;margin-bottom:6px;}
+.lead{font-size:14px;color:var(--muted);margin-bottom:22px;line-height:1.6;max-width:900px;}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;}
+.col{width:340px;}
+.col h2{font-size:15px;margin-bottom:4px;}
+.col p.d{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:10px;min-height:58px;}
+.phone{width:340px;height:640px;background:var(--bg);border-radius:30px;box-shadow:0 10px 30px rgba(40,30,80,.18);overflow:hidden;position:relative;border:6px solid #fff;}
+.top{padding:16px 16px 6px;}
+.top b{font-size:22px;display:block;}
+.top small{font-size:11.5px;color:var(--muted);}
+.chips{display:flex;gap:6px;padding:8px 16px;overflow:hidden;}
+.chip{flex:none;font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.tools{display:flex;justify-content:flex-end;gap:12px;padding:2px 16px 8px;font-size:11.5px;color:var(--accent-ink);font-weight:700;}
+/* 대기 칸 */
+.wait{margin:4px 12px 12px;background:#fff;border:1.5px dashed #CFC5EA;border-radius:16px;padding:10px 12px 12px;}
+.wait .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.wait .h b{font-size:13px;}
+.wait .h b em{font-style:normal;font-family:var(--fm);color:var(--accent);margin-left:3px;}
+.wait .h small{font-size:11px;color:var(--muted);}
+.wcards{display:flex;gap:9px;align-items:flex-end;}
+.wbtns{display:flex;gap:6px;margin-top:10px;}
+.btn{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 0;font:inherit;font-size:12px;font-weight:700;color:var(--ink);text-align:center;}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff;}
+/* 접힌 한 줄 */
+.pill{margin:2px 12px 12px;display:flex;align-items:center;gap:8px;background:var(--accent-soft);border-radius:14px;padding:8px 12px;font-size:12.5px;}
+.pill .st{display:flex;}
+.pill .st i{display:block;width:16px;height:22px;border-radius:3px;margin-left:-6px;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.15);}
+.pill .st i:first-child{margin-left:0;}
+.pill b{flex:1;font-weight:700;}
+.pill span{color:var(--accent-ink);font-weight:700;font-size:12px;}
+/* 책장 */
+.shelf{padding:0 12px;}
+.sh{position:relative;height:92px;display:flex;align-items:flex-end;gap:7px;padding:0 10px 9px;}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;border-radius:3px;background:linear-gradient(#D8B07E,#BE8F5A);box-shadow:0 4px 6px rgba(120,80,40,.25);}
+.c{flex:none;border-radius:3px;box-shadow:0 2px 4px rgba(40,30,30,.25);position:relative;z-index:1;}
+.c.post{width:40px;height:56px;}
+.c.land{width:56px;height:40px;}
+.c.tk{width:30px;height:50px;border-radius:4px;}
+.c.bk{width:16px;height:70px;border-radius:2px;}
+.c.sq{width:46px;height:46px;}
+.prop{width:20px;height:40px;z-index:1;position:relative;}
+.g1{background:linear-gradient(160deg,#F4C66B,#8DB86B 60%,#4C7A49);}
+.g2{background:linear-gradient(160deg,#28224A,#7C6BD6 60%,#F2B5D4);}
+.g3{background:linear-gradient(170deg,#8E1E2C,#C64250);}
+.g4{background:linear-gradient(160deg,#20304A,#5D86A8 50%,#E9C98C);}
+.g5{background:linear-gradient(170deg,#3D4F3B,#7E9B78);}
+.g6{background:linear-gradient(170deg,#E8EEF4,#9CB3C9);}
+.g7{background:linear-gradient(170deg,#2F2A28,#5B4A3C);}
+.g8{background:linear-gradient(170deg,#C9476B,#E58FA8);}
+.g9{background:linear-gradient(170deg,#F2E7D2,#D8BE8E);}
+.new::before{content:"NEW";position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-family:var(--fm);font-size:7.5px;font-weight:700;letter-spacing:.06em;background:var(--accent);color:#fff;border-radius:5px;padding:1px 4px;z-index:2;}
+.fab{position:absolute;right:14px;bottom:70px;background:var(--accent);color:#fff;border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;box-shadow:0 6px 14px rgba(104,81,214,.35);}
+.nav{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:10.5px;color:var(--muted);}
+.nav b{color:var(--accent);}
+/* 꾸미기 */
+.ebar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;}
+.ebar b{font-size:17px;}
+.ebar span{font-size:12px;color:var(--muted);}
+.ebar .done{background:var(--accent);color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;}
+.sticky{margin:0 12px 10px;background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(40,30,80,.12);padding:9px 11px 11px;}
+.sticky .h{font-size:12px;font-weight:700;margin-bottom:7px;display:flex;justify-content:space-between;}
+.sticky .h small{font-weight:400;color:var(--muted);font-size:11px;}
+.drag{transform:rotate(-6deg) translateY(-6px);box-shadow:0 10px 18px rgba(40,30,30,.35);outline:2px solid var(--accent);outline-offset:2px;}
+.ghost{width:40px;height:56px;border:2px dashed var(--accent);border-radius:4px;background:rgba(104,81,214,.08);flex:none;z-index:1;}
+.hand{position:absolute;font-size:11px;color:var(--accent-ink);font-weight:700;background:#fff;border-radius:8px;padding:3px 7px;box-shadow:0 2px 6px rgba(0,0,0,.12);z-index:3;}
+.ushead{display:flex;justify-content:space-between;font-size:11.5px;padding:8px 14px 0;}
+.ushead small{color:var(--muted);}
+.note{margin-top:30px;max-width:1080px;background:#fff;border-radius:16px;padding:16px 20px;font-size:13.5px;line-height:1.75;}
+.note b{font-size:14px;}
+.note ul{padding-left:18px;margin-top:4px;}
+</style>
+</head>
+<body>
+<h1>진열장 대기 칸 시안</h1>
+<p class="lead">진열장을 한 번 꾸민 뒤에 새로 담은 기록은 선반에 바로 끼어들지 않고 '대기 칸'에서 자리를 기다려요. 꾸민 모습은 그대로 남아요.<br>A와 B 중 하나를 고르면 되고, C는 둘 다 같은 꾸미기 화면이에요.</p>
+
+<div class="row">
+  <!-- A -->
+  <div class="col">
+    <h2>A. 펼친 대기 칸</h2>
+    <p class="d">진열장 맨 위에 새 카드들이 작게 모여 있어요. 버튼 두 개로 바로 놓을 수 있어요. 눈에 잘 띄어서 새 기록을 놓치지 않아요.</p>
+    <div class="phone">
+      <div class="top"><b>진열장</b><small>20개를 진열해 두었어요</small></div>
+      <div class="chips"><span class="chip on">전체 23</span><span class="chip">영화 6</span><span class="chip">책 4</span><span class="chip">공연 4</span><span class="chip">전시 3</span></div>
+      <div class="wait">
+        <div class="h"><b>자리를 기다리는 기록<em>3</em></b><small>새로 담은 순서</small></div>
+        <div class="wcards"><span class="c post g2"></span><span class="c tk g8"></span><span class="c bk g9"></span></div>
+        <div class="wbtns"><span class="btn">알아서 놓기</span><span class="btn p">자리 골라 놓기</span></div>
+      </div>
+      <div class="tools"><span>꾸미기</span><span>사진으로 남기기</span></div>
+      <div class="shelf">
+        <div class="sh"><span class="c land g1"></span><span class="c sq g2"></span><span class="c tk g3"></span><span class="c sq g7"></span></div>
+        <div class="sh"><span class="c land g4"></span><span class="c post g6"></span><span class="c post g5"></span><span class="prop" style="background:linear-gradient(#FFE7A8 40%,#8A6446 40%);border-radius:6px 6px 2px 2px"></span><span class="c post g7"></span></div>
+        <div class="sh"><span class="c post g9"></span><span class="c bk g5"></span><span class="c bk g7"></span><span class="c tk g8"></span><span class="c sq g2"></span></div>
+      </div>
+      <div class="fab">+ 담기</div>
+      <div class="nav"><span>도감</span><b>진열장</b><span>달력</span><span>모아보기</span><span>설정</span></div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <h2>B. 접힌 한 줄</h2>
+    <p class="d">한 줄 알림만 보여서 진열장 모습을 덜 가려요. 누르면 꾸미기가 열리고 대기 카드가 위에 떠 있어요(C 화면).</p>
+    <div class="phone">
+      <div class="top"><b>진열장</b><small>20개를 진열해 두었어요</small></div>
+      <div class="chips"><span class="chip on">전체 23</span><span class="chip">영화 6</span><span class="chip">책 4</span><span class="chip">공연 4</span><span class="chip">전시 3</span></div>
+      <div class="pill"><span class="st"><i class="g2"></i><i class="g8"></i><i class="g9"></i></span><b>새로 담은 3개가 자리를 기다려요</b><span>놓기 ›</span></div>
+      <div class="tools"><span>꾸미기</span><span>사진으로 남기기</span></div>
+      <div class="shelf">
+        <div class="sh"><span class="c land g1"></span><span class="c sq g2"></span><span class="c tk g3"></span><span class="c sq g7"></span></div>
+        <div class="sh"><span class="c land g4"></span><span class="c post g6"></span><span class="c post g5"></span><span class="prop" style="background:linear-gradient(#FFE7A8 40%,#8A6446 40%);border-radius:6px 6px 2px 2px"></span><span class="c post g7"></span></div>
+        <div class="sh"><span class="c post g9"></span><span class="c bk g5"></span><span class="c bk g7"></span><span class="c tk g8"></span><span class="c sq g2"></span></div>
+        <div class="sh"><span class="c sq g1"></span><span class="c land g6"></span><span class="c bk g3"></span></div>
+      </div>
+      <div class="fab">+ 담기</div>
+      <div class="nav"><span>도감</span><b>진열장</b><span>달력</span><span>모아보기</span><span>설정</span></div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <h2>C. 자리 골라 놓기 (꾸미기)</h2>
+    <p class="d">대기 카드가 화면 위에 붙어 따라와요. 끌어서 원하는 선반 사이에 놓으면 끝. 다 놓으면 대기 칸은 사라져요.</p>
+    <div class="phone">
+      <div class="ebar"><div><b>진열장 꾸미기</b><br><span>끌어서 원하는 자리에 놓아 주세요</span></div><span class="done">다 했어요</span></div>
+      <div class="sticky">
+        <div class="h">자리를 기다리는 기록 3<small>나머지는 '알아서 놓기'</small></div>
+        <div class="wcards"><span class="c tk g8"></span><span class="c bk g9"></span><span style="flex:1"></span><span class="btn" style="flex:none;padding:6px 12px">알아서 놓기</span></div>
+      </div>
+      <div class="ushead"><b>좋아하는 영화</b><small>4개</small></div>
+      <div class="shelf">
+        <div class="sh"><span class="c land g1"></span><span class="c sq g2"></span><span class="ghost"></span><span class="c tk g3"></span><span class="c sq g7"></span>
+          <span class="c post g2 drag" style="position:absolute;left:118px;bottom:40px"></span>
+          <span class="hand" style="left:168px;bottom:66px">여기에 놓기</span></div>
+      </div>
+      <div class="ushead"><b>선반 2</b><small>5개</small></div>
+      <div class="shelf">
+        <div class="sh"><span class="c land g4"></span><span class="c post g6"></span><span class="c post g5"></span><span class="prop" style="background:linear-gradient(#FFE7A8 40%,#8A6446 40%);border-radius:6px 6px 2px 2px"></span><span class="c post g7"></span></div>
+      </div>
+      <div class="ushead"><b>책</b><small>5개</small></div>
+      <div class="shelf">
+        <div class="sh"><span class="c post g9"></span><span class="c bk g5"></span><span class="c bk g7"></span><span class="c tk g8"></span><span class="c sq g2"></span></div>
+      </div>
+      <div class="nav"><span>되돌리기</span><span>선반</span><span>소품</span><span>보관함</span><span>정리</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>동작 정리</b>
+  <ul>
+    <li>진열장을 한 번도 꾸미지 않았으면(자동 진열) 지금처럼 새 기록이 최신순으로 맨 앞에 바로 들어가요. 대기 칸은 꾸민 뒤에만 생겨요.</li>
+    <li><b>알아서 놓기</b>: 기다리는 기록을 마지막 선반 끝에 담은 순서대로 넣어요. 앞쪽 꾸민 모습은 그대로예요.</li>
+    <li><b>자리 골라 놓기</b>: 꾸미기가 열리고, 대기 카드를 끌어서 원하는 자리에 놓아요(C).</li>
+    <li>기다리는 동안에도 도감·달력·모아보기에는 바로 보여요. 진열장에만 아직 안 놓인 상태예요.</li>
+    <li>대기 칸의 카드를 누르면 기억 보기가 열려요. 진열장 필터(영화, 책…)를 고르면 대기 칸도 같이 걸러져요.</li>
+  </ul>
+</div>
+</body>
+</html>
