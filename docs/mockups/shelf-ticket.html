@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진열장 공연 티켓 새 디자인 시안</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");}
+body{margin:0;background:#FAF8FC;color:#161421;font-family:"Gowun Dodum",sans-serif;padding:24px;}
+h1{font-size:20px;margin:0 0 6px;}
+.lead{color:#6E6A82;font-size:14px;margin:0 0 20px;max-width:780px;line-height:1.6;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;}
+.card{background:#fff;border:1px solid #EAE5F3;border-radius:16px;padding:16px;}
+.card h2{font-size:15px;margin:0 0 4px;}
+.card h2 em{font-style:normal;display:inline-block;width:22px;height:22px;border-radius:50%;background:#6851D6;color:#fff;text-align:center;line-height:22px;font-size:12px;margin-right:6px;}
+.card .d{color:#6E6A82;font-size:13px;margin:0 0 12px;line-height:1.5;}
+.pros{margin:12px 0 0;padding:0;list-style:none;font-size:12.5px;color:#4A4560;line-height:1.6;}
+.pros li::before{content:"· ";color:#6851D6;}
+
+.shelf{background:#F6F2EC;border-radius:10px;padding:16px 12px 0;}
+.shelf.dark{background:#24202F;margin-top:8px;}
+.row{display:flex;align-items:flex-end;gap:10px;height:118px;padding:0 6px;}
+.board{height:9px;background:#C59B6D;border-radius:3px;box-shadow:0 5px 8px -4px rgba(80,50,20,.45);margin:0 -2px 18px;}
+.dark .board{background:#6B5442;}
+.poster{width:62px;height:90px;background:#3A6B5A;border:3px solid #fff;box-shadow:0 4px 8px -3px rgba(40,30,70,.35);flex:none;}
+.book{width:20px;height:96px;background:#8A4B5E;border-radius:2px 3px 3px 2px;flex:none;}
+.pa{background:linear-gradient(160deg,#9A6FE0,#4A3480 45%,#1E1736);}
+.pb{background:radial-gradient(circle at 30% 26%,#F5C451 0 8%,transparent 9%),radial-gradient(circle at 68% 40%,#E35B7A 0 10%,transparent 11%),radial-gradient(ellipse at 50% 110%,#3B2B5E,transparent 60%),linear-gradient(#2A2140,#14101F);}
+
+/* 모든 티켓 공통: 한 장짜리, 바닥에 붙는 그림자 */
+.tw{position:relative;flex:none;}
+.tw::after{content:"";position:absolute;left:6%;right:6%;bottom:-3px;height:6px;border-radius:50%;background:rgba(30,18,8,.38);filter:blur(2.5px);z-index:0;}
+.tw > *{position:relative;z-index:1;}
+
+/* A: 사진이 티켓 전체. 옆 파임과 사진 위 절취 구멍만, 번호는 사진 위 */
+.ta{width:60px;height:96px;border-radius:5px;overflow:hidden;display:block;
+  -webkit-mask:radial-gradient(circle 5px at 0 72%,#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 72%,#0000 95%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 5px at 0 72%,#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 72%,#0000 95%,#000) right/51% 100% no-repeat;}
+.ta .ph{position:absolute;inset:0;}
+.ta .perf{position:absolute;left:7px;right:7px;top:calc(72% - 1px);height:2px;background:radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.3px) 0 0/5px 2px repeat-x;}
+.ta .no{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 8px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.9);}
+.ta .edge{position:absolute;inset:0;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.18);}
+
+/* B: 홀로그램 띠가 붙은 사진 티켓 */
+.tb{width:60px;height:96px;border-radius:4px;overflow:hidden;display:block;}
+.tb .ph{position:absolute;inset:0;}
+.tb .holo{position:absolute;top:0;bottom:0;right:7px;width:9px;background:linear-gradient(170deg,#F7C6E0,#C9F0F2 25%,#F4F0B8 45%,#D7C6F7 65%,#BDE8D5 85%,#F7C6E0);opacity:.85;mix-blend-mode:screen;}
+.tb .holo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(170deg,rgba(255,255,255,.5) 0 1px,transparent 1px 4px);}
+.tb .seal{position:absolute;left:6px;bottom:7px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF2C2,#D8A93E 60%,#A8740F);box-shadow:0 1px 2px rgba(0,0,0,.35);}
+.tb .seal::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px dashed rgba(120,80,10,.6);}
+.tb .edge{position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -3px 0 rgba(0,0,0,.2);}
+
+/* C: 다 쓰고 찢은 반쪽 티켓. 위 가장자리가 톱니처럼 찢겨 있고 펀치 구멍 하나 */
+.tc{width:60px;height:92px;display:block;
+  -webkit-mask:conic-gradient(from 135deg at 50% 0,#0000 90deg,#000 0) 50% 0/10px 5px repeat-x,linear-gradient(#000,#000) 0 5px/100% calc(100% - 5px) no-repeat;
+  mask:conic-gradient(from 135deg at 50% 0,#0000 90deg,#000 0) 50% 0/10px 5px repeat-x,linear-gradient(#000,#000) 0 5px/100% calc(100% - 5px) no-repeat;border-radius:0 0 4px 4px;}
+.tc .ph{position:absolute;inset:0;}
+.tc .hole{position:absolute;right:8px;top:14px;width:7px;height:7px;border-radius:50%;background:#F6F2EC;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);}
+.dark .tc .hole{background:#24202F;}
+.tc .no{position:absolute;left:6px;bottom:6px;font:700 7.5px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.9);}
+.tc .edge{position:absolute;inset:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);}
+
+/* D: 코팅한 공연 패스. 둥근 모서리, 위에 구멍과 고리, 비스듬한 광택 */
+.td{width:58px;height:92px;border-radius:9px;overflow:hidden;display:block;border:3px solid #FFFDF8;box-sizing:border-box;}
+.dark .td{border-color:#F1ECE3;}
+.td .ph{position:absolute;inset:0;}
+.td .slot{position:absolute;left:50%;top:5px;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#F6F2EC;box-shadow:inset 0 1px 2px rgba(0,0,0,.5);}
+.dark .td .slot{background:#24202F;}
+.tw .ring{position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:12px;height:14px;border-radius:50%;border:2px solid #B9B4C2;box-sizing:border-box;z-index:2;box-shadow:0 1px 1px rgba(0,0,0,.25);}
+.tw.pass{margin-top:8px;}
+.td .gloss{position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.32) 38%,transparent 50%);}
+.td .no{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 7.5px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.9);}
+.td .col{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c);}
+</style></head><body>
+<h1>진열장 공연 티켓 새 디자인</h1>
+<p class="lead">사진 창과 색 꼭지로 두 칸 나뉜 모양을 버리고, 네 가지 모두 사진이 티켓 한 장 전체를 채우는 모양으로 새로 그렸어요. 바닥에는 선반에 닿은 그림자를 붙이고, 아래 가장자리를 살짝 어둡게 해서 종이 두께가 보이게 했어요. 포스터·책 옆, 밝은 원목과 어두운 테마에서 비교해 보세요.</p>
+<div class="grid">
+
+<div class="card"><h2><em>A</em>통사진 티켓</h2><p class="d">사진이 티켓 전체. 양옆 반원 파임과 사진 위 작은 절취 구멍 줄로만 티켓인 걸 알려요. 번호는 사진 위에 작게.</p>
+<div class="shelf"><div class="row"><span class="poster"></span>
+<span class="tw"><span class="ta"><span class="ph pa"></span><span class="perf"></span><span class="no">No.019</span><span class="edge"></span></span></span>
+<span class="book"></span>
+<span class="tw"><span class="ta"><span class="ph pb"></span><span class="perf"></span><span class="no">No.012</span><span class="edge"></span></span></span>
+</div><div class="board"></div></div>
+<div class="shelf dark"><div class="row"><span class="poster"></span>
+<span class="tw"><span class="ta"><span class="ph pa"></span><span class="perf"></span><span class="no">No.019</span><span class="edge"></span></span></span>
+<span class="book"></span></div><div class="board"></div></div>
+<ul class="pros"><li>가장 깔끔하고 사진이 크게 보여요</li><li>지금 칸 크기 그대로</li></ul></div>
+
+<div class="card"><h2><em>B</em>홀로그램 띠 티켓</h2><p class="d">통사진에 진짜 공연 티켓처럼 반짝이는 홀로그램 띠와 금박 도장을 붙였어요.</p>
+<div class="shelf"><div class="row"><span class="poster"></span>
+<span class="tw"><span class="tb"><span class="ph pa"></span><span class="holo"></span><span class="seal"></span><span class="edge"></span></span></span>
+<span class="book"></span>
+<span class="tw"><span class="tb"><span class="ph pb"></span><span class="holo"></span><span class="seal"></span><span class="edge"></span></span></span>
+</div><div class="board"></div></div>
+<div class="shelf dark"><div class="row"><span class="poster"></span>
+<span class="tw"><span class="tb"><span class="ph pa"></span><span class="holo"></span><span class="seal"></span><span class="edge"></span></span></span>
+<span class="book"></span></div><div class="board"></div></div>
+<ul class="pros"><li>수집품다운 반짝임, 포스터와 확실히 구별돼요</li><li>명예의 전당(별 5개)만 금박 도장을 붙이는 식으로도 쓸 수 있어요</li></ul></div>
+
+<div class="card"><h2><em>C</em>찢은 반쪽 티켓</h2><p class="d">입장할 때 찢고 남은 반쪽. 위 가장자리가 톱니처럼 찢겨 있고 펀치 구멍이 하나.</p>
+<div class="shelf"><div class="row"><span class="poster"></span>
+<span class="tw"><span class="tc"><span class="ph pa"></span><span class="hole"></span><span class="no">No.019</span><span class="edge"></span></span></span>
+<span class="book"></span>
+<span class="tw"><span class="tc"><span class="ph pb"></span><span class="hole"></span><span class="no">No.012</span><span class="edge"></span></span></span>
+</div><div class="board"></div></div>
+<div class="shelf dark"><div class="row"><span class="poster"></span>
+<span class="tw"><span class="tc"><span class="ph pa"></span><span class="hole"></span><span class="no">No.019</span><span class="edge"></span></span></span>
+<span class="book"></span></div><div class="board"></div></div>
+<ul class="pros"><li>'다녀왔다'는 이야기가 담긴 모양</li><li>찢긴 선이 작은 화면에서도 잘 보여요</li></ul></div>
+
+<div class="card"><h2><em>D</em>코팅한 공연 패스</h2><p class="d">둥근 모서리에 흰 테두리, 위에 구멍과 쇠고리, 비스듬한 광택. 아래에 종류 색 한 줄.</p>
+<div class="shelf"><div class="row"><span class="poster"></span>
+<span class="tw pass"><span class="ring"></span><span class="td" style="--c:#B5577F"><span class="ph pa"></span><span class="slot"></span><span class="gloss"></span><span class="no">No.019</span><span class="col"></span></span></span>
+<span class="book"></span>
+<span class="tw pass"><span class="ring"></span><span class="td" style="--c:#A8740F"><span class="ph pb"></span><span class="slot"></span><span class="gloss"></span><span class="no">No.012</span><span class="col"></span></span></span>
+</div><div class="board"></div></div>
+<div class="shelf dark"><div class="row"><span class="poster"></span>
+<span class="tw pass"><span class="ring"></span><span class="td" style="--c:#B5577F"><span class="ph pa"></span><span class="slot"></span><span class="gloss"></span><span class="no">No.019</span><span class="col"></span></span></span>
+<span class="book"></span></div><div class="board"></div></div>
+<ul class="pros"><li>도톰하고 단단해 보여서 혼자 서 있어도 자연스러워요</li><li>공연·콘서트에 특히 어울리고, 전시엔 조금 덜 어울려요</li></ul></div>
+
+</div>
+</body></html>

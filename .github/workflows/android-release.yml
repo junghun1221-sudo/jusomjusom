@@ -27,6 +27,8 @@ jobs:
           JUSOM_KAKAO_KEY: ${{ secrets.JUSOM_KAKAO_KEY }}
           JUSOM_NLK_KEY: ${{ secrets.JUSOM_NLK_KEY }}
           JUSOM_TMDB_TOKEN: ${{ secrets.JUSOM_TMDB_TOKEN }}
+          JUSOM_KOPIS_KEY: ${{ secrets.JUSOM_KOPIS_KEY }}
+          JUSOM_CULTURE_KEY: ${{ secrets.JUSOM_CULTURE_KEY }}
       - name: 서명 키 준비
         run: echo "${{ secrets.JUSOM_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/jusom.jks"
       - name: AAB 만들기

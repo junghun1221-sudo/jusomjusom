@@ -26,6 +26,8 @@ jobs:
           JUSOM_KAKAO_KEY: ${{ secrets.JUSOM_KAKAO_KEY }}
           JUSOM_NLK_KEY: ${{ secrets.JUSOM_NLK_KEY }}
           JUSOM_TMDB_TOKEN: ${{ secrets.JUSOM_TMDB_TOKEN }}
+          JUSOM_KOPIS_KEY: ${{ secrets.JUSOM_KOPIS_KEY }}
+          JUSOM_CULTURE_KEY: ${{ secrets.JUSOM_CULTURE_KEY }}
       - name: APK 만들기
         working-directory: android
         run: |

@@ -96,9 +96,10 @@ run("npx cap sync android");
 // 깃허브 Secrets(JUSOM_KAKAO_KEY, JUSOM_NLK_KEY, JUSOM_TMDB_TOKEN)나 컴퓨터 환경 변수에서 읽어요. 없으면 그 검색만 꺼져요.
 const pubPath = "android/app/src/main/assets/public/index.html";
 const kakao = process.env.JUSOM_KAKAO_KEY || "", nlk = process.env.JUSOM_NLK_KEY || "", tmdb = process.env.JUSOM_TMDB_TOKEN || "";
-if (existsSync(pubPath) && (kakao || nlk || tmdb)) {
+const kopis = process.env.JUSOM_KOPIS_KEY || "", culture = process.env.JUSOM_CULTURE_KEY || "";
+if (existsSync(pubPath) && (kakao || nlk || tmdb || kopis || culture)) {
   const p = readFileSync(pubPath, "utf8");
-  writeFileSync(pubPath, p.replace(/const API_KEYS=\{[^}]*\};/, `const API_KEYS=${JSON.stringify({ kakao, nlk, tmdb })};`));
-  console.log("제목 검색 키를 넣었어요:", [kakao && "카카오", nlk && "국립중앙도서관", tmdb && "TMDB"].filter(Boolean).join(", "));
-} else console.log("제목 검색 키가 없어서 책·영화 찾기는 꺼진 채로 만들어요.");
+  writeFileSync(pubPath, p.replace(/const API_KEYS=\{[^}]*\};/, `const API_KEYS=${JSON.stringify({ kakao, nlk, tmdb, kopis, culture })};`));
+  console.log("제목 검색 키를 넣었어요:", [kakao && "카카오", nlk && "국립중앙도서관", tmdb && "TMDB", kopis && "KOPIS(공연)", culture && "문화정보원(전시)"].filter(Boolean).join(", "));
+} else console.log("제목 검색 키가 없어서 책·영화·공연·전시 찾기는 꺼진 채로 만들어요.");
 console.log("안드로이드 프로젝트 준비 끝!");

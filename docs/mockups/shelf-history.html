@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진열장 지난 배치 되돌리기 시안</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");}
+:root{--bg:#FAF8FC;--surface:#F3EFF9;--card:#fff;--ink:#161421;--muted:#6E6A82;--line:#EAE5F3;--accent:#6851D6;--accent-soft:#EFEBFB;--accent-ink:#5440C0;--fd:"Gowun Dodum",sans-serif;--fm:"Space Grotesk",sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--fd);background:#E9E5F0;color:var(--ink);padding:28px 20px 60px;}
+h1{font-size:20px;margin-bottom:6px;}
+.lead{font-size:14px;color:var(--muted);margin-bottom:22px;line-height:1.6;max-width:980px;}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;}
+.col{width:330px;}
+.col h2{font-size:15px;margin-bottom:4px;}
+.col h2 em{font-style:normal;font-family:var(--fm);color:var(--accent);margin-right:6px;}
+.col p.d{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:10px;min-height:76px;}
+.phone{width:330px;height:640px;background:var(--bg);border-radius:30px;box-shadow:0 10px 30px rgba(40,30,80,.18);overflow:hidden;position:relative;border:6px solid #fff;}
+.head{display:flex;justify-content:space-between;align-items:center;padding:16px 14px 6px;}
+.head b{font-size:21px;display:block;}
+.head small{font-size:11px;color:var(--muted);}
+.hb{display:flex;gap:6px;}
+.hbtn{width:32px;height:32px;border-radius:16px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink);}
+.chips{display:flex;gap:6px;padding:6px 14px 8px;overflow:hidden;}
+.chip{flex:none;font-size:11px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+/* 책장 */
+.shelf{padding:0 12px;}
+.sh{position:relative;height:86px;display:flex;align-items:flex-end;gap:6px;padding:0 10px 9px;}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;border-radius:3px;background:linear-gradient(#D8B07E,#BE8F5A);box-shadow:0 4px 6px rgba(120,80,40,.25);}
+.c{flex:none;border-radius:3px;box-shadow:0 2px 4px rgba(40,30,30,.25);position:relative;z-index:1;}
+/* 미니 책장(목록 썸네일) */
+.mini{width:84px;flex:none;background:#F6EFE6;border-radius:8px;padding:5px 5px 0;overflow:hidden;}
+.mini .ms{position:relative;height:20px;display:flex;align-items:flex-end;gap:2px;padding:0 3px 3px;}
+.mini .ms::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:1px;background:#C99A64;}
+.mini i{display:block;flex:none;border-radius:1px;position:relative;z-index:1;}
+/* 시트 */
+.dim{position:absolute;inset:0;background:rgba(22,20,33,.38);z-index:5;}
+.toast,.nav{z-index:6;}
+.sheet{z-index:7;position:absolute;left:0;right:0;bottom:0;background:#FFFDF8;border-radius:22px 22px 0 0;padding:10px 16px 18px;max-height:88%;overflow:hidden;}
+.grab{width:38px;height:4px;border-radius:2px;background:#DCD5E8;margin:0 auto 10px;}
+.eyebrow{font-family:var(--fm);font-size:9.5px;letter-spacing:.12em;color:var(--accent);font-weight:700;}
+.sheet h3{font-size:18px;margin:2px 0 12px;}
+.lab{font-size:11.5px;color:var(--muted);margin:10px 0 6px;font-weight:700;}
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;}
+.seg span{flex:1;text-align:center;font-size:12.5px;padding:7px 0;border-radius:9px;font-weight:700;}
+.seg .on{background:var(--accent);color:#fff;}
+.rowbtn{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:11px 12px;font-size:13px;font-weight:700;}
+.rowbtn .t{flex:1;}
+.rowbtn .go{font-size:12px;color:var(--accent-ink);}
+.rowbtn.new{outline:2px solid var(--accent);outline-offset:2px;background:var(--accent-soft);}
+.newtag{font-family:var(--fm);font-size:9px;background:var(--accent);color:#fff;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px;}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff;}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+/* 지난 배치 목록 */
+.hl{display:flex;flex-direction:column;gap:8px;}
+.hi{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:7px 10px 7px 7px;}
+.hi.sel{border-color:var(--accent);background:var(--accent-soft);}
+.hi .tx{flex:1;min-width:0;}
+.hi b{font-size:13px;display:block;}
+.hi small{font-size:11px;color:var(--muted);}
+.now{font-size:10px;font-weight:700;color:var(--accent-ink);background:#fff;border:1px solid #D9D0F2;border-radius:6px;padding:1px 6px;margin-left:4px;}
+.big{background:#F6EFE6;border-radius:12px;padding:8px 6px 2px;margin-bottom:10px;}
+.big .sh{height:58px;gap:4px;padding:0 6px 6px;}
+.big .sh::after{height:6px;}
+.note2{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:8px;}
+/* 되돌리기 알림 */
+.toast{position:absolute;left:14px;right:14px;bottom:78px;background:#26223A;color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(20,15,40,.3);}
+.toast span{flex:1;}
+.toast b{color:#C9BDFF;font-size:13px;}
+.nav{position:absolute;left:0;right:0;bottom:0;height:58px;background:rgba(255,255,255,.92);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:var(--muted);}
+.nav .on{color:var(--accent);font-weight:700;}
+.note{margin-top:28px;max-width:1060px;background:#fff;border-radius:16px;padding:16px 20px;font-size:13.5px;line-height:1.75;}
+.note table{border-collapse:collapse;margin-top:8px;width:100%;}
+.note th,.note td{border-top:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;font-size:13px;}
+.note th{color:var(--muted);font-weight:700;width:120px;}
+</style>
+</head>
+<body>
+<h1>진열장 지난 배치 되돌리기 시안</h1>
+<p class="lead">꾸미기를 마칠 때마다 배치를 저절로 남겨 두고(최근 10개), 언제든 골라서 되돌려요. 기록(사진·메모)은 건드리지 않고 보이는 모습만 바뀌어요. 맨 오른쪽은 비교용으로 '이름 붙여 저장하기'예요.</p>
+
+<div class="row">
+  <div class="col">
+    <h2><em>A</em>완료 바로 뒤</h2>
+    <p class="d">꾸미기에서 '완료'를 누르면 아래에 5초쯤 알림이 떠요. 실수했으면 바로 '되돌리기'. 그냥 두면 사라지고, 배치는 지난 배치 목록에 남아요.</p>
+    <div class="phone">
+      <div class="head"><div><b>진열장</b><small>24개를 진열해 두었어요</small></div><div class="hb"><span class="hbtn">✎</span><span class="hbtn">◎</span><span class="hbtn">≡</span></div></div>
+      <div class="chips"><span class="chip on">전체 24</span><span class="chip">책 6</span><span class="chip">영화 8</span><span class="chip">공연 4</span></div>
+      <div class="shelf" id="pA"></div>
+      <div class="toast"><span>배치를 바꿨어요</span><b>되돌리기</b></div>
+      <div class="nav"><span>도감</span><span class="on">진열장</span><span>달력</span><span>모아보기</span><span>설정</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2><em>B</em>보기 창에 '지난 배치'</h2>
+    <p class="d">머리말 세 번째 버튼(보기)에 줄 하나가 더 생겨요. 진열 방식·책장과 테마 아래. 남겨 둔 배치가 없으면 이 줄은 안 보여요.</p>
+    <div class="phone">
+      <div class="head"><div><b>진열장</b><small>24개를 진열해 두었어요</small></div></div>
+      <div class="shelf" id="pB"></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <p class="eyebrow">VIEW</p><h3>진열장 보기</h3>
+        <p class="lab">진열 방식</p><div class="seg"><span class="on">전체</span><span>월별</span></div>
+        <p class="lab">책장과 테마</p><div class="rowbtn"><span class="t">원목 책장 · 내추럴</span><span class="go">바꾸기 ›</span></div>
+        <p class="lab">지난 배치</p><div class="rowbtn new"><span class="t">최근 배치 6개<span class="newtag">NEW</span></span><span class="go">둘러보기 ›</span></div>
+        <div class="actions"><span class="btn p">확인</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2><em>C</em>지난 배치 고르기</h2>
+    <p class="d">목록에서 고르면 위 미리보기가 바뀌어요. '이 배치로 되돌리기'를 누르면 지금 모습도 목록 맨 위에 남으니, 잘못 골라도 다시 돌아올 수 있어요.</p>
+    <div class="phone">
+      <div class="dim" style="background:rgba(22,20,33,.25)"></div>
+      <div class="sheet" style="max-height:94%">
+        <div class="grab"></div>
+        <p class="eyebrow">HISTORY</p><h3>지난 배치</h3>
+        <div class="big" id="bigC"></div>
+        <div class="hl" id="listC"></div>
+        <p class="note2">사이에 새로 담은 기록은 '전시를 기다려요'로 가요.</p>
+        <div class="actions"><span class="btn">닫기</span><span class="btn p">이 배치로 되돌리기</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2><em>D</em>비교: 이름 붙여 저장하기</h2>
+    <p class="d">사용자가 마음에 드는 배치를 직접 저장하고 이름을 붙여요. 저절로 남지는 않지만, 오래 지나도 사라지지 않고 계절마다 바꿔 끼우기 좋아요.</p>
+    <div class="phone">
+      <div class="dim" style="background:rgba(22,20,33,.25)"></div>
+      <div class="sheet" style="max-height:94%">
+        <div class="grab"></div>
+        <p class="eyebrow">MY LAYOUTS</p><h3>내 배치</h3>
+        <div class="rowbtn" style="justify-content:center;color:var(--accent-ink);margin-bottom:10px">+ 지금 배치 저장하기</div>
+        <div class="hl" id="listD"></div>
+        <div class="actions"><span class="btn">닫기</span><span class="btn p">이 배치로 바꾸기</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>1번(저절로 남기기)과 2번(되돌리는 화면)은 따로 고르는 게 아니라 한 세트예요.</b>
+  1번은 "언제 남기나", 2번은 "어디서 되돌리나"예요. 1번만 있으면 남겨만 두고 꺼낼 곳이 없고, 2번만 있으면 꺼낼 게 없어요. 3번(완료 직후 되돌리기 알림, 시안 A)은 방금 한 실수를 가장 빨리 고치는 지름길이에요.
+  <table>
+    <tr><th></th><td><b>지난 배치(A·B·C)</b></td><td><b>이름 붙여 저장(D)</b></td></tr>
+    <tr><th>남기는 방법</th><td>꾸미기 '완료'·'처음 모습으로'·되돌리기 때마다 저절로</td><td>사용자가 '지금 배치 저장하기'를 눌러야</td></tr>
+    <tr><th>몇 개</th><td>최근 10개, 오래된 것부터 지워짐</td><td>지울 때까지 계속</td></tr>
+    <tr><th>좋은 점</th><td>아무것도 안 해도 실수를 되돌릴 수 있음</td><td>마음에 드는 배치를 오래 보관, 계절·테마별로 바꿔 끼우기</td></tr>
+    <tr><th>아쉬운 점</th><td>오래전 배치는 밀려서 사라짐</td><td>저장을 잊으면 되돌릴 게 없음</td></tr>
+  </table>
+  추천: A·B·C를 먼저 하고, 나중에 원하면 C 목록에서 "이름 붙여 보관"을 누르면 D처럼 사라지지 않게 고정하는 식으로 합칠 수 있어요.
+</div>
+
+<script>
+const COL=["#5A6CB0","#4F8475","#B5577F","#A8740F","#8E6FC6","#3F8FB8","#C46A4A","#6B8E4E","#D08C9C","#2F6F73","#7A5C99","#B88A3C"];
+function rnd(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+function shelfRows(seed,rows,scale){const r=rnd(seed);let h="";for(let i=0;i<rows;i++){h+='<div class="sh">';const n=4+Math.floor(r()*3);for(let j=0;j<n;j++){const k=r();const w=k<.3?14:k<.6?34:k<.8?46:30;const hh=k<.3?62:k<.6?48:k<.8?34:46;h+='<span class="c" style="width:'+Math.round(w*scale)+'px;height:'+Math.round(hh*scale)+'px;background:linear-gradient(165deg,'+COL[Math.floor(r()*COL.length)]+','+COL[Math.floor(r()*COL.length)]+')"></span>';}h+="</div>";}return h;}
+function mini(seed,rows){const r=rnd(seed);let h='<div class="mini">';for(let i=0;i<rows;i++){h+='<div class="ms">';const n=4+Math.floor(r()*3);for(let j=0;j<n;j++){const k=r();h+='<i style="width:'+(k<.3?3:k<.6?8:10)+'px;height:'+(k<.3?15:k<.6?12:8)+'px;background:'+COL[Math.floor(r()*COL.length)]+'"></i>';}h+="</div>";}return h+"</div>";}
+document.getElementById("pA").innerHTML=shelfRows(7,5,1);
+document.getElementById("pB").innerHTML=shelfRows(7,5,1);
+document.getElementById("bigC").innerHTML=shelfRows(21,2,.68);
+const items=[[11,"12월 6일 오후 3:20","선반 3개 · 24개 · 소품 2개",1],[21,"12월 4일 밤 10:05","선반 3개 · 22개 · 소품 2개",0],[33,"11월 29일 오후 2:41","선반 2개 · 20개",0]];
+document.getElementById("listC").innerHTML=items.map(([s,t,d,now],i)=>'<div class="hi'+(i===1?" sel":"")+'">'+mini(s,3)+'<div class="tx"><b>'+t+(now?'<span class="now">지금</span>':"")+'</b><small>'+d+'</small></div></div>').join("");
+const named=[[51,"크리스마스 배치","12월 1일 저장 · 겨울 테마"],[63,"올해의 책","11월 12일 저장 · 원목 책장"],[75,"영화만 모아서","10월 3일 저장 · 미드나잇 테마"]];
+document.getElementById("listD").innerHTML=named.map(([s,t,d],i)=>'<div class="hi'+(i===0?" sel":"")+'">'+mini(s,3)+'<div class="tx"><b>'+t+'</b><small>'+d+'</small></div></div>').join("");
+</script>
+</body>
+</html>

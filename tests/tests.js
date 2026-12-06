@@ -779,6 +779,70 @@ T("제목 찾기 · 책을 찾아 고르면 제목·장르·쪽수·표지가 �
   ok(!$1("#fWithF").hidden, "영화는 함께한 사람 칸이 있음");
   delete W().jusomHttp; delete W().jusomKeys;
 });
+T("제목 찾기 · 공연(KOPIS)과 전시(문화정보원)를 찾아 고르면 장소·장르·러닝타임·포스터가 채워져요", async () => {
+  await loadSamples();
+  const cv = W().document.createElement("canvas"); cv.width = 20; cv.height = 30; cv.getContext("2d").fillRect(0, 0, 20, 30);
+  const img = await new Promise(res => cv.toBlob(res, "image/png"));
+  const seen = [];
+  W().jusomKeys = { kopis: "kp", culture: "a+b/c==" };
+  W().jusomHttp = async (url, h, mode) => { seen.push(url);
+    if (mode === true) return img;
+    if (/kopis\.or\.kr\/openApi\/restful\/pblprfr\?/.test(url)) { eq(mode, "text", "XML은 글자로"); return '<?xml version="1.0" encoding="UTF-8"?><dbs><db><mt20id>PF1</mt20id><prfnm>레미제라블</prfnm><prfpdfrom>2026.11.01</prfpdfrom><prfpdto>2027.01.31</prfpdto><fcltynm>블루스퀘어 신한카드홀</fcltynm><poster>http://www.kopis.or.kr/upload/p.gif</poster><genrenm>뮤지컬</genrenm><area>서울특별시</area></db></dbs>'; }
+    if (/pblprfr\/PF1\?/.test(url)) return '<dbs><db><mt20id>PF1</mt20id><prfnm>레미제라블</prfnm><prfruntime>2시간 50분</prfruntime><genrenm>뮤지컬</genrenm><fcltynm>블루스퀘어 신한카드홀</fcltynm></db></dbs>';
+    if (/cultureinfo\/realm2/.test(url)) return '<response><header><resultCode>00</resultCode></header><body><items><item><seq>77</seq><title>모네와 친구들 &amp;amp; 빛</title><startDate>20261101</startDate><endDate>20270228</endDate><place>국립현대미술관</place><realmName>전시</realmName><area>서울</area><thumbnail>http://www.culture.go.kr/t.jpg</thumbnail></item></items></body></response>';
+    throw new Error("unknown " + url); };
+  const open = async name => { $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+    [...$$("#fCats button")].find(b => b.textContent.includes(name)).click(); await sleep(50); };
+  await open("공연");
+  ok(!$1("#fFindBtn").hidden, "공연에는 찾기 버튼");
+  setInput($1("#fDate"), "2026-12-04"); setInput($1("#fTitle"), "레미"); $1("#fFindBtn").click();
+  const p = await wait(() => $1("#fFind [data-fd]"), 3000, "공연 목록");
+  ok(/레미제라블/.test(p.textContent) && /블루스퀘어/.test(p.textContent), "결과에 제목·공연장");
+  ok(/KOPIS/.test($1("#fFind").textContent), "출처 표시");
+  const lu = seen.find(u => /pblprfr\?/.test(u));
+  ok(/stdate=20261120/.test(lu) && /eddate=20261218/.test(lu), "날짜 앞뒤 2주로 찾음 " + lu);
+  ok(lu.includes(encodeURIComponent("레미")), "적은 제목을 보냄");
+  p.click(); await wait(() => !$1("#fFind").textContent.trim(), 3000, "채우기 끝");
+  eq($1("#fTitle").value, "레미제라블", "제목"); eq($1("#fPlace").value, "블루스퀘어 신한카드홀", "장소"); eq($1("#fGenre").value, "뮤지컬", "장르");
+  ok($1("#fPrev img"), "포스터"); ok(seen.includes("https://www.kopis.or.kr/upload/p.gif"), "포스터는 https로");
+  /* 전시 */
+  W().location.hash = "dogam"; await sleep(80); $1("#overlay").hidden || W().jusomBack(); await sleep(80);
+  await open("전시");
+  setInput($1("#fTitle"), "모네"); $1("#fFindBtn").click();
+  const x = await wait(() => $1("#fFind [data-fd]"), 3000, "전시 목록");
+  ok(/모네와 친구들 & 빛/.test(x.textContent), "두 번 감싼 글자도 풀어서 " + x.textContent);
+  ok(/2026\.11\.01/.test(x.textContent), "기간 표시");
+  const cu = seen.find(u => /realm2/.test(u)); ok(/realmCode=D000/.test(cu), "전시만"); ok(cu.includes("serviceKey=" + encodeURIComponent("a+b/c==")), "키는 한 번만 인코딩");
+  x.click(); await wait(() => !$1("#fFind").textContent.trim(), 3000, "채우기 끝");
+  eq($1("#fPlace").value, "국립현대미술관", "전시 장소"); ok($1("#fPrev img"), "전시 사진");
+  delete W().jusomHttp; delete W().jusomKeys;
+});
+T("제목 찾기 · 띄어쓰기를 빼거나 앞부분만 적어도 책이 나오고, 맞는 책이 먼저 와요", async () => {
+  await loadSamples();
+  const qs = [];
+  W().jusomKeys = { kakao: "k" };
+  const doc = (t, i) => ({ title: t, authors: ["한강"], datetime: "2021-09-09T00:00:00.000+09:00", publisher: "문학동네", thumbnail: "", isbn: "000000000" + i + " 978000000000" + i });
+  W().jusomHttp = async url => { const q = decodeURIComponent((url.match(/query=([^&]*)/) || [])[1] || ""); qs.push(q);
+    if (q === "작별") return { documents: [doc("작별 인사", 1), doc("작별하지 않는다", 2)] };
+    return { documents: [] }; };
+  $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("책")).click(); await sleep(50);
+  ok(!$1("#fStart").classList.contains("one"), "두 갈래 시작 칸");
+  ok($1("#fFindBtn") && $1("#fPick"), "제목으로 찾기 · 사진으로 채우기");
+  $1("#fFindBtn").click(); await sleep(50);
+  ok(!$1("#fQ").hidden, "제목이 비어 있으면 찾기 칸이 열림");
+  setInput($1("#fQIn"), "작별하지않는"); $1("#fQGo").click();
+  const first = await wait(() => $1("#fFind [data-fd]"), 4000, "찾은 목록");
+  ok(/작별하지 않는다/.test(first.textContent), "띄어쓰기 없이 앞부분만 적어도 맞는 책이 맨 위 " + first.textContent);
+  ok(qs.includes("작별"), "줄여 가며 다시 찾음 " + qs.join("/"));
+  eq($$("#fFind [data-fd]").length, 1, "제목에 적은 글자가 든 책만");
+  first.click(); await wait(() => !$1("#fFind").textContent.trim(), 3000, "채우기 끝");
+  eq($1("#fTitle").value, "작별하지 않는다", "제목 칸에 들어감"); ok($1("#fQ").hidden, "찾기 칸은 닫힘");
+  /* 찾기 키가 없는 종류는 사진만 */
+  [...$$("#fCats button")].find(b => b.textContent.includes("장소")).click(); await sleep(50);
+  ok($1("#fStart").classList.contains("one") && $1("#fFindBtn").hidden, "장소는 사진으로 채우기만");
+  delete W().jusomHttp; delete W().jusomKeys;
+});
 T("함께한 사람 · 추천을 누르면 쉼표 없이 들어가고, 더 고르면 ', 이름'으로 붙어요", async () => {
   await loadSamples();
   $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
@@ -861,6 +925,37 @@ T("설정 · 종류마다 기록 항목과 숫자 칸을 정하면 담기 화면
   ok(/월별 거리 \(km\)/.test(t) && /거리 합계/.test(t), "거리 통계");
   ok(!/장르/.test(t) && !/평균 별점/.test(t), "꺼 둔 칸 통계 없음");
   ok(/1번/.test(t), "세는 단위");
+});
+T("달력 · 하루에 여러 개면 네 칸까지 나눠 보이고, 종류 칩으로 골라 볼 수 있어요", async () => {
+  await boot();
+  const add = async (title, cat) => { $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+    [...$$("#fCats button")].find(b => b.textContent.includes(cat)).click(); await sleep(40);
+    setInput($1("#fTitle"), title); await clickText("도감에 담기"); await sleep(150);
+    if (!$1("#found").hidden) $1("#found").click(); await sleep(60); };
+  for (const [t, c] of [["책1", "책"], ["책2", "책"], ["책3", "책"], ["영화1", "영화"], ["영화2", "영화"]]) await add(t, c);
+  W().location.hash = "calendar"; await wait(() => $1(".wds"), 2000, "달력");
+  const td = () => $1('.day[data-d="' + W().document.querySelector(".day.today").dataset.d + '"]');
+  ok($1(".cmulti.g4", td()), "네 칸으로 나눔"); eq($1(".more", td()).textContent, "+1", "넘친 개수");
+  const chips = $$("#main .chip[data-cf]").map(b => b.textContent.replace(/\s+/g, ""));
+  ok(chips.includes("전체5") && chips.includes("책3") && chips.includes("영화2"), "종류 칩 " + chips.join(","));
+  $1('#main .chip[data-cf="movie"]').click(); await sleep(120);
+  ok($1(".cmulti.g2", td()) && !$1(".more", td()), "영화만 두 칸");
+  eq($$("#main .sect ~ * [data-id]").length || $$("#main [data-id]").length, 2, "이날 목록도 영화만");
+  ok(/영화 2개/.test($1(".calhead").textContent), "머리말에 종류");
+  $1('#main .chip[data-cf="all"]').click(); await sleep(80);
+});
+T("담기 · 모으는 중의 메모 칸은 이름만 '메모'이고 예시 문구가 없어요", async () => {
+  await boot(); $1("#fab").click(); await wait(() => $1("#segW"), 2000, "담기 화면");
+  $1("#segW").click(); await sleep(40);
+  eq($1("#memoLab").textContent, "메모", "칸 이름"); eq($1("#fMemo").placeholder, "", "예시 없음");
+  [...$$("#fCats button")].find(b => b.textContent.includes("영화")).click(); await sleep(40);
+  eq($1("#fMemo").placeholder, "", "종류를 바꿔도 예시 없음");
+  $1("#segC").click(); await sleep(40); ok($1("#fMemo").placeholder.length > 0, "다 모았어요로 돌아오면 기록 예시");
+});
+T("담기 · 장르 칸이 페이지 칸보다 넓어요", async () => {
+  await boot(); $1("#fab").click(); await wait(() => $1("#fTitle"), 2000, "담기 화면");
+  [...$$("#fCats button")].find(b => b.textContent.includes("책")).click(); await sleep(40);
+  ok($1("#fGenreF").offsetWidth > $1("#fPagesF").offsetWidth * 1.5, "장르 " + $1("#fGenreF").offsetWidth + " / 페이지 " + $1("#fPagesF").offsetWidth);
 });
 T("설정 · 달력 시작 요일을 월요일로 바꾸면 달력이 월요일부터 시작해요", async () => {
   await toMore();
@@ -949,6 +1044,49 @@ T("진열장 머리말 · 꾸미기·사진·보기가 동그란 버튼으로 �
   $1("#viewBtn").click(); await clickText("전체", $1("#sheet")); await clickText("확인", $1("#sheet")); await sleep(150);
   ok(!$1("#viewBtn").classList.contains("on"), "전체로 돌아옴");
   $1("#ordStart").click(); await wait(() => inEdit(), 2000, "꾸미기 모드");
+});
+T("진열장 티켓 · 찢은 반쪽 모양(잘게 찢긴 위 가장자리)으로 사진이 한 장 전체를 채우고, 기록마다 찢긴 모양이 달라요", async () => {
+  await loadSamples(); await toShelf();
+  const tks = $$("#main .v-tk"); ok(tks.length >= 2, "티켓 " + tks.length + "개");
+  const m = tks.map(t => t.style.getPropertyValue("--tm"));
+  ok(m.every(x => /^url\(/.test(x.trim())), "찢긴 가장자리 마스크");
+  ok(new Set(m).size > 1, "기록마다 다른 모양");
+  ok(!$1("#main .v-tk .s"), "아래 색 꼭지 칸 없음");
+  const t0 = tks[0], ph = t0.querySelector("img, .vph");
+  ok(Math.abs(ph.getBoundingClientRect().height - t0.getBoundingClientRect().height) < 2, "사진이 티켓 높이 전체");
+  $1('.tab[data-v="dogam"]').click(); await sleep(100); $1('.tab[data-v="shelf"]').click(); await sleep(150);
+  eq($1("#main .v-tk").style.getPropertyValue("--tm"), m[0], "다시 그려도 같은 모양");
+  ok(!errs.length, errs.join(" | "));
+});
+T("지난 배치 · 꾸미기를 마치면 전 모습이 남고, 알림이나 보기 → 지난 배치에서 되돌리고 이름 붙여 보관할 수 있어요", async () => {
+  await loadSamples(); await toShelf();
+  const shelfKey = s => JSON.stringify(s.looks.shelf);
+  const orig = shelfKey(await readStore());
+  await clickText("꾸미기"); await wait(() => inEdit(), 2000, "꾸미기 모드"); const base = sProps().length;
+  await clickText("소품", $1("#etool")); $1('[data-pk="frame"]').click(); await sleep(60); await done();
+  ok(sProps().length === base + 1, "소품 하나 놓음");
+  let st = await storeAfterSave(); eq(st.looks.hist.length, 1, "지난 배치 하나");
+  const edited = shelfKey(st);
+  /* 완료 직후 알림의 되돌리기 */
+  const ub = await wait(() => $1("#toast .tact"), 1500, "되돌리기 알림"); ub.click(); await sleep(200);
+  st = await storeAfterSave(); eq(shelfKey(st), orig, "되돌리기로 꾸미기 전 모습");
+  eq(st.looks.hist.length, 1, "되돌리기 뒤에도 하나(서로 바뀜)");
+  /* 보기 → 지난 배치에서 다시 앞 모습으로 */
+  $1("#viewBtn").click(); (await wait(() => $1("#sheet #histBtn"), 1500, "지난 배치 줄")).click();
+  await wait(() => $1("#sheet #lhPv .room, #sheet #lhPv .shelf, #sheet #lhPv [data-sid]"), 1500, "미리보기");
+  ok($1('#sheet [data-lh="now"]'), "지금 모습 줄");
+  await clickText("이 배치로 되돌리기", $1("#sheet")); await sleep(200);
+  st = await storeAfterSave(); eq(shelfKey(st), edited, "지난 배치로 꾸민 모습이 돌아옴");
+  ok(sProps().length === base + 1, "소품이 다시 보임");
+  /* 지금 배치를 이름 붙여 보관 */
+  $1("#viewBtn").click(); (await wait(() => $1("#sheet #histBtn"))).click();
+  $1('#sheet [data-lh="now"]').click(); await sleep(60);
+  await clickText("이름 붙여 보관", $1("#sheet"));
+  setInput(await wait(() => $1("#lhIn")), "겨울 진열장"); await clickText("보관하기", $1("#sheet")); await sleep(200);
+  st = await storeAfterSave(); const p = st.looks.hist.find(h => h.pin);
+  ok(p && p.name === "겨울 진열장", "보관한 배치 이름");
+  ok(/겨울 진열장/.test($1("#sheet").textContent), "목록에 이름");
+  ok(!errs.length, errs.join(" | "));
 });
 
 /* ---------- 통합 확인 ---------- */
