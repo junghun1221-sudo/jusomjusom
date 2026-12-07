@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주섬주섬 디자인 다듬기 시안</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;}
+*{box-sizing:border-box;}
+body{margin:0;background:#E8E6E1;color:#1A1917;font-family:"Gowun Dodum",sans-serif;padding:28px 24px 60px;}
+.wrap{max-width:1420px;margin:0 auto;}
+h1{font-size:22px;margin:0 0 8px;}
+.lead{color:#5E5B57;font-size:14px;line-height:1.7;margin:0 0 22px;max-width:900px;}
+.phones{display:flex;gap:22px;flex-wrap:wrap;}
+.colp{display:flex;flex-direction:column;align-items:center;}
+.cap{font-size:12.5px;color:#5E5B57;margin-top:14px;text-align:center;max-width:320px;line-height:1.5;}
+.mono{font-family:"Space Grotesk",sans-serif;}
+
+/* ---- 새 색 ---- */
+.ph{--bg:#F7F6F3;--card:#FFFFFF;--ink:#1A1917;--mut:#7A766F;--line:#E6E2DB;--soft:#EFEDE8;--acc:#4B3F8F;--gold:#B8892F;
+  width:320px;height:680px;border-radius:36px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);box-shadow:0 18px 40px -18px rgba(0,0,0,.35),0 0 0 8px #1B1B1D;flex:none;}
+.sb{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:600 11px/1 "Space Grotesk",sans-serif;}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.art{display:block;width:100%;height:100%;}
+.a1{background:linear-gradient(180deg,#F6D9A8 0 40%,#9DBA7E 40% 68%,#6E8F58 68%);}
+.a2{background:radial-gradient(circle at 25% 40%,#F2C94C 0 7%,transparent 8%),radial-gradient(circle at 55% 30%,#EB5757 0 8%,transparent 9%),radial-gradient(circle at 75% 50%,#56CCF2 0 7%,transparent 8%),linear-gradient(#2B2140,#16101F);}
+.a3{background:repeating-linear-gradient(90deg,#9E2B3D 0 6px,#86202F 6px 12px);}
+.a4{background:radial-gradient(ellipse at 50% 72%,#F4EDE2 0 30%,transparent 31%),linear-gradient(#4A2F22,#2B1A12);}
+.a5{background:linear-gradient(180deg,#F2B48B 0 45%,#B49AC4 45% 70%,#6E5A86 70%);}
+.a6{background:linear-gradient(#DCE7DE 0 52%,#3D5B4A 52%);}
+.a7{background:linear-gradient(160deg,#5B6C8F,#2C3650);}
+.a8{background:linear-gradient(#E9D7BD,#C7A77C);}
+
+/* 머리말 */
+.hd{display:flex;align-items:flex-end;justify-content:space-between;padding:8px 20px 0;}
+.hd .t b{font-size:21px;letter-spacing:-.01em;}
+.hd .t small{display:block;font:500 10px/1 "Space Grotesk",sans-serif;letter-spacing:.16em;color:var(--mut);margin-top:6px;}
+.hd .bt{display:flex;gap:14px;color:var(--ink);}
+/* 모으는 중 */
+.coll{display:flex;align-items:center;gap:8px;margin:14px 20px 0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:11.5px;}
+.coll .k{font:600 9.5px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;color:var(--mut);}
+.coll .th{width:18px;height:24px;border-radius:2px;overflow:hidden;flex:none;}
+.coll .more{margin-left:auto;color:var(--mut);}
+/* 종류 탭 */
+.tabs{display:flex;gap:16px;padding:14px 20px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;}
+.tabs span{padding-bottom:9px;}
+.tabs sup{font:500 9px/1 "Space Grotesk",sans-serif;margin-left:2px;vertical-align:4px;}
+.tabs .on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink);}
+/* 달 머리 */
+.mh{display:flex;align-items:baseline;gap:8px;padding:16px 20px 10px;}
+.mh b{font:600 26px/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;}
+.mh span{font:500 10px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;color:var(--mut);}
+.mh em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mut);}
+/* 도감 카드: 9가지 모양은 그대로, 바탕은 흰 카드 + 같은 글줄 */
+.dg{display:flex;gap:8px;padding:0 20px 8px;}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 6px 8px;display:flex;flex-direction:column;}
+.cd .im{position:relative;border-radius:2px;overflow:hidden;}
+.cd .no{position:absolute;left:5px;top:5px;font:600 8px/1 "Space Grotesk",sans-serif;letter-spacing:.08em;color:#fff;background:rgba(0,0,0,.35);padding:3px 4px;border-radius:2px;}
+.cd .nm{font-size:11.5px;font-weight:700;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cd .mt{display:flex;justify-content:space-between;font:500 9px/1 "Space Grotesk",sans-serif;color:var(--mut);margin-top:5px;letter-spacing:.04em;}
+.cd .mt b{color:var(--ink);font-weight:600;}
+.cd.five{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(184,137,47,.25);}
+.cd.five .mt b{color:var(--gold);}
+/* 티켓 모양: 파인 귀퉁이 + 점선만, 종이 색 없이 */
+.cd.tk .im{-webkit-mask:radial-gradient(circle 4px at 0 76%,#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 76%,#0000 95%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 4px at 0 76%,#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 76%,#0000 95%,#000) right/51% 100% no-repeat;}
+.cd.tk .im::after{content:"";position:absolute;left:6px;right:6px;top:76%;border-top:1px dashed rgba(255,255,255,.75);}
+/* 책: 직각, 책등 그림자 */
+.cd.bk .im{box-shadow:inset 3px 0 0 rgba(0,0,0,.18);}
+/* 사진: 흰 테두리 */
+.cd.pt .im{outline:3px solid #fff;outline-offset:-3px;}
+.fab{position:absolute;right:18px;bottom:84px;height:44px;padding:0 18px;border-radius:22px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:6px;font-size:13.5px;box-shadow:0 8px 18px -8px rgba(0,0,0,.5);}
+.nav{position:absolute;left:0;right:0;bottom:0;height:70px;border-top:1px solid var(--line);background:rgba(247,246,243,.96);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font-size:10.5px;color:var(--mut);}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.nav .on{color:var(--ink);font-weight:700;}
+.nav .on::after{content:"";width:16px;height:2px;background:var(--ink);border-radius:1px;margin-top:1px;}
+
+/* 진열장 */
+.wall{position:relative;margin-top:10px;padding:0 14px;}
+.sh{position:relative;display:flex;align-items:flex-end;gap:6px;height:122px;padding:0 10px;}
+.board{height:7px;margin:0 2px 22px;background:linear-gradient(#D9C3A3,#C4A782);border-radius:2px;box-shadow:0 6px 10px -6px rgba(90,60,30,.45);}
+.it{flex:none;display:block;box-shadow:0 8px 10px -8px rgba(30,20,10,.6);}
+.it.spine{border-radius:1px 2px 2px 1px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:9.5px;color:rgba(255,255,255,.92);letter-spacing:.06em;}
+.it.frame{border:3px solid #fff;}
+.it.torn{-webkit-mask:conic-gradient(from 135deg at 50% 0,#0000 90deg,#000 0) 50% 0/3px 2px repeat-x,linear-gradient(#000,#000) 0 2px/100% calc(100% - 2px) no-repeat;mask:conic-gradient(from 135deg at 50% 0,#0000 90deg,#000 0) 50% 0/3px 2px repeat-x,linear-gradient(#000,#000) 0 2px/100% calc(100% - 2px) no-repeat;}
+.lamp{width:20px;height:40px;position:relative;flex:none;}
+.lamp::before{content:"";position:absolute;left:3px;top:0;width:14px;height:12px;border-radius:7px 7px 2px 2px;background:#EDE6D8;border:1px solid #D6CDBB;}
+.lamp::after{content:"";position:absolute;left:9px;top:12px;width:2px;height:28px;background:#B9AE9A;}
+.plant{width:22px;height:34px;position:relative;flex:none;}
+.plant::before{content:"";position:absolute;left:4px;bottom:0;width:14px;height:12px;background:#E3DED4;border-radius:1px 1px 3px 3px;}
+.plant::after{content:"";position:absolute;left:2px;bottom:11px;width:18px;height:20px;border-radius:50% 50% 40% 40%;background:#7E9A78;}
+.lbl{position:absolute;font:500 8px/1.3 "Space Grotesk",sans-serif;letter-spacing:.1em;color:var(--mut);}
+.wait{display:flex;align-items:center;gap:8px;margin:12px 20px 0;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12px;}
+.wait .d{width:6px;height:6px;border-radius:50%;background:var(--acc);}
+.wait em{margin-left:auto;font-style:normal;color:var(--mut);font-size:11px;}
+
+/* 기억 보기 */
+.sheet{position:absolute;left:0;right:0;top:56px;bottom:0;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px -10px rgba(0,0,0,.25);padding:10px 20px 0;}
+.dim{position:absolute;inset:0;background:rgba(26,25,23,.38);}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px;}
+.dtop{display:flex;gap:14px;}
+.dtop .cv{width:92px;height:128px;flex:none;border-radius:3px;overflow:hidden;box-shadow:0 10px 16px -10px rgba(0,0,0,.55);}
+.dtop .k{font:600 9.5px/1 "Space Grotesk",sans-serif;letter-spacing:.16em;color:var(--mut);}
+.dtop h4{font-size:20px;margin:8px 0 8px;line-height:1.25;}
+.rate{display:flex;align-items:center;gap:6px;font:600 12px/1 "Space Grotesk",sans-serif;}
+.rate .bar{width:70px;height:3px;background:var(--line);border-radius:2px;overflow:hidden;}
+.rate .bar i{display:block;height:100%;width:80%;background:var(--ink);}
+.quote{margin:16px 0 0;padding:2px 0 2px 12px;border-left:2px solid var(--ink);font-size:14px;line-height:1.55;}
+.rows{margin-top:14px;}
+.rows div{display:flex;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;}
+.rows div span{width:72px;color:var(--mut);font:500 9.5px/1.9 "Space Grotesk",sans-serif;letter-spacing:.12em;}
+.memo{margin-top:6px;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:12.5px;line-height:1.6;}
+.look{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:11px;white-space:nowrap;}
+.seg span{padding:5px 9px;color:var(--mut);}
+.look > span{white-space:nowrap;}
+.pill{white-space:nowrap;}
+.seg .on{background:var(--ink);color:#fff;}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11px;color:var(--ink);}
+.acts{position:absolute;left:20px;right:20px;bottom:24px;display:flex;align-items:center;gap:8px;}
+.acts .del{color:#B23A3A;font-size:12.5px;margin-right:auto;}
+.btn{height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--line);display:flex;align-items:center;font-size:13px;}
+.btn.p{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* 담기 */
+.fhd{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 0;font-size:13px;color:var(--mut);}
+.fhd b{color:var(--ink);font-size:16px;}
+.ctype{display:flex;gap:6px;padding:14px 20px 0;overflow:hidden;}
+.ctype span{flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;color:var(--mut);background:var(--card);}
+.ctype span i{width:7px;height:7px;border-radius:50%;}
+.ctype .on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.start{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 20px 0;}
+.start div{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 12px;}
+.start div b{display:block;font-size:13px;margin-top:10px;}
+.start div small{display:block;font-size:10.5px;color:var(--mut);margin-top:3px;line-height:1.4;}
+.fld{margin:12px 20px 0;}
+.fld .l{font:500 9.5px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;color:var(--mut);margin-bottom:6px;}
+.fld .in{height:40px;border:0;border-bottom:1px solid var(--ink);display:flex;align-items:center;font-size:15px;}
+.fld .in.ph2{color:#B0ABA2;border-bottom-color:var(--line);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.stars{display:flex;gap:6px;}
+.stars i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:600 10px/1 "Space Grotesk",sans-serif;font-style:normal;color:var(--mut);}
+.stars i.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.save{position:absolute;left:20px;right:20px;bottom:26px;height:46px;border-radius:23px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;}
+
+.tbl{margin-top:34px;background:#F6F5F2;border-radius:16px;padding:18px 20px;font-size:13px;line-height:1.7;}
+.tbl table{width:100%;border-collapse:collapse;margin-top:8px;}
+.tbl th,.tbl td{border-top:1px solid #DDD9D2;padding:8px 8px;text-align:left;vertical-align:top;}
+.tbl th{width:120px;font-weight:700;}
+.tbl td.b{color:#7A766F;}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;}
+.pal span{font-size:12px;border:1px solid #D2CEC6;border-radius:999px;padding:3px 10px;background:#fff;}
+.pal i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:1px solid rgba(0,0,0,.12);}
+</style></head><body>
+<div class="wrap">
+<h1>주섬주섬 디자인 다듬기 — 지금 구조 그대로, 더 세련되게</h1>
+<p class="lead">화면 순서, 메뉴 다섯 개, 카드 모양 9가지, 진열장 단계, 담기 순서는 하나도 바꾸지 않았어요. 바꾼 건 '옷'이에요. 연보라 안개와 종이 무늬를 걷어 내고 따뜻한 미색 바탕에 검은 글자, 가는 선으로 정리했어요. 번호·날짜·별점은 숫자 글꼴로 맞춰 정리된 느낌을 주고, 색은 기록 사진과 종류 색에만 남겼어요.</p>
+
+<div class="phones">
+
+<!-- 도감 -->
+<div class="colp"><div class="ph">
+  <div class="sb"><span>9:41</span><span>●●●</span></div>
+  <div class="hd"><div class="t"><b>주섬주섬</b><small>VOL. 20 · 나만의 취향 수집첩</small></div>
+    <div class="bt"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div></div>
+  <div class="coll"><span class="k">COLLECTING</span><span class="th"><span class="art a7"></span></span><span class="th"><span class="art a8"></span></span><span class="th"><span class="art a6"></span></span><span>악의 외 2</span><span class="more">+</span></div>
+  <div class="tabs"><span class="on">전체<sup>20</sup></span><span>책<sup>3</sup></span><span>영화<sup>5</sup></span><span>공연<sup>4</sup></span><span>전시<sup>3</sup></span><span>장소<sup>5</sup></span></div>
+  <div class="mh"><b>11</b><span>NOV 2026</span><em>11개</em></div>
+  <div class="dg">
+    <div class="cd five" style="width:118px"><div class="im" style="height:96px"><span class="art a1"></span><span class="no">5★ 020</span></div><div class="nm">리틀 포레스트</div><div class="mt"><span>11.29 · 영화</span><b>5.0</b></div></div>
+    <div class="cd tk" style="width:162px"><div class="im" style="height:96px"><span class="art a2"></span><span class="no">018</span></div><div class="nm">빛의 시어터 몰입 전시</div><div class="mt"><span>11.26 · 빛의 시어터</span><b>4.0</b></div></div>
+  </div>
+  <div class="dg">
+    <div class="cd tk" style="width:92px"><div class="im" style="height:120px"><span class="art a3"></span><span class="no">019</span></div><div class="nm">뮤지컬 레베카</div><div class="mt"><span>11.28</span><b>4.0</b></div></div>
+    <div class="cd pt" style="width:188px"><div class="im" style="height:120px"><span class="art a5"></span><span class="no">016</span></div><div class="nm">망원 한강 노을 산책</div><div class="mt"><span>11.22 · 망원 한강공원</span><b>5.0</b></div></div>
+  </div>
+  <div class="dg">
+    <div class="cd bk" style="width:84px"><div class="im" style="height:60px"><span class="art a7"></span></div></div>
+    <div class="cd" style="width:196px"><div class="im" style="height:60px"><span class="art a4"></span></div></div>
+  </div>
+  <div class="fab"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>담기</div>
+  <div class="nav"><div class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>도감</div><div><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h18M3 12h18M3 20h18M5 4v16M19 4v16"/></svg>진열장</div><div><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</div><div><svg class="ic" viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>모아보기</div><div><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>설정</div></div>
+</div><div class="cap"><b>도감</b> — 카드 모양은 그대로, 모두 흰 카드에 같은 글줄(제목 / 날짜·장소 / 별점). 종류 칩은 밑줄 탭으로.</div></div>
+
+<!-- 진열장 -->
+<div class="colp"><div class="ph">
+  <div class="sb"><span>9:41</span><span>●●●</span></div>
+  <div class="hd"><div class="t"><b>진열장</b><small>20 OBJECTS · 원목 책장</small></div>
+    <div class="bt"><svg class="ic" viewBox="0 0 24 24"><path d="m14 4 6 6-10 10H4v-6Z"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4Z"/><circle cx="12" cy="13" r="3.5"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div></div>
+  <div class="tabs"><span class="on">전체<sup>20</sup></span><span>책<sup>3</sup></span><span>영화<sup>5</sup></span><span>공연<sup>4</sup></span><span>명예의 전당<sup>5</sup></span></div>
+  <div class="wait"><span class="d"></span>새로 담은 2개가 전시를 기다려요<em>놓기 ›</em></div>
+  <div class="wall">
+    <div class="sh"><span class="it torn" style="width:56px;height:88px"><span class="art a2"></span></span><span class="it frame" style="width:74px;height:56px"><span class="art a5"></span></span><span class="it spine" style="width:20px;height:96px;background:#3E4B6E">소년이 온다</span><span class="it spine" style="width:16px;height:86px;background:#7A4B3A">아몬드</span><span class="it" style="width:60px;height:84px"><span class="art a1"></span></span><span class="lamp"></span></div>
+    <div class="board"></div>
+    <div class="sh"><span class="it torn" style="width:56px;height:88px"><span class="art a3"></span></span><span class="it" style="width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#1C1A22 0 18%,#2E2B36 19% 100%)"></span><span class="it frame" style="width:66px;height:66px"><span class="art a4"></span></span><span class="it" style="width:60px;height:84px"><span class="art a7"></span></span><span class="plant"></span></div>
+    <div class="board"></div>
+    <div class="sh" style="height:90px"><span class="it frame" style="width:96px;height:62px"><span class="art a6"></span></span><span class="it spine" style="width:18px;height:80px;background:#4F8475">어린 왕자</span><span class="it" style="width:58px;height:78px"><span class="art a8"></span></span></div>
+    <div class="board"></div>
+  </div>
+  <div class="nav"><div><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>도감</div><div class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h18M3 12h18M3 20h18M5 4v16M19 4v16"/></svg>진열장</div><div><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</div><div><svg class="ic" viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>모아보기</div><div><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg>설정</div></div>
+</div><div class="cap"><b>진열장</b> — 선반 구조·소품·단계는 그대로. 원목을 밝게, 선반을 얇게, 그림자를 짧게. 동그란 버튼 셋은 선 아이콘으로.</div></div>
+
+<!-- 기억 보기 -->
+<div class="colp"><div class="ph">
+  <div class="sb"><span>9:41</span><span>●●●</span></div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="dtop"><span class="cv"><span class="art a3"></span></span><div>
+      <div class="k">MUSICAL · NO.019</div><h4>뮤지컬 레베카</h4>
+      <div class="rate"><span>4.0</span><span class="bar"><i></i></span><span style="color:var(--mut);font-weight:500">/ 5</span></div></div></div>
+    <div class="quote">"2막 넘버에서 소름이 멈추지 않았다"</div>
+    <div class="rows"><div><span>DATE</span>2026년 11월 28일 (토)</div><div><span>PLACE</span>블루스퀘어</div><div><span>WITH</span>언니</div><div><span>GENRE</span>뮤지컬</div></div>
+    <div class="memo">1층 B열 12번</div>
+    <div class="look"><span>보이는 모습</span><span style="display:flex;gap:6px"><span class="seg"><span>작게</span><span>자동</span><span class="on">크게</span></span><span class="pill">디자인</span></span></div>
+    <div class="acts"><span class="del">지우기</span><span class="btn">고쳐 쓰기</span><span class="btn p">닫기</span></div>
+  </div>
+</div><div class="cap"><b>기억 보기</b> — 점 무늬 종이 대신 흰 시트. 칸 이름은 숫자 글꼴 라벨, 별점은 숫자와 얇은 막대.</div></div>
+
+<!-- 담기 -->
+<div class="colp"><div class="ph">
+  <div class="sb"><span>9:41</span><span>●●●</span></div>
+  <div class="fhd"><span>취소</span><b>담기</b><span style="opacity:0">취소</span></div>
+  <div class="ctype"><span class="on"><i style="background:#fff"></i>공연</span><span><i style="background:#4F8475"></i>책</span><span><i style="background:#5A6CB0"></i>영화</span><span><i style="background:#A8740F"></i>전시</span><span><i style="background:#8E6FC6"></i>장소</span></div>
+  <div class="start">
+    <div><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><b>제목으로 찾기</b><small>포스터·공연장·러닝타임까지</small></div>
+    <div><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4Z"/><circle cx="12" cy="13" r="3.5"/></svg><b>사진으로 채우기</b><small>티켓 사진에서 날짜·장소 읽기</small></div>
+  </div>
+  <div class="fld"><div class="l">TITLE</div><div class="in">뮤지컬 레베카</div></div>
+  <div class="fld two"><div><div class="l">DATE</div><div class="in" style="font-size:14px">2026.11.28</div></div><div><div class="l">PLACE</div><div class="in" style="font-size:14px">블루스퀘어</div></div></div>
+  <div class="fld"><div class="l">RATING</div><div class="stars"><i class="on">1</i><i class="on">2</i><i class="on">3</i><i class="on">4</i><i>5</i></div></div>
+  <div class="fld"><div class="l">ONE LINE</div><div class="in ph2">한 줄로 남기기</div></div>
+  <div class="save">도감에 담기</div>
+</div><div class="cap"><b>담기</b> — 순서(종류 → 두 갈래 시작 → 제목 → 날짜·장소 → 별점 → 한줄평)는 그대로. 칸은 밑줄 하나로 가볍게.</div></div>
+
+</div>
+
+<div class="tbl"><b>무엇이 바뀌나</b>
+<div class="pal"><span><i style="background:#F7F6F3"></i>#F7F6F3 바탕 (지금 연보라 #FAF8FC)</span><span><i style="background:#1A1917"></i>#1A1917 글자·주 버튼 (지금 연보라 버튼)</span><span><i style="background:#7A766F"></i>#7A766F 보조 글</span><span><i style="background:#E6E2DB"></i>#E6E2DB 선</span><span><i style="background:#4B3F8F"></i>#4B3F8F 아주 가끔(새 소식 점)</span><span><i style="background:#B8892F"></i>#B8892F 별 5개만</span></div>
+<table>
+<tr><th>바탕·색</th><td class="b">연보라 안개, 연보라 버튼, 점 무늬 종이</td><td>따뜻한 미색 + 검은 글자. 담기·닫기 같은 주 버튼은 검정. 연보라는 '새 소식' 점에만</td></tr>
+<tr><th>머리말</th><td class="b">'주섬주섬' + 연보라 VOL 알약, 동그란 버튼 셋</td><td>VOL은 작은 숫자 글자로 이름 아래에. 버튼은 테두리 없는 선 아이콘</td></tr>
+<tr><th>종류 칩</th><td class="b">둥근 알약 칩, 고르면 검은 알약</td><td>글자 탭 + 밑줄, 개수는 작은 숫자. 담기 화면의 종류만 알약 유지(누르기 쉬움)</td></tr>
+<tr><th>모으는 중</th><td class="b">COLLECTING + 알약 여러 개</td><td>얇은 한 줄 상자에 작은 표지 셋 + "악의 외 2"</td></tr>
+<tr><th>도감 카드</th><td class="b">모양마다 종이 색·글자 배치가 제각각</td><td>9가지 모양(티켓 파임, 책등, 사진 테두리 …)은 사진 쪽에만 남기고, 바탕은 모두 흰 카드 + 같은 글줄. 번호는 사진 위 작은 표</td></tr>
+<tr><th>명예의 전당</th><td class="b">금색 테두리 + 반짝임 + 5★ 표</td><td>금색 가는 테두리와 금색 별점 숫자만(반짝임 없앰)</td></tr>
+<tr><th>달 머리</th><td class="b">"2026년 11월" 글자</td><td>큰 숫자 "11" + NOV 2026</td></tr>
+<tr><th>진열장</th><td class="b">진한 원목, 두꺼운 선반, 따뜻한 그림자</td><td>밝은 원목, 얇은 선반, 짧은 그림자. 소품도 차분한 색으로. 테마·단계·꾸미기는 그대로</td></tr>
+<tr><th>기억 보기</th><td class="b">점 무늬 종이, 노란 줄 한줄평, 별 다섯 개</td><td>흰 시트, 검은 줄 한줄평, DATE·PLACE 라벨, 별점은 숫자 + 막대</td></tr>
+<tr><th>담기</th><td class="b">상자 모양 입력칸</td><td>밑줄 입력칸, 라벨은 작은 영문 숫자 글꼴, 별점은 숫자 동그라미</td></tr>
+<tr><th>그대로인 것</th><td colspan="2">메뉴 5개, 화면 순서, 카드 모양 9가지, 진열장 4단계·테마·소품·꾸미기, 담기 순서, 다정한 말투, 글꼴(고운돋움·Space Grotesk), 이모지 없음</td></tr>
+</table>
+<p style="margin:10px 0 0;color:#5E5B57">진열장 테마는 지금처럼 고를 수 있게 두고, 새 색을 '기본' 테마로 둘 수 있어요. 표에서 마음에 안 드는 줄이 있으면 그 줄만 빼고 적용할 수도 있어요.</p>
+</div>
+</div>
+</body></html>

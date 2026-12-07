@@ -599,8 +599,8 @@ T("3차 · 기억 보기에서도 디자인을 바꿀 수 있고, 기본으로 �
   await loadSamples();
   const c = cards()[0], id = c.dataset.id; c.click(); await sleep(120);
   await clickText("디자인 변경", $1("#sheet")); await wait(() => $1("#dgPrev"));
-  $1('#sheet [data-dsz="big"]').click(); $1('#sheet [data-col="#2B2440"]').click(); await clickText("적용하기", $1("#sheet"));
-  let st = await storeAfterSave(); eq(st.looks.dogam.items[id].design.color, "#2B2440", "바로 저장");
+  $1('#sheet [data-dsz="big"]').click(); $1('#sheet [data-col="#1A1917"]').click(); await clickText("적용하기", $1("#sheet"));
+  let st = await storeAfterSave(); eq(st.looks.dogam.items[id].design.color, "#1A1917", "바로 저장");
   c.click; $1('#main [data-id="' + id + '"]').click(); await sleep(120); await clickText("디자인 변경", $1("#sheet")); await wait(() => $1("#dgPrev"));
   await clickText("기본으로", $1("#sheet")); await clickText("적용하기", $1("#sheet"));
   st = await storeAfterSave(); ok(!st.looks.dogam.items[id].design, "디자인 지워짐"); eq(st.looks.dogam.items[id].size, "", "기본 크기");
