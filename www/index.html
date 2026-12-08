@@ -206,13 +206,14 @@ input[type=text],input[type=search],input[type=number],input[type=date],textarea
 .v-rec .d{position:absolute;right:0;top:8%;border-radius:50%;background:repeating-radial-gradient(circle,#1C1B1A 0 2px,#2A2927 2px 4px);}
 .v-rec .d::after{content:"";position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;background:var(--c);}
 .v-rec .sl{position:absolute;left:0;bottom:0;box-shadow:0 6px 10px -6px rgba(0,0,0,.6);border-radius:3px;overflow:hidden;}
-/* 진열장 티켓: 세로 사진 창 + 점선 아래 색 띠(글자 없음). 양옆 파임은 mask라 그림자는 drop-shadow로 */
-/* 진열장 티켓: 입장할 때 찢고 남은 반쪽. 사진이 한 장 전체, 위는 잘게 찢긴 가장자리와 펀치 구멍(tornMask, 기록마다 모양 고정).
-   찢긴 모양은 안쪽 .tkp의 mask라 그림자는 바깥 drop-shadow와 바닥에 붙는 ::after로 */
-.v-tk{box-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(26,25,23,.35));}
+/* 진열장 티켓: 네 귀퉁이가 둥글게 파인 크림색 종이 티켓, 안쪽 사진도 귀퉁이가 작게 파임(글자 없음, 도감 티켓과 같은 모양).
+   파임은 mask라 그림자는 바깥 drop-shadow와 바닥에 붙는 ::after로 */
+.v-tk{box-shadow:none;filter:drop-shadow(4px 3px 4px rgba(40,26,16,.36));}
 .v-tk::after{content:"";position:absolute;left:6%;right:6%;bottom:-3px;height:6px;border-radius:50%;background:rgba(30,18,8,.36);filter:blur(2.5px);z-index:-1;}
-.v-tk .tkp{position:relative;display:block;width:100%;height:100%;border-radius:0 0 3px 3px;overflow:hidden;-webkit-mask:var(--tm) 0 0/100% 100% no-repeat;mask:var(--tm) 0 0/100% 100% no-repeat;}
-.v-tk .tkp::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);pointer-events:none;}
+.v-tk .tkp,.v-tk .tkp>i{--n:7px;-webkit-mask:radial-gradient(circle at 0 0,transparent var(--n),#000 calc(var(--n) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--n),#000 calc(var(--n) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--n),#000 calc(var(--n) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--n),#000 calc(var(--n) + .5px)) bottom right/51% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,transparent var(--n),#000 calc(var(--n) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--n),#000 calc(var(--n) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--n),#000 calc(var(--n) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--n),#000 calc(var(--n) + .5px)) bottom right/51% 51% no-repeat;}
+.v-tk .tkp{position:relative;display:block;width:100%;height:100%;padding:4px;background:#F4ECDC;}
+.v-tk .tkp>i{--n:5px;display:block;position:relative;overflow:hidden;}
 .v-rc{background:#FFFFFF;color:#7A766F;padding:5px;box-sizing:border-box;font-size:8.5px;line-height:1.4;overflow:hidden;text-align:left;}
 .v-rc b{display:block;font-family:var(--fd);font-weight:700;font-size:10px;color:#1A1917;border-bottom:1px dashed #E6E2DB;padding-bottom:2px;margin-bottom:2px;}
 .v-mm{background:#F2ECDD;color:#3B3320;padding:6px;box-sizing:border-box;font-family:var(--fd);font-weight:700;font-size:11px;line-height:1.3;overflow:hidden;text-align:left;}
@@ -230,11 +231,23 @@ input[type=text],input[type=search],input[type=number],input[type=date],textarea
 .scell:hover .vw,.scell:focus-visible .vw{transform:translateY(-3px);}
 .t-glass .scell.rareo{box-shadow:inset 0 0 0 2px var(--gold);}
 .scell.rareo .plate{background:#B8892F;}
-.t-gallery{background:#24221F;box-shadow:0 12px 20px -12px rgba(0,0,0,.7);}
-.t-gallery .spot{top:-6px;width:90px;height:100%;margin-left:-45px;background:linear-gradient(180deg,rgba(255,240,200,.32),rgba(255,240,200,0));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);}
-.t-gallery .gold{display:block;padding:4px;background:#B8892F;box-shadow:0 10px 16px -8px rgba(0,0,0,.8);}
-.t-gallery .plate{background:transparent;color:#EDEAE4;justify-content:center;border-top:1px solid rgba(255,255,255,.15);}
-.t-gallery .scell.rareo .plate{background:transparent;color:#F2D27A;}
+/* 조명 갤러리(시안 shelf-real.html C 그대로): 회벽 + 천장 레일, 비스듬한 스포트 조명 둘, 빛 웅덩이, 액자(틀 + 매트 + 유리 반사). 제목 카드 없음 */
+.t-gallery{position:relative;overflow:hidden;border-radius:6px;padding:50px 8px 14px;background-color:#E9E4DB;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 .55 0 0 0 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  box-shadow:0 10px 18px -12px rgba(40,30,20,.45);}
+.grail{position:absolute;left:0;right:0;top:0;height:8px;z-index:3;background:linear-gradient(#2A2826,#4A4643 50%,#1C1B1A);}
+.gfix{position:absolute;top:4px;width:16px;height:22px;margin-left:-8px;z-index:4;background:linear-gradient(90deg,#1A1918,#4B4845 45%,#1A1918);border-radius:3px 3px 6px 6px;transform:rotate(12deg);}
+.gfix.r{transform:rotate(-12deg);}
+.gwall{position:relative;}
+.gcone{position:absolute;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,rgba(255,236,200,.85),rgba(255,226,180,.35) 38%,transparent 66%);}
+.t-gallery .gcell{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;z-index:1;}
+.gfr{position:relative;display:block;width:100%;height:100%;padding:5px;background:linear-gradient(135deg,#3B2A1E,#1E140D 60%,#3B2A1E);box-shadow:10px 14px 18px -6px rgba(0,0,0,.45),3px 3px 4px rgba(0,0,0,.2),inset 0 0 0 1px rgba(255,255,255,.08);}
+.gfr.wh{background:linear-gradient(135deg,#FBFAF6,#E3DED3 70%,#F4F1EA);}
+.gfr.gd{background:linear-gradient(135deg,#E9CC86,#A87E32 45%,#F2D99A 60%,#9A7128);}
+.gfr::before{content:"";position:absolute;inset:5px;z-index:2;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.38) 0 14%,transparent 15% 58%,rgba(255,255,255,.12) 59% 66%,transparent 67%);}
+.gmat{position:relative;display:block;height:100%;padding:5px;background:#F8F5EE;box-shadow:inset 0 1px 3px rgba(0,0,0,.35);}
+.gpic{position:relative;display:block;overflow:hidden;}
+.t-gallery .gcell:hover,.t-gallery .gcell:focus-visible{transform:translateY(-3px);}
 .t-museum{background:linear-gradient(180deg,#FFFFFF,#EFEDE8);padding:10px 26px;position:relative;box-shadow:0 12px 20px -12px rgba(26,25,23,.5);}
 .t-museum::before,.t-museum::after{content:"";position:absolute;top:0;bottom:0;width:16px;background:repeating-linear-gradient(90deg,#FFFFFF 0 4px,#E6E2DB 4px 6px);}
 .t-museum::before{left:5px;} .t-museum::after{right:5px;}
@@ -1184,15 +1197,16 @@ nav.bar{background:var(--navbg);}
   -webkit-mask:radial-gradient(circle var(--e) at 50% 0,transparent 98%,#000) 50% 0/8px 51% repeat-x,radial-gradient(circle var(--e) at 50% 100%,transparent 98%,#000) 50% 100%/8px 51% repeat-x;
   mask:radial-gradient(circle var(--e) at 50% 0,transparent 98%,#000) 50% 0/8px 51% repeat-x,radial-gradient(circle var(--e) at 50% 100%,transparent 98%,#000) 50% 100%/8px 51% repeat-x;}
 .s-photo .cap b{color:var(--ink);} .s-photo .cap .m{color:var(--muted);}
-/* 티켓: 양옆 파임 + 절취선은 사진 창에만 */
-.s-ticket{filter:none;}
-.s-ticket .ppr{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px;-webkit-mask:none;mask:none;}
-.rare.s-ticket .ppr{background:var(--card);border-color:var(--gold);}
-.tkw{border-radius:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 72%,#000),color-mix(in srgb,var(--cat) 42%,#000));
-  -webkit-mask:radial-gradient(circle 5px at 0 74%,#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 74%,#0000 95%,#000) right/51% 100% no-repeat;
-  mask:radial-gradient(circle 5px at 0 74%,#0000 95%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 74%,#0000 95%,#000) right/51% 100% no-repeat;}
-.tkw::after{content:"";position:absolute;left:8px;right:8px;top:74%;border-top:1px dashed rgba(255,255,255,.75);z-index:2;pointer-events:none;}
-.tkd{bottom:26%;}
+/* 티켓(진열장 티켓과 같은 모양): 네 귀퉁이가 둥글게 파인 크림색 종이, 안쪽 사진 창도 귀퉁이가 작게 파여요. 글자는 종이에만 */
+.s-ticket{filter:drop-shadow(0 3px 6px rgba(26,25,23,.13));}
+.s-ticket .ppr{--tn:8px;background:#F4ECDC;border:0;border-radius:0;padding:5px;
+  -webkit-mask:radial-gradient(circle at 0 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom right/51% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--tn),#000 calc(var(--tn) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--tn),#000 calc(var(--tn) + .5px)) bottom right/51% 51% no-repeat;}
+.rare.s-ticket .ppr{background:color-mix(in srgb,#C99738 18%,#F7F0E2);}
+.s-ticket .cap b{color:#2A2520;} .s-ticket .cap .m{color:#857B6C;}
+.tkw{--tw:6px;border-radius:0;background:linear-gradient(180deg,color-mix(in srgb,var(--cat) 72%,#000),color-mix(in srgb,var(--cat) 42%,#000));
+  -webkit-mask:radial-gradient(circle at 0 0,transparent var(--tw),#000 calc(var(--tw) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--tw),#000 calc(var(--tw) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--tw),#000 calc(var(--tw) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--tw),#000 calc(var(--tw) + .5px)) bottom right/51% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,transparent var(--tw),#000 calc(var(--tw) + .5px)) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent var(--tw),#000 calc(var(--tw) + .5px)) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent var(--tw),#000 calc(var(--tw) + .5px)) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent var(--tw),#000 calc(var(--tw) + .5px)) bottom right/51% 51% no-repeat;}
 /* 폴라로이드: 두 장 겹친 즉석 사진은 그대로, 색만 차분하게 */
 .s-polaroid::before{border-color:var(--line);box-shadow:none;transform:rotate(3deg);}
 .s-polaroid .ppr{--rot:0deg;border-color:var(--line);border-radius:3px;box-shadow:none;}
@@ -1244,7 +1258,13 @@ nav.bar{background:var(--navbg);}
 .tkscan .tkh{color:var(--ink);}
 /* 진열장: 밝은 원목, 얇은 선반, 짧은 그림자, 소품은 차분한 색 */
 .plank{height:7px;border-radius:2px;box-shadow:0 5px 8px -6px rgba(90,60,30,.45);}
-.room .plank{box-shadow:0 5px 8px -6px rgba(70,46,24,calc(.5*var(--shk,1)));}
+/* 선반 띠를 진짜 나무판처럼: 위쪽 밝은 윗면 + 모서리 선, 앞면 나뭇결(앱 안 SVG 잡음), 양 끝 살짝 어둡게, 바로 아래 짙은 그림자 + 벽에 퍼지는 옅은 그림자. 색은 테마 소재(--pl1/--pl2) 그대로 */
+.room .plank{position:relative;height:9px;border-radius:1.5px;
+  background:linear-gradient(180deg,rgba(255,255,255,.45) 0,rgba(255,255,255,.18) 2.5px,rgba(60,35,15,.25) 3px,rgba(255,255,255,.1) 3.7px,rgba(0,0,0,0) 5px,rgba(0,0,0,.22) 100%),
+    linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,0) 3%,rgba(0,0,0,0) 97%,rgba(0,0,0,.16)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='12'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.006 .7' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .22 0 0 0 0 .12 0 0 0 0 .04 1.5 0 0 0 -.62'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>") 0 0/320px 100%,
+    linear-gradient(180deg,var(--pl1,var(--wood)),var(--pl2,var(--wood)));
+  box-shadow:0 1px 0 rgba(50,32,16,calc(.28*var(--shk,1))),0 3px 3px -1px rgba(40,26,16,calc(.38*var(--shk,1))),0 12px 14px -7px rgba(40,26,16,calc(.4*var(--shk,1)));}
 .v{box-shadow:0 8px 10px -8px rgba(30,20,10,.55);}
 .room .deco{filter:saturate(.6) drop-shadow(0 4px 2px rgba(40,30,20,.25));}
 .room .pobj svg{filter:saturate(.6);}
@@ -1886,25 +1906,11 @@ function noArt(e,sh){
 }
 const SPINE_COL=["#3E5D4E","#3B3F7A","#D9B44A","#8A4B5E","#4766A8","#4F8475","#B5577F","#7A5C3A"];
 const WOOD_BOX={poster:[74,108],record:[92,88],photo:[70,70],polaroid:[64,76],postcard:[100,68],ticket:[62,96],receipt:[52,88],memo:[64,64]};
-const GRID={glass:{cols:4,rowH:108},gallery:{cols:3,rowH:112},museum:{cols:3,rowH:122}};
+const GRID={glass:{cols:4,rowH:108},gallery:{cols:3,rowH:126},museum:{cols:3,rowH:122}};
 const SPAN_G={glass:{poster:[2,2],record:[2,2],book:[1,2],ticket:[1,2],postcard:[2,1],receipt:[1,2],memo:[1,1],photo:[1,1],polaroid:[1,1]},tri:{poster:[1,2],book:[1,2],receipt:[1,2],ticket:[1,2],postcard:[2,1],record:[1,1],memo:[1,1],photo:[1,1],polaroid:[1,1]}};
 const previewAll=()=>entries.some(e=>e.id.startsWith("sample-"));
 function openIdx(){return previewAll()?TIERS.length-1:levelOf(collected().length).i;}
 function shelfTier(){const lv=levelOf(collected().length);const pick=TIERS.findIndex(t=>t.id===shelfStyle);return (pick>=0&&pick<=openIdx())?TIERS[pick]:lv.cur;}
-/* 찢은 티켓 가장자리: 1.2~2.2px 간격으로 높낮이가 다른 잘은 톱니(기록 id로 고정된 난수) + 오른쪽 위 펀치 구멍. SVG 마스크 주소를 돌려준다 */
-const tornCache=new Map();
-function tornMask(id,w,h){
-  const key=id+"|"+w+"|"+h;if(tornCache.has(key))return tornCache.get(key);
-  let s=hsh(id)||7;const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};
-  const f=n=>Math.round(n*10)/10;let d="M0 "+f(2+rnd()*1.2),x=0,up=true;
-  while(x<w){x=Math.min(w,x+1.2+rnd()*1);d+="L"+f(x)+" "+f(up?rnd()*.9:1.8+rnd()*1.6+(rnd()<.12?.9:0));up=!up;}
-  d+="L"+w+" "+h+"L0 "+h+"Z";
-  const r=Math.max(2.4,Math.min(3.4,w*.055)),cx=f(w-r-5),cy=f(r+9);
-  d+="M"+cx+" "+f(cy-r)+"a"+r+" "+r+" 0 1 0 .01 0Z";
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+" "+h+'" preserveAspectRatio="none"><path fill-rule="evenodd" d="'+d+'"/></svg>';
-  const u="url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,"%27")+"')";
-  if(tornCache.size>800)tornCache.clear();tornCache.set(key,u);return u;
-}
 function vis(e,w,h){return intoLast(vis0(e,w,h),decoLayers(e));}
 function vis0(e,w,h){
   const c={...catOf(e.cat),color:colorIn(e)},sh=shapeIn(e);e=placeView(e,c);w=Math.max(24,Math.floor(w));h=Math.max(24,Math.floor(h));
@@ -1919,7 +1925,7 @@ function vis0(e,w,h){
   if(sh==="postcard"){const f=fit(pa>=1.25?Math.min(pa,2.1):1.5);return '<span class="v v-post" style="--c:'+c.color+'">'+im(f[0]-8,f[1]-8,"2px")+'<span class="stp"></span></span>';}
   if(sh==="record"){const s=Math.min(w,h);const d=Math.round(s*.84),q=Math.round(s*.8);return '<span class="v v-rec" style="--c:'+c.color+';width:'+s+'px;height:'+s+'px"><span class="d" style="width:'+d+'px;height:'+d+'px"></span><span class="sl">'+im(q,q)+"</span></span>";}
   if(sh==="ticket"){const f=fit(.64);
-    return '<span class="v v-tk" style="width:'+f[0]+'px;height:'+f[1]+'px;--tm:'+tornMask(e.id,f[0],f[1])+'"><span class="tkp">'+im(f[0],f[1])+"</span></span>";}
+    return '<span class="v v-tk" style="width:'+f[0]+'px;height:'+f[1]+'px"><span class="tkp"><i>'+im(f[0]-8,f[1]-8)+"</i></span></span>";}
   if(sh==="receipt"){const f=fit(.6);return '<span class="v v-rc" style="width:'+f[0]+'px;height:'+f[1]+'px"><b>'+esc(e.title)+"</b>"+esc(shortDate(e.date))+(e.place?"<br>"+esc(e.place):"")+(e.rating?'<br><span style="color:#A8740F">'+"★".repeat(e.rating)+"</span>":"")+"</span>";}
   const s=Math.min(w,h);return '<span class="v v-mm" style="width:'+s+'px;height:'+s+'px">'+esc(e.title)+"</span>";
 }
@@ -1977,7 +1983,36 @@ function woodHTML(list,nm,W,o){
       kinds.forEach(k=>{k.size=sz;});if(kinds.length)o.plan.push({after:r.last,kinds});}
     return '<div class="srow">'+r.join("")+d+'</div><div class="plank"></div>';}).join("")+"</div>";
 }
+/* 조명 갤러리: 시안(docs/mockups/shelf-real.html C)의 벽 배치를 그대로 되풀이한다.
+   A 묶음(큰 세로 액자 + 오른쪽 가로 하나·작은 둘), B 묶음(작은 가로·정사각·넓은 가로). 좌표는 폭 340 기준, 두 묶음마다 좌우를 뒤집는다 */
+const GAL_A={h:176,s:[[24,4,118,160],[206,0,108,78],[212,94,44,58],[264,94,44,58]],c:[83,260]};
+const GAL_B={h:92,s:[[40,18,60,46],[116,4,70,70],[206,0,102,72]]};
+function galleryHTML(list,nm,W,o){
+  o=o||{};const S=t=>o.sel&&o.sel.has(t)?" ssel":"";
+  const sc=(W-16)/340,px=n=>Math.round(n*sc);
+  let y=0,bi=0,i=0,cells="",cones="";
+  while(i<list.length){
+    const B=bi%2===0?GAL_A:GAL_B;const mir=(bi>>1)%2===1;
+    if(B.c)B.c.forEach(cx=>{const x=mir?340-cx:cx;cones+='<span class="gcone" style="left:'+px(x-95)+"px;top:"+px(y-36)+"px;width:"+px(190)+"px;height:"+px(300)+'px"></span>';});
+    for(const s of B.s){
+      if(i>=list.length)break;const e=list[i++];
+      const w=s[2],h=s[3],x=mir?340-s[0]-w:s[0];
+      const pos="left:"+px(x)+"px;top:"+px(y+s[1])+"px;width:"+px(w)+"px;height:"+px(h)+"px";
+      if(e._prop){const t="p:"+e.id;const dm=PROP_DIM[e.kind]||[40,44];const f=Math.min(px(w)/dm[0],px(h)/dm[1])*(e.size==="small"?.75:1);
+        cells+='<button class="scell gcell pcell'+S(t)+'" data-sid="'+esc(t)+'" aria-label="소품: '+esc(PROP_NAME[e.kind]||"")+'" style="'+pos+'">'+propSVG(e.kind,Math.round(dm[0]*f),Math.round(dm[1]*f))+"</button>";continue;}
+      const rare=e.rating===5;const t="e:"+e.id;const hn=hsh(e.id);
+      const pw=Math.max(16,px(w)-20),ph=Math.max(16,px(h)-20);
+      const pic=e.photo?'<img alt="" src="'+esc(e.photo)+'" style="width:'+pw+"px;height:"+ph+"px;object-fit:cover;display:block;"+posCss(e)+'">':'<span class="vph" style="width:'+pw+"px;height:"+ph+"px;background:"+artColor(e)+'">'+noArt(e,shapeIn(e))+"</span>";
+      cells+='<button class="scell gcell'+(rare?" rareo":"")+S(t)+designCls(e)+'" data-id="'+esc(e.id)+'" data-sid="'+esc(t)+'" aria-label="'+esc(nos(nm[e.id]||0)+" "+e.title)+'" style="'+pos+'"><span class="gfr'+(rare?" gd":hn%3===1?" wh":"")+'"><span class="gmat">'+intoLast('<span class="gpic">'+pic+"</span>",decoLayers(e))+"</span></span></button>";
+    }
+    y+=B.h;bi++;
+  }
+  const H=px(y)+4;
+  const fix='<span class="gfix" style="left:'+px(64)+'px"></span><span class="gfix r" style="left:'+px(250)+'px"></span>';
+  return '<div class="case t-gallery"><span class="grail" aria-hidden="true"></span>'+fix+'<div class="gwall" style="height:'+H+'px">'+cones+cells+"</div></div>";
+}
 function gridHTML(list,nm,tier,W,o){
+  if(tier.id==="gallery")return galleryHTML(list,nm,W,o);
   o=o||{};const S=t=>o.sel&&o.sel.has(t)?" ssel":"";
   const g=GRID[tier.id];const sp=tier.id==="glass"?SPAN_G.glass:SPAN_G.tri;
   const padX=tier.id==="museum"?52:tier.id==="glass"?18:16;const gap=tier.id==="glass"?7:6;const inner=W-padX;const cw=(inner-(g.cols-1)*gap)/g.cols;
@@ -1985,10 +2020,11 @@ function gridHTML(list,nm,tier,W,o){
     if(e._prop){const t="p:"+e.id;const big=e.size==="big";const cs=big?Math.min(2,g.cols):1,rs=big?2:1;const k=e.size==="small"?.75:1;
       const bw=cs*cw+(cs-1)*gap-14,bh=rs*g.rowH+(rs-1)*gap-(tier.id==="glass"?30:20);const dm=PROP_DIM[e.kind]||[40,44];const f=Math.min(bw/dm[0],bh/dm[1])*k;
       return '<button class="scell pcell'+S(t)+'" data-sid="'+esc(t)+'" aria-label="소품: '+esc(PROP_NAME[e.kind]||"")+'" style="grid-column:span '+cs+";grid-row:span "+rs+'"><span class="spot"></span><span class="vw">'+propSVG(e.kind,Math.round(dm[0]*f),Math.round(dm[1]*f))+"</span></button>";}
-    const sh=shapeIn(e);const s0=sp[sh]||[1,1];const big=e.size==="big";const s=big?[Math.min(s0[0]+1,g.cols),s0[1]+1]:s0;const cs=Math.min(s[0],g.cols);const k=e.size==="small"?.78:1;
+    const sh=shapeIn(e);const s0=sp[sh]||[1,1];const big=e.size==="big";const s=big?[Math.min(s0[0]+1,g.cols),s0[1]+1]:s0;const cs=Math.min(s[0],g.cols);
+    const k=e.size==="small"?.78:1;
     const bw=(cs*cw+(cs-1)*gap-14)*k;const bh=(s[1]*g.rowH+(s[1]-1)*gap-(tier.id==="glass"?46:32)-(tier.id==="museum"?18:0))*k;
-    const gold=tier.id==="gallery";const v=vis(e,bw-(gold?8:0),bh-(gold?8:0));const rare=e.rating===5;const t="e:"+e.id;const hd=(e._d&&e._d.hide)||{};
-    return '<button class="scell'+(rare?" rareo":"")+S(t)+designCls(e)+'" data-id="'+esc(e.id)+'" data-sid="'+esc(t)+'" aria-label="'+esc(nos(nm[e.id]||0)+" "+e.title)+'" style="grid-column:span '+cs+';grid-row:span '+s[1]+'"><span class="spot"></span><span class="vw">'+(gold?'<span class="gold">'+v+"</span>":v)+"</span>"+(tier.id==="museum"?'<span class="ped"></span>':"")+'<span class="plate"><b>'+(hd.title?"":esc(e.title))+"</b>"+(tier.id==="gallery"||hd.no?"":"<i>"+nos(nm[e.id]||0)+"</i>")+"</span></button>";
+    const gold=false,gpos="";const v=vis(e,bw,bh);const rare=e.rating===5;const t="e:"+e.id;const hd=(e._d&&e._d.hide)||{};
+    return '<button class="scell'+(rare?" rareo":"")+S(t)+designCls(e)+'" data-id="'+esc(e.id)+'" data-sid="'+esc(t)+'" aria-label="'+esc(nos(nm[e.id]||0)+" "+e.title)+'" style="grid-column:span '+cs+';grid-row:span '+s[1]+gpos+'"><span class="spot"></span><span class="vw">'+(gold?'<span class="gold">'+v+"</span>":v)+"</span>"+(tier.id==="museum"?'<span class="ped"></span>':"")+'<span class="plate"><b>'+(hd.title?"":esc(e.title))+"</b>"+(tier.id==="gallery"||hd.no?"":"<i>"+nos(nm[e.id]||0)+"</i>")+"</span></button>";
   }).join("");
   return '<div class="case t-'+tier.id+'">'+(tier.id==="glass"?'<span class="gplq" aria-hidden="true">CURIO CABINET</span>':"")+'<div class="cg" style="grid-template-columns:repeat('+g.cols+',minmax(0,1fr));grid-auto-rows:'+g.rowH+'px">'+cells+"</div></div>";
 }

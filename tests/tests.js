@@ -1045,17 +1045,15 @@ T("진열장 머리말 · 꾸미기·사진·보기가 동그란 버튼으로 �
   ok(!$1("#viewBtn").classList.contains("on"), "전체로 돌아옴");
   $1("#ordStart").click(); await wait(() => inEdit(), 2000, "꾸미기 모드");
 });
-T("진열장 티켓 · 찢은 반쪽 모양(잘게 찢긴 위 가장자리)으로 사진이 한 장 전체를 채우고, 기록마다 찢긴 모양이 달라요", async () => {
+T("진열장 티켓 · 귀퉁이가 파인 크림색 종이 티켓 안에 사진이 들어가고, 찢긴 가장자리는 없어요", async () => {
   await loadSamples(); await toShelf();
   const tks = $$("#main .v-tk"); ok(tks.length >= 2, "티켓 " + tks.length + "개");
-  const m = tks.map(t => t.style.getPropertyValue("--tm"));
-  ok(m.every(x => /^url\(/.test(x.trim())), "찢긴 가장자리 마스크");
-  ok(new Set(m).size > 1, "기록마다 다른 모양");
-  ok(!$1("#main .v-tk .s"), "아래 색 꼭지 칸 없음");
-  const t0 = tks[0], ph = t0.querySelector("img, .vph");
-  ok(Math.abs(ph.getBoundingClientRect().height - t0.getBoundingClientRect().height) < 2, "사진이 티켓 높이 전체");
-  $1('.tab[data-v="dogam"]').click(); await sleep(100); $1('.tab[data-v="shelf"]').click(); await sleep(150);
-  eq($1("#main .v-tk").style.getPropertyValue("--tm"), m[0], "다시 그려도 같은 모양");
+  ok(tks.every(t => !t.style.getPropertyValue("--tm")), "찢긴 가장자리 없음");
+  const t0 = tks[0], p = t0.querySelector(".tkp"), ph = t0.querySelector(".tkp>i img, .tkp>i .vph");
+  ok(ph, "종이 안 사진");
+  ok(/radial-gradient/.test(getComputedStyle(p).webkitMaskImage || getComputedStyle(p).maskImage), "귀퉁이 파임");
+  const d = t0.getBoundingClientRect().height - ph.getBoundingClientRect().height;
+  ok(d > 4 && d < 12, "사진 둘레 종이 테두리 " + Math.round(d));
   ok(!errs.length, errs.join(" | "));
 });
 T("지난 배치 · 꾸미기를 마치면 전 모습이 남고, 알림이나 보기 → 지난 배치에서 되돌리고 이름 붙여 보관할 수 있어요", async () => {

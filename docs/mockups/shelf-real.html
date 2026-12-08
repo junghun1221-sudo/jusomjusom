@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진열장 실제처럼 — 4단계 시안</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;}
+*{box-sizing:border-box;}
+body{margin:0;background:#E4E2DE;color:#1A1917;font-family:"Gowun Dodum",sans-serif;padding:26px 24px 60px;}
+.wrap{max-width:1500px;margin:0 auto;}
+h1{font-size:22px;margin:0 0 8px;}
+.lead{color:#5E5B57;font-size:14px;line-height:1.7;margin:0 0 22px;max-width:1000px;}
+.phones{display:flex;gap:28px;flex-wrap:wrap;}
+.colp{width:340px;}
+.cap{font-size:12.5px;color:#4A4744;margin-top:14px;line-height:1.6;}
+.cap b{display:block;font-size:14px;color:#1A1917;margin-bottom:3px;}
+.cap b em{font-style:normal;display:inline-block;background:#1A1917;color:#fff;border-radius:999px;font:600 11px/1 "Space Grotesk",sans-serif;padding:4px 8px;margin-right:6px;vertical-align:1px;}
+.ph{width:340px;height:720px;border-radius:36px;overflow:hidden;position:relative;background:#F7F6F3;box-shadow:0 18px 40px -18px rgba(0,0,0,.45),0 0 0 8px #1B1B1D;}
+.sb{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:600 11px/1 "Space Grotesk",sans-serif;position:relative;z-index:6;}
+.hd{position:relative;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;padding:4px 18px 8px;}
+.hd b{font-size:21px;display:block;}
+.hd small{font-size:11px;color:#8B867E;}
+.hd .r{display:flex;gap:8px;}
+.hd .r i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.12);display:block;}
+.dk .hd b{color:#F1ECE4;} .dk .hd small{color:#A39C91;} .dk .hd .r i{background:rgba(255,255,255,.12);box-shadow:none;}
+.dk .sb{color:#E9E4DC;}
+.nav{position:absolute;left:0;right:0;bottom:0;height:62px;background:rgba(250,249,246,.94);border-top:1px solid #E3E0DB;display:flex;justify-content:space-around;padding-top:14px;font-size:10.5px;color:#9A958D;z-index:7;}
+.nav .on{color:#1A1917;font-weight:700;}
+.dk .nav{background:rgba(24,22,21,.94);border-color:#2E2B28;color:#7D776F;} .dk .nav .on{color:#F1ECE4;}
+.scene{position:absolute;left:0;right:0;top:0;bottom:62px;overflow:hidden;}
+
+/* ---------- 그림(샘플 사진 대신) ---------- */
+.a1{background:linear-gradient(180deg,#F6D9A8 0 40%,#9DBA7E 40% 68%,#6E8F58 68%);}
+.a2{background:radial-gradient(circle at 25% 40%,#F2C94C 0 7%,transparent 8%),radial-gradient(circle at 55% 30%,#EB5757 0 8%,transparent 9%),radial-gradient(circle at 75% 55%,#56CCF2 0 7%,transparent 8%),linear-gradient(#2B2140,#16101F);}
+.a3{background:repeating-linear-gradient(90deg,#9E2B3D 0 5px,#86202F 5px 10px);}
+.a4{background:radial-gradient(ellipse at 50% 72%,#F4EDE2 0 30%,transparent 31%),linear-gradient(#4A2F22,#2B1A12);}
+.a5{background:linear-gradient(180deg,#F2B48B 0 45%,#B49AC4 45% 70%,#6E5A86 70%);}
+.a6{background:linear-gradient(#DCE7DE 0 52%,#3D5B4A 52%);}
+.a7{background:linear-gradient(160deg,#5B6C8F,#2C3650);}
+.a8{background:linear-gradient(#E9D7BD,#C7A77C);}
+.a9{background:linear-gradient(#2C3E35 0 55%,#D9C9A3 55%);}
+.art{position:absolute;inset:0;}
+
+/* ---------- 물건 ---------- */
+.it{position:relative;flex:none;}
+/* 바닥 접촉 그림자 */
+.it::after{content:"";position:absolute;left:4%;right:4%;bottom:-3px;height:6px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.45),transparent 70%);z-index:-1;}
+/* 액자 */
+.frm{padding:5px;background:linear-gradient(135deg,#3B2A1E,#1E140D 60%,#3B2A1E);box-shadow:7px 4px 9px -2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);transform-origin:50% 100%;}
+.frm.wh{background:linear-gradient(135deg,#FBFAF6,#E3DED3 70%,#F4F1EA);}
+.frm.gd{background:linear-gradient(135deg,#E9CC86,#A87E32 45%,#F2D99A 60%,#9A7128);}
+.frm .mat{position:relative;padding:5px;background:#F8F5EE;box-shadow:inset 0 1px 3px rgba(0,0,0,.35);}
+.frm .pic{position:relative;width:100%;height:100%;overflow:hidden;}
+.frm::before{content:"";position:absolute;inset:5px;z-index:2;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.38) 0 14%,transparent 15% 58%,rgba(255,255,255,.12) 59% 66%,transparent 67%);}
+/* 서 있는 책(책등) */
+.spine{border-radius:2px 2px 1px 1px;box-shadow:5px 3px 7px -2px rgba(0,0,0,.45);overflow:hidden;}
+.spine::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.22) 26%,rgba(255,255,255,0) 50%,rgba(0,0,0,.32));}
+.spine .bd{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,#9C7A35,#F0D48C,#9C7A35);opacity:.85;}
+.spine .tt{position:absolute;left:50%;top:18px;transform:translateX(-50%);writing-mode:vertical-rl;font-size:10px;color:rgba(255,255,255,.9);letter-spacing:.1em;white-space:nowrap;}
+.spine .tp{position:absolute;left:0;right:0;top:0;height:3px;background:#EFE6D2;opacity:.0;}
+/* 앞표지가 보이는 책 */
+.cover{box-shadow:3px 0 0 #EFE8D7,4px 0 0 #CFC5AE,5px 1px 0 #EFE8D7,6px 1px 0 #BDB29A,10px 4px 10px -2px rgba(0,0,0,.45);transform-origin:50% 100%;}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;z-index:2;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.25) 40%,rgba(0,0,0,.15) 70%,transparent);}
+.cover .ttl{position:absolute;left:12px;right:8px;top:12px;z-index:2;font-size:10px;color:#fff;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.4);}
+/* LP */
+.lp .disc{position:absolute;right:-26px;top:6px;width:84%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#C9473C 0 13%,#141414 14% 15%,transparent 16%),repeating-radial-gradient(circle,#181818 0 1px,#232323 1px 2.2px);box-shadow:3px 3px 6px rgba(0,0,0,.4);}
+.lp .disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 15%,rgba(255,255,255,.18) 20%,transparent 26% 60%,rgba(255,255,255,.12) 66%,transparent 72%);}
+.lp .slv{position:absolute;inset:0;overflow:hidden;box-shadow:6px 3px 8px -2px rgba(0,0,0,.45);}
+.lp .slv::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent 40%),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),inset 0 0 12px rgba(0,0,0,.25);}
+/* 찢은 티켓 */
+.tkt{transform-origin:50% 100%;filter:drop-shadow(4px 3px 4px rgba(0,0,0,.4));}
+.tkt .pp{position:absolute;inset:0;background:#F3EAD6;-webkit-mask:var(--tm) 0 0/100% 100% no-repeat;mask:var(--tm) 0 0/100% 100% no-repeat;}
+.tkt .pp .art{inset:5px 5px 18px;}
+.tkt .pp b{position:absolute;left:6px;right:6px;bottom:5px;font:600 7px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;color:#7B6A4E;}
+/* 폴라로이드 */
+.pol{background:#FBFAF6;padding:5px 5px 18px;box-shadow:5px 4px 8px -2px rgba(0,0,0,.4);transform-origin:50% 100%;}
+.pol .pic{position:relative;width:100%;height:100%;overflow:hidden;box-shadow:inset 0 0 6px rgba(0,0,0,.3);}
+/* 소품 */
+.plant .pot{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:30px;height:28px;background:linear-gradient(90deg,#9C4E2E,#D27E55 40%,#B5603B 70%,#8A4026);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);}
+.plant .rim{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:34px;height:6px;border-radius:2px;background:linear-gradient(90deg,#A3532F,#DE8C62 45%,#A3532F);}
+.plant .lf{position:absolute;bottom:28px;width:14px;height:34px;border-radius:50% 50% 50% 50%/80% 80% 20% 20%;background:linear-gradient(90deg,#2F5E3A,#5C9A63 50%,#3B6E45);transform-origin:50% 100%;}
+.lamp .base{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:26px;height:6px;border-radius:50%;background:linear-gradient(#B48A4A,#6E5126);}
+.lamp .pole{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:3px;height:44px;background:linear-gradient(90deg,#6E5126,#E1C27F,#6E5126);}
+.lamp .shade{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:40px;height:28px;background:linear-gradient(90deg,#E8DCC4,#FFF6E2 45%,#D6C6A6);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);}
+.lamp .glow{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);width:170px;height:120px;background:radial-gradient(ellipse at 50% 30%,rgba(255,214,140,.55),transparent 65%);pointer-events:none;mix-blend-mode:screen;}
+.bkend{width:10px;height:56px;background:linear-gradient(90deg,#5A5550,#C9C3BA 40%,#77716A);border-radius:2px 2px 0 0;box-shadow:4px 2px 5px -1px rgba(0,0,0,.4);}
+.bkend::before{content:"";position:absolute;left:0;bottom:0;width:26px;height:4px;background:#77716A;}
+.candle .jar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:24px;height:30px;border-radius:3px 3px 5px 5px;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.55) 35%,rgba(255,255,255,.2) 70%),#E9D9BE;box-shadow:inset 0 -12px 0 rgba(170,130,80,.35);}
+.candle .fl{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:6px;height:11px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 70%,#FFF7D6,#FFB648 60%,transparent 70%);}
+.candle .gl{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:110px;height:90px;background:radial-gradient(circle,rgba(255,190,90,.45),transparent 60%);mix-blend-mode:screen;pointer-events:none;}
+
+/* =============== A. 원목 책장 =============== */
+.sA{background:var(--wall);}
+.sA::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,240,215,.75),transparent 60%);}
+.caseA{position:absolute;left:14px;right:14px;top:96px;bottom:14px;}
+.caseA .back{position:absolute;left:14px;right:14px;top:16px;bottom:0;background-image:var(--woodBack);}
+.caseA .back::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 12% 88%,rgba(0,0,0,.35));}
+.caseA .sd{position:absolute;top:0;bottom:0;width:14px;background-image:var(--woodV);z-index:3;}
+.caseA .sd.l{left:0;box-shadow:inset -3px 0 4px rgba(0,0,0,.25),-4px 0 8px rgba(0,0,0,.25);}
+.caseA .sd.r{right:0;box-shadow:inset 3px 0 4px rgba(0,0,0,.25),4px 0 8px rgba(0,0,0,.25);}
+.caseA .crown{position:absolute;left:-4px;right:-4px;top:0;height:16px;background-image:var(--woodH);z-index:4;box-shadow:0 3px 5px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.25);border-radius:2px;}
+.bays{position:absolute;left:14px;right:14px;top:16px;bottom:0;display:flex;flex-direction:column;}
+.bay{position:relative;flex:1;display:flex;align-items:flex-end;gap:7px;padding:0 12px 9px;z-index:1;}
+.bay::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:0;pointer-events:none;}
+.bay .it{z-index:1;}
+.brd{position:relative;height:16px;flex:none;z-index:2;margin:0 -14px;}
+.brd .top{position:absolute;left:14px;right:14px;top:-7px;height:7px;background-image:var(--woodTop);box-shadow:inset 0 -1px 0 rgba(255,255,255,.25);}
+.brd .fr{position:absolute;left:0;right:0;top:0;height:16px;background-image:var(--woodH);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.3),0 4px 6px rgba(0,0,0,.35);}
+.caseA .warm{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 70% 30%,rgba(255,200,120,.12),transparent 60%),linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.12));}
+
+/* =============== B. 유리 진열장 =============== */
+.sB{background:var(--wallB);}
+.sB::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 10%,rgba(255,255,255,.7),transparent 55%);}
+.caseB{position:absolute;left:18px;right:18px;top:96px;bottom:18px;background:linear-gradient(#2A2B2D,#1C1D1F);border-radius:4px;padding:8px;box-shadow:0 20px 30px -14px rgba(0,0,0,.55);}
+.caseB .in{position:relative;height:100%;background:linear-gradient(#EDEAE3,#DCD7CC);overflow:hidden;box-shadow:inset 0 0 24px rgba(0,0,0,.25);display:flex;flex-direction:column;}
+.caseB .led{position:absolute;left:0;right:0;top:0;height:4px;background:#FFF8E8;box-shadow:0 0 12px 4px rgba(255,244,220,.9);z-index:3;}
+.caseB .in::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,250,235,.9),transparent 50%);z-index:0;}
+.gbay{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:0 14px 6px;z-index:1;}
+.gbay .it::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.28),transparent 70%);}
+.gsh{position:relative;height:9px;flex:none;z-index:2;background:linear-gradient(rgba(255,255,255,.75),rgba(200,225,220,.35) 40%,rgba(120,170,160,.55));box-shadow:0 1px 0 rgba(120,170,160,.9),0 6px 10px -4px rgba(0,0,0,.25);}
+.gsh::after{content:"";position:absolute;left:0;right:0;top:9px;height:26px;background:linear-gradient(rgba(150,190,180,.18),transparent);}
+.caseB .door{position:absolute;inset:8px;z-index:4;pointer-events:none;background:linear-gradient(112deg,transparent 0 22%,rgba(255,255,255,.28) 23% 27%,transparent 28% 32%,rgba(255,255,255,.14) 33% 35%,transparent 36%),linear-gradient(112deg,transparent 0 70%,rgba(255,255,255,.12) 71% 78%,transparent 79%);}
+.caseB .mid{position:absolute;top:8px;bottom:8px;left:50%;width:4px;transform:translateX(-50%);background:linear-gradient(90deg,#151617,#4A4C4F,#151617);z-index:5;}
+.caseB .knob{position:absolute;top:50%;width:3px;height:26px;background:linear-gradient(#D8D2C6,#8C857A);z-index:6;border-radius:2px;}
+
+/* =============== C. 조명 갤러리 =============== */
+.sC{background:var(--wallC);}
+.sC .rail{position:absolute;left:0;right:0;top:92px;height:8px;background:linear-gradient(#2A2826,#4A4643 50%,#1C1B1A);z-index:3;}
+.sC .spot{position:absolute;top:96px;width:16px;height:22px;z-index:4;background:linear-gradient(90deg,#1A1918,#4B4845 45%,#1A1918);border-radius:3px 3px 6px 6px;transform:rotate(12deg);}
+.sC .cone{position:absolute;top:108px;width:190px;height:300px;z-index:1;background:radial-gradient(ellipse at 50% 38%,rgba(255,236,200,.85),rgba(255,226,180,.35) 38%,transparent 66%);pointer-events:none;}
+.sC .floor{position:absolute;left:0;right:0;bottom:0;height:110px;background-image:var(--floor);z-index:2;}
+.sC .floor::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:linear-gradient(#F4F1EA,#D8D3C9);box-shadow:0 2px 3px rgba(0,0,0,.2);}
+.sC .floor::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),transparent 40%,rgba(255,255,255,.08));}
+.hang{position:absolute;z-index:3;}
+.hang .frm{box-shadow:10px 14px 18px -6px rgba(0,0,0,.45),3px 3px 4px rgba(0,0,0,.2);}
+.plq{position:absolute;z-index:3;width:46px;padding:4px 5px;background:#FBFAF6;box-shadow:1px 1px 2px rgba(0,0,0,.2);font-size:6.5px;line-height:1.3;color:#3A3835;}
+.plq b{display:block;font-size:7px;}
+.bench{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);width:150px;height:24px;z-index:3;background-image:var(--woodH);border-radius:2px;box-shadow:0 10px 12px -4px rgba(0,0,0,.45);}
+.bench::before,.bench::after{content:"";position:absolute;top:24px;width:8px;height:22px;background:#2A2826;}
+.bench::before{left:14px;}.bench::after{right:14px;}
+
+/* =============== D. 나만의 미술관 =============== */
+.sD{background:#1C1A19;}
+.sD::before{content:"";position:absolute;inset:0;background-image:var(--wallD);opacity:.9;}
+.sD .floorD{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(#2A2725,#151312);z-index:1;}
+.sD .floorD::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,230,190,.18),transparent 60%);}
+.sD .beam{position:absolute;top:60px;width:150px;height:330px;z-index:2;background:linear-gradient(rgba(255,236,205,.0),rgba(255,236,205,.10) 30%,rgba(255,236,205,.0));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);pointer-events:none;}
+.sD .pool{position:absolute;top:130px;width:200px;height:250px;z-index:2;background:radial-gradient(ellipse at 50% 40%,rgba(255,232,195,.55),transparent 62%);pointer-events:none;mix-blend-mode:screen;}
+.ped{position:absolute;z-index:3;}
+.ped .col{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#CFCAC2,#F6F3EE 40%,#E2DDD4 70%,#B9B3AA);box-shadow:0 12px 16px -6px rgba(0,0,0,.6);}
+.ped .box{position:absolute;left:-2px;right:-2px;background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 30%,rgba(255,255,255,.14) 60%,rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 12px rgba(255,255,255,.08);}
+.ped .box::before{content:"";position:absolute;left:0;right:0;top:-1px;height:4px;background:rgba(255,255,255,.4);box-shadow:0 0 10px rgba(255,248,230,.8);}
+.ped .lab{position:absolute;left:50%;transform:translateX(-50%);font:600 6.5px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;color:#6E6A64;white-space:nowrap;}
+.hangD{position:absolute;z-index:3;}
+.hangD .frm{box-shadow:0 20px 28px -10px rgba(0,0,0,.8);}
+.refl{position:absolute;z-index:2;opacity:.18;transform:scaleY(-1);filter:blur(1.5px);-webkit-mask:linear-gradient(transparent 40%,#000);mask:linear-gradient(transparent 40%,#000);}
+
+.tbl{margin-top:34px;background:#F6F5F2;border-radius:16px;padding:18px 20px;font-size:13px;line-height:1.75;}
+.tbl table{width:100%;border-collapse:collapse;margin-top:6px;}
+.tbl th,.tbl td{border-top:1px solid #DDD9D2;padding:8px;text-align:left;vertical-align:top;}
+.tbl th{width:150px;}
+</style></head><body>
+<div class="wrap">
+<h1>진열장, 모양 대신 실제처럼 — 4단계 시안</h1>
+<p class="lead">지금은 얇은 선 위에 카드 모양을 올려 둔 느낌이라, 진짜 가구와 물건처럼 보이게 바꿔 봤어요. 나뭇결과 두께가 있는 선반, 위에서 비추는 빛과 그림자, 유리 반사, 그리고 물건마다 실제 모습(액자 유리, 책등의 둥근 그림자, 책장 넘김 면, LP 판, 찢은 티켓 종이)을 넣었어요. 4단계(원목 책장 → 유리 진열장 → 조명 갤러리 → 나만의 미술관)가 올라갈수록 공간이 커지는 느낌이에요. 기록·배치·꾸미기 기능은 그대로예요.</p>
+<div class="phones" id="phones"></div>
+<div class="tbl"><b>바뀌는 것</b>
+<table>
+<tr><th>선반</th><td>얇은 선 → 두께 있는 나무판(앞면 + 윗면), 위 선반 아래로 지는 그늘, 옆판·뒤판·윗판이 있는 책장. 유리 단계는 유리 선반과 위 조명.</td></tr>
+<tr><th>빛과 그림자</th><td>위에서 내려오는 따뜻한 빛, 물건이 뒤판에 드리우는 그림자, 바닥에 닿는 접촉 그림자. 스탠드·초 소품은 주변을 은은하게 밝혀요.</td></tr>
+<tr><th>물건</th><td>포스터·사진은 액자(유리 반사 + 매트), 책은 둥근 책등과 금박 띠, 앞표지 책은 종이 단면, LP는 판이 살짝 빠져나온 슬리브, 티켓은 찢은 종이, 폴라로이드는 살짝 기대 세움.</td></tr>
+<tr><th>단계별 공간</th><td>원목 책장(방 한쪽) → 유리 진열장(문 반사, LED) → 조명 갤러리(벽, 레일 조명, 작품 설명 카드, 벤치, 나무 바닥) → 미술관(어두운 벽, 스포트라이트, 유리 진열대, 바닥 반사).</td></tr>
+<tr><th>그대로인 것</th><td>기록과 배치(looks.shelf), 꾸미기·끌어 옮기기, 테마·소품, 보관함, 사진으로 남기기, 지난 배치. 그림은 모두 CSS와 앱 안 SVG로만 그려서 인터넷 없이 동작해요.</td></tr>
+<tr><th>작업량 · 주의</th><td>중간~큼. 그림자와 결 무늬가 많아지면 오래된 폰에서 느려질 수 있어서, 결 무늬는 한 번 만든 그림을 다시 쓰는 식으로 가볍게 만들 거예요.</td></tr>
+</table>
+<p style="margin:10px 0 0;color:#5E5B57">마음에 드는 단계·느낌을 알려 주시면(예: "A 나뭇결은 더 밝게", "C의 조명을 모든 단계에") 그 방향으로 고치고, 정해지면 앱에 넣을게요.</p>
+</div>
+</div>
+<script>
+/* 결 무늬: SVG 잡음으로 만든 나무·벽 질감 */
+function tex(o){
+  const s='<svg xmlns="http://www.w3.org/2000/svg" width="'+o.w+'" height="'+o.h+'"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="'+o.bf+'" numOctaves="'+(o.oct||4)+'" seed="'+(o.seed||3)+'" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 '+o.c[0]+' 0 0 0 0 '+o.c[1]+' 0 0 0 0 '+o.c[2]+' '+o.am+' 0 0 0 '+o.ab+'"/></filter><rect width="100%" height="100%" fill="'+o.base+'"/><rect width="100%" height="100%" filter="url(#f)"/></svg>';
+  return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'")';
+}
+const R=document.documentElement.style;
+const W={c:[.18,.09,.03]};
+R.setProperty("--woodH",tex({w:400,h:40,bf:"0.004 0.32",base:"#9A6A3E",c:W.c,am:1.6,ab:-.55,seed:7})+",linear-gradient(#A8784A,#7E5530)");
+R.setProperty("--woodTop",tex({w:400,h:20,bf:"0.003 0.5",base:"#B98A58",c:W.c,am:1.2,ab:-.45,seed:9}));
+R.setProperty("--woodV",tex({w:30,h:600,bf:"0.32 0.004",base:"#8E5F36",c:W.c,am:1.6,ab:-.55,seed:4}));
+R.setProperty("--woodBack",tex({w:400,h:600,bf:"0.006 0.06",base:"#6B4528",c:[.12,.06,.02],am:1.4,ab:-.45,seed:11}));
+R.setProperty("--wall",tex({w:300,h:300,bf:"0.9",base:"#EDE6DA",c:[.4,.34,.26],am:.5,ab:-.18,oct:2,seed:2}));
+R.setProperty("--wallB",tex({w:300,h:300,bf:"0.9",base:"#E4E1DA",c:[.3,.3,.3],am:.45,ab:-.17,oct:2,seed:5}));
+R.setProperty("--wallC",tex({w:300,h:300,bf:"0.7",base:"#E9E4DB",c:[.35,.3,.24],am:.55,ab:-.2,oct:3,seed:8}));
+R.setProperty("--wallD",tex({w:300,h:300,bf:"0.8",base:"#24211F",c:[0,0,0],am:.7,ab:-.2,oct:3,seed:6}));
+R.setProperty("--floor",tex({w:400,h:110,bf:"0.003 0.25",base:"#8B623D",c:W.c,am:1.4,ab:-.5,seed:13})+",linear-gradient(#946A43,#6E4B2B)");
+
+/* 찢은 티켓 마스크(앱의 tornMask와 같은 생각) */
+function torn(w,h,seed){let x=0,p="M0 "+(h)+" L0 6",r=seed;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
+  while(x<w){x+=1.2+rnd()*1.2;p+=" L"+Math.min(x,w).toFixed(1)+" "+(rnd()*5+1).toFixed(1);}
+  p+=" L"+w+" "+h+" Z";const hole='M'+(w-8)+' 14 a3 3 0 1 0 0.01 0Z';
+  const s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path fill-rule="evenodd" d="'+p+' '+hole+'" fill="#000"/></svg>';
+  return "url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)+"')";}
+
+const nav='<div class="nav"><span>도감</span><span class="on">진열장</span><span>달력</span><span>모아보기</span><span>설정</span></div>';
+const hd=(t,s)=>'<div class="sb"><span>9:41</span><span>●●●</span></div><div class="hd"><div><b>'+t+'</b><small>'+s+'</small></div><div class="r"><i></i><i></i><i></i></div></div>';
+const frame=(w,h,a,cls,rot)=>'<div class="it frm '+(cls||"")+'" style="width:'+w+'px;height:'+h+'px;'+(rot?'transform:rotate('+rot+'deg)':'')+'"><div class="mat" style="height:100%"><div class="pic"><span class="art '+a+'"></span></div></div></div>';
+const spine=(w,h,col,t,b)=>'<div class="it spine" style="width:'+w+'px;height:'+h+'px;background:'+col+'"><span class="bd" style="top:8px"></span><span class="bd" style="top:12px"></span><span class="bd" style="bottom:10px"></span><span class="tt">'+t+'</span></div>';
+const cover=(w,h,a,t,rot)=>'<div class="it cover" style="width:'+w+'px;height:'+h+'px;'+(rot?'transform:rotate('+rot+'deg)':'')+'"><span class="art '+a+'"></span><span class="ttl">'+t+'</span></div>';
+const lp=(s,a)=>'<div class="it lp" style="width:'+s+'px;height:'+s+'px;margin-right:22px"><span class="disc"></span><span class="slv"><span class="art '+a+'"></span></span></div>';
+const tkt=(w,h,a,seed,rot)=>'<div class="it tkt" style="width:'+w+'px;height:'+h+'px;transform:rotate('+(rot||0)+'deg)"><span class="pp" style="--tm:'+torn(w,h,seed)+'"><span class="art '+a+'"></span><b>ADMIT</b></span></div>';
+const pol=(w,h,a,rot)=>'<div class="it pol" style="width:'+w+'px;height:'+h+'px;transform:rotate('+(rot||0)+'deg)"><div class="pic"><span class="art '+a+'"></span></div></div>';
+const plant='<div class="it plant" style="width:40px;height:74px"><span class="lf" style="left:6px;transform:rotate(-28deg)"></span><span class="lf" style="left:13px;height:42px"></span><span class="lf" style="left:20px;transform:rotate(26deg)"></span><span class="rim"></span><span class="pot"></span></div>';
+const lamp='<div class="it lamp" style="width:42px;height:80px"><span class="glow"></span><span class="base"></span><span class="pole"></span><span class="shade"></span></div>';
+const bkend='<div class="it bkend"></div>';
+const candle='<div class="it candle" style="width:28px;height:44px"><span class="gl"></span><span class="jar"></span><span class="fl"></span></div>';
+
+const A='<div class="colp"><div class="ph">'+
+ '<div class="scene sA">'+hd("진열장","20개를 진열해 두었어요")+
+ '<div class="caseA"><div class="back"></div><div class="sd l"></div><div class="sd r"></div><div class="crown"></div>'+
+ '<div class="bays">'+
+  '<div class="bay">'+frame(64,86,"a1","",-3)+frame(56,76,"a2","wh")+frame(50,70,"a3","")+lp(62,"a4")+'</div>'+
+  '<div class="brd"><span class="top"></span><span class="fr"></span></div>'+
+  '<div class="bay">'+bkend+spine(22,104,"#2F4A43","소년이 온다")+spine(18,96,"#7A2E3A","어린 왕자")+spine(25,110,"#1F2B45","데미안")+cover(62,92,"a7","작별하지<br>않는다",0)+tkt(40,78,"a3",7,-4)+plant+'</div>'+
+  '<div class="brd"><span class="top"></span><span class="fr"></span></div>'+
+  '<div class="bay">'+pol(54,64,"a5",-5)+frame(78,58,"a6","wh")+candle+spine(20,92,"#8E6A2C","월든")+spine(16,86,"#3D4F7A","싯다르타")+lamp+'</div>'+
+  '<div class="brd"><span class="top"></span><span class="fr"></span></div>'+
+ '</div><div class="warm"></div></div>'+
+ '</div>'+nav+'</div><div class="cap"><b><em>A</em>원목 책장 (처음 ~ 29개)</b>방 한쪽에 놓인 진짜 책장. 옆판·뒤판·윗판이 있고, 선반마다 두께와 나뭇결, 위 선반이 드리우는 그늘. 스탠드와 초가 주변을 따뜻하게 밝혀요.</div></div>';
+
+const B='<div class="colp"><div class="ph">'+
+ '<div class="scene sB">'+hd("진열장","유리 진열장 · 34개")+
+ '<div class="caseB"><div class="in"><span class="led"></span>'+
+  '<div class="gbay">'+frame(60,82,"a1","gd")+cover(58,84,"a7","소년이<br>온다")+lp(58,"a9")+'</div><div class="gsh"></div>'+
+  '<div class="gbay">'+tkt(38,74,"a3",3,-3)+frame(70,52,"a5","wh")+spine(20,92,"#2F4A43","어린 왕자")+spine(24,100,"#7A2E3A","데미안")+pol(50,60,"a2",4)+'</div><div class="gsh"></div>'+
+  '<div class="gbay">'+frame(54,72,"a6","")+cover(56,80,"a8","월든")+candle+frame(48,64,"a4","gd")+'</div><div class="gsh"></div>'+
+ '</div><span class="door"></span><span class="mid"></span><span class="knob" style="left:calc(50% - 9px)"></span><span class="knob" style="left:calc(50% + 6px)"></span></div>'+
+ '</div>'+nav+'</div><div class="cap"><b><em>B</em>유리 진열장 (30개 ~)</b>검은 금속 틀과 유리문(비스듬한 반사), 위쪽 LED가 안을 밝히고, 유리 선반은 가장자리가 푸르게 보여요. 액자는 금테가 섞여 한 단계 고급스러워요.</div></div>';
+
+const C='<div class="colp"><div class="ph">'+
+ '<div class="scene sC">'+hd("진열장","조명 갤러리 · 64개")+
+ '<div class="rail"></div>'+
+ '<span class="spot" style="left:64px"></span><span class="cone" style="left:-22px"></span>'+
+ '<span class="spot" style="left:250px;transform:rotate(-12deg)"></span><span class="cone" style="left:168px"></span>'+
+ '<div class="hang" style="left:24px;top:150px">'+frame(118,160,"a1","")+'</div>'+
+ '<div class="plq" style="left:150px;top:262px"><b>리틀 포레스트</b>2026.11.29<br>★★★★★</div>'+
+ '<div class="hang" style="left:206px;top:146px">'+frame(108,78,"a5","wh")+'</div>'+
+ '<div class="hang" style="left:212px;top:240px">'+frame(44,58,"a3","")+'</div>'+
+ '<div class="hang" style="left:264px;top:240px">'+frame(44,58,"a2","")+'</div>'+
+ '<div class="hang" style="left:40px;top:336px">'+frame(60,46,"a6","wh")+'</div>'+
+ '<div class="hang" style="left:116px;top:322px">'+frame(70,70,"a9","")+'</div>'+
+ '<div class="hang" style="left:206px;top:318px">'+frame(102,72,"a4","")+'</div>'+
+ '<div class="floor"></div><div class="bench"></div>'+
+ '</div>'+nav+'</div><div class="cap"><b><em>C</em>조명 갤러리 (60개 ~)</b>선반 대신 벽에 거는 전시. 천장 레일 조명이 작품마다 빛 웅덩이를 만들고, 옆에 작품 설명 카드(제목·날짜·별점). 나무 바닥과 벤치로 \'공간에 들어온\' 느낌.</div></div>';
+
+const D='<div class="colp"><div class="ph dk">'+
+ '<div class="scene sD">'+hd("진열장","나만의 미술관 · 104개")+
+ '<span class="beam" style="left:95px"></span><span class="pool" style="left:70px"></span>'+
+ '<span class="beam" style="left:-30px;top:330px;height:220px"></span>'+
+ '<span class="beam" style="left:210px;top:330px;height:220px"></span>'+
+ '<div class="hangD" style="left:98px;top:132px">'+frame(144,178,"a1","gd")+'</div>'+
+ '<div class="floorD"></div>'+
+ '<div class="ped" style="left:30px;bottom:24px;width:80px;height:200px"><span class="col" style="height:120px"></span><span class="box" style="bottom:120px;height:80px"></span><div style="position:absolute;left:12px;bottom:126px">'+cover(54,66,"a7","소년이<br>온다")+'</div><span class="lab" style="bottom:106px">NO.013</span></div>'+
+ '<div class="ped" style="left:230px;bottom:24px;width:80px;height:200px"><span class="col" style="height:120px"></span><span class="box" style="bottom:120px;height:80px"></span><div style="position:absolute;left:22px;bottom:124px">'+tkt(36,68,"a3",11,-3)+'</div><span class="lab" style="bottom:106px">NO.019</span></div>'+
+ '<div class="ped" style="left:130px;bottom:14px;width:80px;height:120px"><span class="col" style="height:70px"></span><span class="box" style="bottom:70px;height:50px"></span><div style="position:absolute;left:8px;bottom:72px">'+lp(42,"a4")+'</div><span class="lab" style="bottom:56px">NO.017</span></div>'+
+ '</div>'+nav+'</div><div class="cap"><b><em>D</em>나만의 미술관 (100개 ~)</b>어두운 벽에 대표작(명예의 전당) 하나를 금테 액자로 크게, 스포트라이트가 비추고, 앞에는 유리 진열대 위에 책·티켓·LP를 하나씩. 100개를 모은 보람이 느껴지게.</div></div>';
+
+document.getElementById("phones").innerHTML=A+B+C+D;
+</script>
+</body></html>

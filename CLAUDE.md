@@ -59,7 +59,7 @@
 - 편집 모드: `edit`(draft·undo·sel) — `startEdit()`/`finishEdit()`. 도감 편집과 진열장 꾸미기가 같은 구조, 길게 누르기·끌기는 `onPressDown`/`onPressMove`/`beginDrag`. 길게 눌러 편집이 켜진 뒤 손을 떼지 않고 끌면 바로 옮기고(`press.armed`, 누른 칸은 `.dhold`에 맡겨 터치 유지), 편집 중에는 끌기만 해도 옮긴다(터치는 옆으로 끌 때만, 위아래는 화면 넘기기).
 - 도감 한 줄에는 카드가 많아야 3개(`justifiedHTML`).
 - 다시 보기·다시 가기: 같은 종류 + 같은 제목(띄어쓰기·문장부호 무시, `rvKey`)이면 날짜 순으로 센다(`revisitMap()`, 한 번 그리는 동안만 저장). 두 번째부터 카드 글줄에 `.pk.rv` "두 번째" 표시, 자세히 보기에 "같은 기억, 다른 날" 줄(`.rvrow`, 누르면 그 기록으로).
-- 진열장 티켓(`vis0` ticket): 입장할 때 찢고 남은 반쪽. 사진이 한 장 전체, 위 가장자리는 잘게 찢긴 톱니 + 오른쪽 위 펀치 구멍(`tornMask(id,w,h)`가 기록 id로 고정된 SVG 마스크를 `--tm`으로), 글자 없음. 바닥 그림자는 `.v-tk::after`. 칸은 세로(`WOOD_BOX.ticket`, `SPAN_G` [1,2]). 시안 `docs/mockups/shelf-ticket.html`의 C.
+- 진열장 티켓(`vis0` ticket): 네 귀퉁이가 둥글게 파인 크림색 종이 티켓(`.tkp`, radial-gradient mask) 안에 귀퉁이가 작게 파인 사진(`.tkp>i`), 글자 없음. 도감 티켓 카드(`.s-ticket .ppr` + `.tkw`)도 같은 모양. 바닥 그림자는 `.v-tk::after`. 칸은 세로(`WOOD_BOX.ticket`, `SPAN_G` [1,2]). 시안 `docs/mockups/shelf-ticket2.html`의 1.
 - 수집품 디자인: `PRESETS`(기존 9가지 모양을 재사용), `openDesign(ctx,id)`, `designCls()`. 질감·스티커·입체 효과는 `decoLayers()`(`TEXTURES`, `STK_SVG`, `FXS`).
 - 테마: `THEMES`(grp: 기본/season/special), 배경 무늬 `DECOS`, 선반 소재 `MATERIALS`.
 - 진열장 사진: `shelfImage()`/`openShelfShot()` — SVG foreignObject로 그려 PNG 저장·공유.
