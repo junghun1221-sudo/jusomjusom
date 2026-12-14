@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>루틴 · 담기 버튼 디자인</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;}
+*{box-sizing:border-box;}
+body{margin:0;background:#E4E2DE;color:#1A1917;font-family:"Gowun Dodum",sans-serif;padding:26px 24px 60px;}
+.wrap{max-width:1500px;margin:0 auto;}
+h1{font-size:22px;margin:0 0 8px;}
+.lead0{color:#5E5B57;font-size:14px;line-height:1.7;margin:0 0 22px;max-width:1000px;}
+.phones{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;}
+.ph{width:300px;height:330px;background:#F7F6F3;border-radius:0 0 26px 26px;border:1px solid #DAD6CF;border-top:0;overflow:hidden;box-shadow:0 12px 30px -16px rgba(0,0,0,.3);position:relative;}
+.cap{width:300px;font-size:12.5px;color:#4A4744;line-height:1.6;margin:10px 4px 0;}
+.cap b{color:#1A1917;font-size:13.5px;display:block;margin-bottom:2px;}
+.cal{position:absolute;left:10px;right:10px;top:0;background:#fff;border-radius:0 0 12px 12px;padding:0 4px 6px;}
+.days{display:grid;grid-template-columns:repeat(7,1fr);}
+.day{height:66px;position:relative;text-align:center;font:9.5px "Space Grotesk";}
+.day .mini{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:30px;height:40px;border-radius:2px;box-shadow:0 2px 4px -2px rgba(0,0,0,.4);}
+.nav{position:absolute;left:0;right:0;bottom:0;height:52px;background:rgba(247,246,243,.97);border-top:1px solid #E6E2DB;display:flex;justify-content:space-around;align-items:center;font-size:9.5px;color:#9A958D;}
+.nav b{color:#1A1917;}
+.f{position:absolute;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px;}
+.dark{background:#1A1917;color:#fff;}
+.light{background:#fff;color:#1A1917;}
+.sh{box-shadow:0 8px 18px -8px rgba(26,25,23,.55);}
+.ic{width:16px;height:16px;flex:none;}
+.dim{position:absolute;inset:0;background:rgba(247,246,243,.72);backdrop-filter:blur(1px);}
+.lab{background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;box-shadow:0 4px 12px -6px rgba(0,0,0,.35);}
+</style></head><body><div class="wrap">
+<h1>루틴 · 담기 버튼 디자인</h1>
+<p class="lead0">달력 화면 오른쪽 아래만 잘라 보여 드려요. 지금은 흰 '+ 루틴'과 검은 '+ 담기'가 따로 떠 있어서 둘 다 '+'라 헷갈리고 달력 칸을 많이 가려요.</p>
+<div class="phones" id="phones"></div>
+</div>
+<script>
+const P='<path d="M12 5v14M5 12h14"/>',CK='<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',ST='<path d="M9 3.5h6l-1 6h4.5v4h-13v-4H10z"/><path d="M5 17h14v3H5z"/>';
+const svg=(d,s,w)=>'<svg class="ic" style="width:'+(s||16)+'px;height:'+(s||16)+'px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.3)+'" stroke-linecap="round" stroke-linejoin="round">'+d+"</svg>";
+const ph=["linear-gradient(#2C3650,#5B6C8F)","#E9E6E0","linear-gradient(#F6D9A8 40%,#9DBA7E 40%)","linear-gradient(#F2D9A6 40%,#6E8F58 40%)","#C9B79C","linear-gradient(#E9A86B,#5B4C7A)"];
+function base(){let h='<div class="cal"><div class="days">';for(let i=0;i<21;i++){const d=8+i;h+='<div class="day"><span>'+(d<=31?d:"")+"</span>"+(d<=31&&[9,12,15,17,20,22,24,27].includes(d)?'<span class="mini" style="background:'+ph[d%6]+'"></span>':"")+"</div>";}return h+'</div></div><div class="nav"><span>도감</span><span>진열장</span><b>달력</b><span>모아보기</span><span>설정</span></div>';}
+const R=[];
+/* 0 지금 */
+R.push(['<div class="f light sh" style="right:104px;bottom:66px;height:42px;border-radius:21px;padding:0 14px 0 10px;box-shadow:inset 0 0 0 1.5px #1A1917,0 8px 18px -8px rgba(0,0,0,.5)">'+svg(P)+'루틴</div><div class="f dark sh" style="right:14px;bottom:66px;height:42px;border-radius:21px;padding:0 15px 0 11px">'+svg(P)+"담기</div>","지금","둘 다 '+'에 크기도 같아 무엇이 주 버튼인지 흐려요."]);
+/* A 붙은 알약 */
+R.push(['<div class="f dark sh" style="right:14px;bottom:66px;height:46px;border-radius:23px;padding:0;gap:0;overflow:hidden"><span style="display:flex;align-items:center;gap:5px;padding:0 13px 0 12px;height:100%;color:#CFE6DA">'+svg(CK,17,2)+'루틴</span><span style="width:1px;height:22px;background:rgba(255,255,255,.25)"></span><span style="display:flex;align-items:center;gap:5px;padding:0 16px 0 12px;height:100%">'+svg(P)+"담기</span></div>",
+"A. 하나로 붙은 알약","검은 알약 하나를 둘로 나눠요. 왼쪽은 체크 모양 '루틴', 오른쪽은 '+ 담기'. 버튼이 하나처럼 보여 깔끔하고 가리는 자리도 줄어요."]);
+/* B 작은 원 + 담기 */
+R.push(['<div class="f light sh" style="right:112px;bottom:69px;width:40px;height:40px;border-radius:50%;color:#3F8A6B;box-shadow:0 0 0 1px #E1DCD3,0 8px 18px -8px rgba(0,0,0,.45)">'+svg(CK,22,2)+'</div><div class="f dark sh" style="right:14px;bottom:66px;height:46px;border-radius:23px;padding:0 17px 0 13px">'+svg(P)+"담기</div>",
+"B. 동그란 체크 + 담기","루틴은 글자 없이 초록 체크 동그라미, 담기는 지금처럼 검은 알약. 주 버튼(담기)이 또렷하고, 체크는 '도장'이란 뜻이 바로 보여요."]);
+/* C 세로로 쌓기 */
+R.push(['<div class="f light sh" style="right:17px;bottom:122px;width:40px;height:40px;border-radius:50%;color:#3F8A6B;box-shadow:0 0 0 1px #E1DCD3,0 8px 18px -8px rgba(0,0,0,.45)">'+svg(CK,22,2)+'</div><div class="f dark sh" style="right:14px;bottom:66px;width:46px;height:46px;border-radius:50%">'+svg(P,22,2.4)+"</div>",
+"C. 동그라미 두 개 세로로","둘 다 동그란 아이콘 버튼으로 오른쪽 끝에 세로로. 가로로 가리는 칸이 가장 적어요(토요일 줄만 살짝)."]);
+/* D 하나의 + 를 누르면 펼침 */
+R.push(['<div class="dim"></div><div class="f" style="right:14px;bottom:174px;gap:8px"><span class="lab">루틴 도장</span><span class="f light sh" style="position:static;width:42px;height:42px;border-radius:50%;color:#3F8A6B;box-shadow:0 0 0 1px #E1DCD3,0 8px 18px -8px rgba(0,0,0,.45)">'+svg(CK,22,2)+'</span></div><div class="f" style="right:14px;bottom:122px;gap:8px"><span class="lab">기억 담기</span><span class="f light sh" style="position:static;width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 1px #E1DCD3,0 8px 18px -8px rgba(0,0,0,.45)">'+svg('<path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2"/>',20,2)+'</span></div><div class="f dark sh" style="right:12px;bottom:64px;width:50px;height:50px;border-radius:50%">'+svg('<path d="M6 6l12 12M18 6 6 18"/>',20,2.4)+"</div>",
+"D. + 하나, 누르면 두 갈래","평소엔 동그란 + 하나만. 누르면 '기억 담기 / 루틴 도장'이 위로 펼쳐져요. 화면이 가장 깔끔하지만 한 번 더 눌러야 해요."]);
+/* E 아래 메뉴 위 띠 */
+R.push(['<div style="position:absolute;left:10px;right:10px;bottom:60px;height:46px;border-radius:16px;background:#1A1917;display:flex;align-items:center;padding:0 6px;gap:6px;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)"><span class="f" style="position:static;flex:1;height:34px;border-radius:12px;background:rgba(255,255,255,.1);color:#CFE6DA">'+svg(CK,17,2)+'오늘 루틴</span><span class="f" style="position:static;flex:1;height:34px;border-radius:12px;background:#fff;color:#1A1917">'+svg(P)+"기억 담기</span></div>",
+"E. 아래 메뉴 위 넓은 띠","두 버튼을 반반 넓은 띠로. 누르기 가장 쉽고 글자가 크지만, 달력 맨 아래 줄을 가로로 가려요."]);
+document.getElementById("phones").innerHTML=R.map(r=>'<div><div class="ph">'+base()+r[0]+'</div><p class="cap"><b>'+r[1]+"</b>"+r[2]+"</p></div>").join("");
+</script>
+</body></html>

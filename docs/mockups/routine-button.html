@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>루틴 버튼 — 더 잘 보이게</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;}
+*{box-sizing:border-box;}
+body{margin:0;background:#E4E2DE;color:#1A1917;font-family:"Gowun Dodum",sans-serif;padding:26px 24px 60px;}
+.wrap{max-width:1600px;margin:0 auto;}
+h1{font-size:22px;margin:0 0 8px;}
+.lead0{color:#5E5B57;font-size:14px;line-height:1.7;margin:0 0 22px;max-width:1000px;}
+.phones{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;}
+.ph{width:300px;height:560px;background:#F7F6F3;border-radius:26px;border:1px solid #DAD6CF;overflow:hidden;box-shadow:0 12px 30px -16px rgba(0,0,0,.3);position:relative;}
+.cap{width:300px;font-size:12.5px;color:#4A4744;line-height:1.6;margin:10px 4px 0;}
+.cap b{color:#1A1917;font-size:13.5px;display:block;margin-bottom:2px;}
+.hd{padding:14px 14px 2px;display:flex;justify-content:space-between;align-items:flex-start;}
+.hd h2{margin:0;font-size:18px;}
+.hd small{color:#7A766F;font-size:10.5px;display:block;}
+.body{padding:2px 10px;}
+.mh{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px;}
+.mh .ar{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #E6E2DB;display:grid;place-items:center;font-size:13px;}
+.mh b{font-size:15px;}
+.cchips{display:flex;gap:9px;font-size:10.5px;margin:2px 2px 8px;color:#4A4744;align-items:center;}
+.cchips b{border-bottom:2px solid #1A1917;padding-bottom:1px;}
+.cchips i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:3px;vertical-align:1px;}
+.cal{background:#fff;border-radius:12px;padding:6px 4px 4px;}
+.wds,.days{display:grid;grid-template-columns:repeat(7,1fr);}
+.wds span{text-align:center;font-size:9.5px;color:#4A4744;padding-bottom:3px;}
+.day{height:40px;position:relative;text-align:center;font:9.5px "Space Grotesk";}
+.day .n{display:inline-block;min-width:16px;line-height:16px;border-radius:8px;}
+.day.tod .n{background:#1A1917;color:#fff;}
+.day .mini{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:15px;height:19px;border-radius:2px;}
+.hdots{position:absolute;top:2px;left:calc(50% + 10px);display:flex;flex-direction:column;gap:2px;}
+.hdots i{width:5px;height:5px;border-radius:50%;}
+.fab{position:absolute;right:14px;bottom:62px;background:#1A1917;color:#fff;border-radius:999px;padding:10px 15px;font-size:12.5px;box-shadow:0 6px 16px -6px rgba(0,0,0,.4);display:flex;align-items:center;gap:5px;}
+.nav{position:absolute;left:0;right:0;bottom:0;height:50px;background:rgba(247,246,243,.96);border-top:1px solid #E6E2DB;display:flex;justify-content:space-around;align-items:center;font-size:9.5px;color:#9A958D;}
+.nav b{color:#1A1917;}
+.tick{width:14px;height:14px;border-radius:50%;display:inline-grid;place-items:center;flex:none;}
+.tick svg{width:8px;height:8px;}
+.mark{position:absolute;outline:2px dashed #D9534F;outline-offset:3px;border-radius:999px;pointer-events:none;}
+</style></head><body><div class="wrap">
+<h1>루틴 버튼 — 더 잘 보이게</h1>
+<p class="lead0">달력 오른쪽 위의 작은 체크 동그라미 대신, 눈에 잘 띄는 자리 다섯 가지예요. 빨간 점선이 루틴 버튼이에요. 누르면 지금처럼 도장 모드가 돼요.</p>
+<div class="phones" id="phones"></div>
+</div>
+<script>
+const G="#3F8A6B",O="#D08A3C";
+const tick=(c,s)=>'<span class="tick" style="background:'+c+(s?";width:"+s+"px;height:"+s+"px":"")+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+const gym=[1,3,4,7,8,10,11,13],walk=[2,5,9,12];
+const rec={3:"linear-gradient(#2C3650,#5B6C8F)",9:"#E9E6E0",13:"linear-gradient(#F6D9A8 40%,#9DBA7E 40%)"};
+function cal(){let h='<div class="cal"><div class="wds">'+"일월화수목금토".split("").map((d,i)=>"<span"+(i===0?' style="color:#C0574E"':i===6?' style="color:#3D5FB0"':"")+">"+d+"</span>").join("")+'</div><div class="days"><span></span><span></span>';
+  for(let d=1;d<=31;d++){const a=[];if(gym.includes(d))a.push(G);if(walk.includes(d))a.push(O);
+    h+='<div class="day'+(d===14?" tod":"")+'"><span class="n">'+d+"</span>"+(rec[d]?'<span class="mini" style="background:'+rec[d]+'"></span>':"")+(a.length?'<span class="hdots">'+a.map(c=>'<i style="background:'+c+'"></i>').join("")+"</span>":"")+"</div>";}
+  return h+"</div></div>";}
+const head=r=>'<div class="hd"><div><h2>달력</h2><small>날짜별로 보는 수집첩</small></div>'+(r||"")+"</div>";
+const month='<div class="mh"><span class="ar">‹</span><b>2026년 12월</b><span class="ar">›</span></div>';
+const chips=x=>'<div class="cchips"><b>전체 5</b><span><i style="background:#4F8475"></i>책 1</span><span><i style="background:#5A6CB0"></i>영화 1</span><span><i style="background:#8E6FC6"></i>장소 2</span>'+(x||"")+"</div>";
+const nav='<div class="nav"><span>도감</span><span>진열장</span><b>달력</b><span>모아보기</span><span>설정</span></div>';
+const fab='<div class="fab">+ 담기</div>';
+const P=[];
+/* 1 머리말 글자 버튼 */
+P.push([head('<span style="margin-top:4px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #1A1917;border-radius:999px;padding:6px 12px 6px 7px;font-size:12.5px;font-weight:700;position:relative">'+tick(G,16)+'루틴<span class="mark" style="inset:0"></span></span>')+'<div class="body">'+month+chips()+cal()+"</div>"+fab+nav,
+"1. 머리말에 '루틴' 글자 버튼","작은 동그라미 대신 체크와 글자가 함께 있는 알약 모양. 자리는 그대로라 익숙하고, 무엇인지 바로 알 수 있어요."]);
+/* 2 담기 옆 두 번째 버튼 */
+P.push([head()+'<div class="body">'+month+chips()+cal()+'</div><div class="fab" style="right:98px;background:#fff;color:#1A1917;border:1.5px solid #1A1917">'+tick(G,16)+'루틴<span class="mark" style="inset:0"></span></div>'+fab+nav,
+"2. '+ 담기' 옆에 '루틴' 버튼","엄지가 닿는 오른쪽 아래, 담기 바로 옆. 흰 바탕이라 담기와 헷갈리지 않아요. 가장 누르기 쉬운 자리예요."]);
+/* 3 칩 줄 끝 */
+P.push([head()+'<div class="body">'+month+chips('<span style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;background:#E9F3EE;color:'+G+';border-radius:999px;padding:4px 10px 4px 5px;font-size:11.5px;font-weight:700;position:relative">'+tick(G)+'루틴<span class="mark" style="inset:0"></span></span>')+cal()+"</div>"+fab+nav,
+"3. 종류 칩 줄 오른쪽 끝","달력 바로 위 칩 줄 끝에 초록 루틴 버튼. 달력과 붙어 있어 '여기서 찍는구나' 하고 알기 쉬워요."]);
+/* 4 달력 아래 오늘 줄 */
+P.push([head()+'<div class="body">'+month+chips()+cal()+'<div style="margin-top:10px;background:#fff;border:1px solid #E6E2DB;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;position:relative"><div style="flex:1"><b style="font-size:13px">오늘 루틴</b><div style="font-size:11px;color:#7A766F;margin-top:2px">헬스 · 산책 중 1개 했어요</div></div><span style="display:flex;gap:4px">'+tick(G,26)+'<span style="width:26px;height:26px;border-radius:50%;border:1.5px dashed #CFC8BD;display:inline-block"></span></span><span style="font-size:16px;color:#9A958D">›</span><span class="mark" style="inset:0;border-radius:14px"></span></div></div>'+fab+nav,
+"4. 달력 아래 '오늘 루틴' 줄","오늘 몇 개 했는지와 도장 동그라미가 바로 보여요. 동그라미를 누르면 오늘이 바로 찍히고, 줄을 누르면 도장 모드(지난날 찍기)로 가요."]);
+/* 5 달 이름 아래 큰 탭 */
+P.push([head()+'<div class="body">'+month+'<div style="display:flex;background:#ECE9E3;border-radius:999px;padding:3px;margin:0 0 8px;position:relative"><span style="flex:1;text-align:center;background:#fff;border-radius:999px;padding:6px 0;font-size:12.5px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)">기록</span><span style="flex:1;text-align:center;padding:6px 0;font-size:12.5px;color:#7A766F;display:inline-flex;align-items:center;justify-content:center;gap:5px">'+tick(G)+'루틴</span><span class="mark" style="inset:0"></span></div>'+chips()+cal()+"</div>"+fab+nav,
+"5. 달 이름 아래 '기록 / 루틴' 나눔","모아보기의 통계/성취처럼 위쪽에서 바꿔요. 루틴 쪽으로 가면 그대로 도장판. 앱 안 다른 화면과 모양이 맞아요."]);
+document.getElementById("phones").innerHTML=P.map(p=>'<div><div class="ph">'+p[0]+'</div><p class="cap"><b>'+p[1]+"</b>"+p[2]+"</p></div>").join("");
+</script>
+</body></html>

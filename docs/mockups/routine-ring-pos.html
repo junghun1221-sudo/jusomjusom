@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>루틴 고리 자리 두 가지</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;}
+*{box-sizing:border-box;}
+body{margin:0;background:#E4E2DE;color:#1A1917;font-family:"Gowun Dodum",sans-serif;padding:26px 24px 60px;}
+.wrap{max-width:900px;margin:0 auto;}
+h1{font-size:22px;margin:0 0 8px;}
+.lead0{color:#5E5B57;font-size:14px;line-height:1.7;margin:0 0 18px;}
+.grid{display:flex;flex-wrap:wrap;gap:22px;}
+.opt{width:375px;background:#F7F6F3;border-radius:18px;border:1px solid #DAD6CF;padding:14px 10px 12px;}
+.opt h2{font-size:15px;margin:0 4px 2px;}
+.opt p{font-size:12.5px;color:#4A4744;line-height:1.6;margin:0 4px 10px;}
+.cal{background:#fff;border-radius:14px;padding:6px 2px 4px;}
+.wds,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+.wds span{text-align:center;font:700 11px "Space Grotesk";color:#7A766F;padding-bottom:4px;}
+.wds .s{color:#C2334F}.wds .t{color:#3554B5}
+.day{height:96px;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:3px;font:700 12px "Space Grotesk";}
+.n{padding:0 6px;line-height:17px;border-radius:8px;}
+.sun{color:#C2334F}.sat{color:#3554B5}
+.tod .n{background:#1A1917;color:#fff;}
+.mini{width:40px;height:54px;border-radius:2px;box-shadow:0 2px 4px -2px rgba(0,0,0,.45);margin:auto 0;flex:none;}
+.hring{width:15px;height:15px;position:absolute;top:4px;display:grid;place-items:center;}
+.hring::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--rg);-webkit-mask:radial-gradient(circle,transparent 4.6px,#000 5.1px);mask:radial-gradient(circle,transparent 4.6px,#000 5.1px);}
+.hring svg{width:7.5px;height:7.5px;position:relative;}
+/* 1: 날짜 가운데 그대로, 고리는 숫자 오른쪽 조금 옆 */
+.o1 .hring{left:calc(50% + 11px);}
+/* 2: 날짜 왼쪽, 고리 오른쪽 3/4 자리 */
+.o2 .day{align-items:stretch;}
+.o2 .n{align-self:flex-start;margin-left:3px;}
+.o2 .mini{align-self:center;}
+.o2 .hring{left:75%;transform:translateX(-50%);}
+</style></head><body><div class="wrap">
+<h1>루틴 고리 자리 두 가지</h1>
+<p class="lead0">휴대폰(375px) 실제 크기예요. 고리는 3안(체크 고리) 그대로이고, 자리만 달라요. 14일이 오늘이에요.</p>
+<div class="grid" id="g"></div>
+</div>
+<script>
+const C=["#3F8A6B","#D08A3C","#4D7FB8","#7E6CC0","#C6607A"];
+const ph=["linear-gradient(#2C3650,#5B6C8F)","linear-gradient(#F6D9A8 40%,#9DBA7E 40%)","linear-gradient(#E9A86B,#5B4C7A)","linear-gradient(#F2D9A6 40%,#6E8F58 40%)"];
+/* 12월: 1일 = 화 */
+const R={1:[0],2:[1,2],3:[0,1,2],8:[0],9:[1,2],10:[0,1,2,3],11:[1,2],12:[3],13:[3],14:[0,1]},P={3:1,9:1,13:1,14:1,17:1,22:1};
+const tick='<svg viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const rg=a=>"conic-gradient("+a.map((c,k)=>{const n=a.length,x=k/n*100,y=(k+1)/n*100;return n>1?C[c]+" "+(x+2.5)+"% "+(y-2.5)+"%,transparent "+(y-2.5)+"% "+y+"%":C[c]+" 0 100%";}).join(",")+")";
+function cal(cls){let h='<div class="cal '+cls+'"><div class="wds"><span class="s">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="t">토</span></div><div class="days"><span></span><span></span>';
+  for(let d=1;d<=27;d++){const wd=(d+1)%7;h+='<div class="day'+(d===14?" tod":"")+'"><span class="n'+(d!==14&&wd===0?" sun":d!==14&&wd===6?" sat":"")+'">'+d+"</span>"+(R[d]?'<span class="hring" style="--rg:'+rg(R[d])+'">'+tick+"</span>":"")+(P[d]?'<span class="mini" style="background:'+ph[d%4]+'"></span>':"")+"</div>";}
+  return h+"</div></div>";}
+document.getElementById("g").innerHTML=
+ '<div class="opt"><h2>1. 날짜는 가운데 그대로, 고리는 조금 옆</h2><p>날짜 숫자는 지금처럼 칸 한가운데. 고리는 숫자 오른쪽에 살짝 떨어져 붙어요. 고리가 있어도 날짜가 움직이지 않아 줄이 반듯해요.</p>'+cal("o1")+"</div>"+
+ '<div class="opt"><h2>2. 날짜는 왼쪽, 고리는 오른쪽 3/4 자리</h2><p>날짜를 칸 왼쪽 위로 옮기고, 고리는 칸 폭의 3/4 지점에. 다이어리처럼 보이고 날짜와 고리가 서로 겹칠 일이 없어요.</p>'+cal("o2")+"</div>";
+</script>
+</body></html>

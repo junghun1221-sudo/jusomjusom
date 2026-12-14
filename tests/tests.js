@@ -234,6 +234,91 @@ T("개인 백업 파일을 불러오면 기록이 하나도 빠지지 않아요"
   }
 });
 
+T("표 백업: 엑셀로 받은 걸 다시 읽으면 같고, 다른 앱 CSV도 칸 이름으로 맞춰 불러와요", async () => {
+  await loadSamples();
+  const J = W().jusomTable, rows = J.tableRows();
+  const back = await J.parseXLSX(await J.toXLSX(rows).arrayBuffer());
+  eq(back.length, rows.length, "엑셀 줄 수");
+  eq(String(back[1][2]), String(rows[1][2]), "엑셀 제목");
+  eq(J.parseCSV(J.toCSV(rows)).length, rows.length, "CSV 줄 수");
+  const csv = '도서명,저자,읽은 날짜,평점,독후감\n표테스트책,김작가,2024년 3월 5일,8,"두\n줄"\n표테스트책2,이작가,,10,\n';
+  const file = new File([csv], "other.csv", { type: "text/csv" });
+  const inp = $1("#tableFile"); const dt = new (W().DataTransfer)(); dt.items.add(file); inp.files = dt.files;
+  inp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+  await wait(() => $1("#tblGo"), 3000, "미리 보기");
+  ok(/기록 2개/.test($1(".tblsum").textContent), "미리 보기 개수");
+  $1("#tblGo").click();
+  const st = await storeAfterSave();
+  const a = st.entries.find(e => e.title === "표테스트책"), b = st.entries.find(e => e.title === "표테스트책2");
+  ok(a && b, "불러온 기록");
+  eq(a.date, "2024-03-05", "날짜"); eq(a.author, "김작가", "지은이"); eq(a.rating, 4, "10점 만점 별점"); eq(a.memo, "두\n줄", "메모");
+  ok(b.pocket, "날짜 없으면 정리 전");
+});
+
+T("표지 자동 찾기: 제목이 딱 맞는 것만 표지·빈 칸을 채우고, 애매하면 비워 둬요", async () => {
+  await loadSamples();
+  const cv = W().document.createElement("canvas"); cv.width = 20; cv.height = 30; cv.getContext("2d").fillRect(0, 0, 20, 30);
+  const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+  W().jusomKeys = { kakao: "k" };
+  W().jusomHttp = async (url, h, asBlob) => {
+    if (asBlob) return blob;
+    const q = decodeURIComponent((/query=([^&]+)/.exec(url) || [])[1] || "");
+    if (/표지맞는책/.test(q)) return { documents: [{ title: "표지 맞는 책", authors: ["가작가"], thumbnail: "https://x/a.jpg", isbn: "9780000000001" }] };
+    if (/같은제목/.test(q)) return { documents: [{ title: "같은 제목", authors: ["갑"], thumbnail: "https://x/b.jpg" }, { title: "같은 제목", authors: ["을"], thumbnail: "https://x/c.jpg" }] };
+    return { documents: [{ title: "전혀 다른 책", authors: ["병"], thumbnail: "https://x/d.jpg" }] };
+  };
+  const csv = "제목,종류,날짜\n표지맞는책,책,2024-01-01\n같은제목,책,2024-01-02\n없는책제목,책,2024-01-03\n";
+  const inp = $1("#tableFile"); const dt = new (W().DataTransfer)(); dt.items.add(new File([csv], "c.csv", { type: "text/csv" })); inp.files = dt.files;
+  inp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+  (await wait(() => $1("#tblGo"), 3000, "미리 보기")).click();
+  W().jusomCover.gap = 0;
+  const act = await wait(() => { const b = $1("#toast .tact"); return b && /표지를 찾아볼까요/.test($1("#toast").textContent) ? b : null; }, 6000, "표지 찾기 물음");
+  act.click();
+  await wait(() => /표지를 채웠어요/.test($1("#toast").textContent), 6000, "다 찾음");
+  ok(/3개 중 1개/.test($1("#toast").textContent), "1개만 채움: " + $1("#toast").textContent);
+  const st = await storeAfterSave();
+  const g = t => st.entries.find(e => e.title === t);
+  ok(g("표지맞는책").photo, "딱 맞으면 표지"); eq(g("표지맞는책").author, "가작가", "빈 지은이 채움");
+  ok(!g("같은제목").photo, "같은 제목이 여럿이면 비워 둠"); ok(!g("없는책제목").photo, "안 맞으면 비워 둠");
+  ok(!$1("#cvBar"), "진행 막대 닫힘");
+  delete W().jusomHttp; delete W().jusomKeys;
+});
+
+T("인스타그램 가져오기: 게시물만 읽어 정리 전에 넣고, 표지 글자로 책 제목을 찾아요", async () => {
+  await boot();
+  const cv = W().document.createElement("canvas"); cv.width = 30; cv.height = 40; cv.getContext("2d").fillRect(0, 0, 30, 40);
+  const png = new Uint8Array(await (await new Promise(res => cv.toBlob(res, "image/png"))).arrayBuffer());
+  const moji = s => String.fromCharCode(...new TextEncoder().encode(s));/* 인스타 파일의 깨진 한글 모양 */
+  const posts = [{ media: [{ uri: "media/posts/111.png", creation_timestamp: 1700000000, title: moji("심작가 책 세 권째. 좋았다\n둘째 줄") }] },
+    { title: moji("여러 장 올린 날"), media: [{ uri: "media/posts/222.png", creation_timestamp: 1700100000, title: "" }, { uri: "media/posts/223.png" }] }];
+  const enc = new TextEncoder();
+  const zip = W().jusomIG.zipStore([["your_instagram_activity/media/posts_1.json", enc.encode(JSON.stringify(posts))],
+    ["your_instagram_activity/messages/inbox/a/message_1.json", enc.encode("{}")],
+    ["media/posts/111.png", png], ["media/posts/222.png", png], ["media/posts/223.png", png]]);
+  let n = 0;
+  W().jusomOCR = async () => (++n === 1 ? { text: "아몬드\n손원평", lines: [{ text: "아몬드", h: 80 }, { text: "손원평", h: 30 }] } : { text: "흐릿", lines: [{ text: "흐릿", h: 20 }] });
+  W().jusomKeys = { kakao: "k" };
+  W().jusomHttp = async url => /%EC%95%84%EB%AA%AC%EB%93%9C/.test(url) ? { documents: [{ title: "아몬드", authors: ["손원평"], isbn: "" }] } : { documents: [] };
+  W().jusomCover.gap = 0;
+  const send = () => { const inp = $1("#igFile"); const dt = new (W().DataTransfer)(); dt.items.add(new File([zip], "instagram.zip", { type: "application/zip" })); inp.files = dt.files; inp.dispatchEvent(new (W().Event)("change", { bubbles: true })); };
+  send();
+  const go = await wait(() => $1("#igGo"), 4000, "미리 보기");
+  ok(/게시물 2개/.test($1(".tblsum").textContent), "게시물 수");
+  go.click();
+  await wait(() => /책 제목을 찾았어요/.test($1("#toast").textContent), 8000, "제목 찾기 끝");
+  const st = await storeAfterSave();
+  const a = st.entries.find(e => e.id === "ig111"), b = st.entries.find(e => e.id === "ig222");
+  ok(a && b, "두 게시물이 기록으로");
+  eq(a.title, "아몬드", "표지 글자로 찾은 제목"); eq(a.author, "손원평", "지은이"); ok(!a.pocket, "제목 찾으면 정리 전에서 빠짐");
+  ok(/좋았다/.test(a.memo), "깨진 한글을 바로잡아 메모로"); ok(a.photo, "첫 사진이 표지"); ok(/^2023-11-1[45]$/.test(a.date), "올린 날");
+  ok(b.pocket && b.photo, "못 찾으면 사진과 함께 정리 전"); eq(b.title, "여러 장 올린 날", "글 첫 줄이 임시 제목");
+  W().jusomBack(); await sleep(100);
+  send();
+  await wait(() => $1("#igGo"), 4000, "다시 미리 보기");
+  ok(/이미 가져온 2개/.test($1(".tblsum").textContent) && $1("#igGo").disabled, "같은 파일은 다시 안 들어감");
+  delete W().jusomHttp; delete W().jusomKeys; delete W().jusomOCR;
+});
+
 /* ---------- 1차: 도감 편집 ---------- */
 const inEdit = () => document.body && $1("#etool") && !$1("#etool").hidden;
 async function enterDogamEdit() { await loadSamples(); await clickEdit(); await wait(() => inEdit(), 2000, "편집 모드"); }
@@ -660,9 +745,11 @@ T("4차 · 테마를 바꿔도 배치·크기·소품은 그대로예요", async
 
 /* ---------- 모아보기 ---------- */
 async function toStats() { await loadSamples(); W().location.hash = "stats"; await wait(() => $1("#main .stv"), 2000, "모아보기"); await sleep(100); }
-T("모아보기 · 이모지 없이, 뱃지마다 브론즈~다이아 등급과 다음 목표가 보여요", async () => {
+T("모아보기 · 이모지 없이, 성취 칸의 뱃지마다 브론즈~다이아 등급과 다음 목표가 보여요", async () => {
   await toStats();
   ok(!/\p{Extended_Pictographic}/u.test($1("#main").textContent), "모아보기에 이모지 없음");
+  ok(!$1("#main .badge") && !$1("#tierOpen"), "처음엔 통계만, 책장 고르기 줄 없음");
+  $1('#main [data-st="ach"]').click(); await sleep(120);
   const bs = $$("#main .badge"); ok(bs.length >= 10, "뱃지 10개 이상");
   ok(bs.some(b => b.classList.contains("bt-silver")), "실버 등급 뱃지가 있음");
   ok(bs.every(b => $$(".bpip i", b).length === 5), "뱃지마다 등급 점 5개");
@@ -671,28 +758,53 @@ T("모아보기 · 이모지 없이, 뱃지마다 브론즈~다이아 등급과 
   ["브론즈", "실버", "골드", "플래티넘", "다이아"].forEach(n => ok(t.includes(n), n + " 단계 안내"));
   ok(t.includes("다음 목표"), "다음 목표 표시");
 });
-T("모아보기 · 목표를 모두 0으로 두면 도감 완성도가 숨고, '올해 목표'로 다시 정해요", async () => {
-  await toStats();
-  ok(/도감 완성도/.test($1("#main").textContent), "샘플에는 목표가 있음");
+T("모아보기 · 성취의 도감 완성도는 금빛 고리, 목표를 모두 0으로 두면 고리가 숨어요", async () => {
+  await toStats(); $1('#main [data-st="ach"]').click(); await sleep(120);
+  ok($1("#main .gring"), "샘플에는 목표가 있어 고리가 보임");
   $1("#goalBtn").click(); await sleep(80);
   $$("[data-goal]").forEach(i => { i.value = "0"; }); $1("#goalBtn").click(); await sleep(150);
-  ok(!/도감 완성도/.test($1("#main").textContent), "완성도 카드 숨김");
-  eq($1("#goalBtn").textContent.trim(), "올해 목표", "다시 정하는 버튼");
+  ok(!$1("#main .gring"), "고리 숨김");
+  eq($1("#goalBtn").textContent.trim(), "목표 정하기", "다시 정하는 버튼");
   const st = await storeAfterSave(); eq(Object.keys(st.goals || {}).length, 0, "저장된 목표 없음");
-  $1("#goalBtn").click(); await sleep(80); ok($$("[data-goal]").length > 0, "목표 입력칸이 다시 열림");
 });
-T("모아보기 · 종류를 바꾸면 그 종류에 맞는 통계가 나와요 (책: 권수·페이지·장르)", async () => {
+T("모아보기 · 통계는 한 장에 촘촘하게, 검은 막대 없이 종류에 맞는 통계가 나와요 (책: 권수·페이지·장르)", async () => {
   await toStats();
-  ok(/전체 통계/.test($1("#statCard").textContent) && /최근 12개월/.test($1("#statCard").textContent), "처음엔 전체 통계");
-  const bar = $1("#main .cbar"); ok(bar.offsetWidth > bar.closest(".card").clientWidth * 0.8 && bar.offsetHeight < 40, "종류별 수집 막대가 가로로 꽉 참");
-  $1('#main .cbar[data-sc="book"]').click(); await sleep(150);
+  const t0 = $1("#statCard").textContent;
+  ok(/최근 12개월/.test(t0) && /종류별/.test(t0), "처음엔 전체 통계");
+  const ink = [...$$("#statCard .fill, #statCard .stk i, #statCard .wb i")].filter(x => /rgb\(26, 25, 23\)/.test(getComputedStyle(x).backgroundColor));
+  eq(ink.length, 0, "먹색 막대 없음");
+  $1('#statCard .cleg [data-sc="book"]').click(); await sleep(150);
   const t = $1("#statCard").textContent;
-  ok(/책 통계/.test(t), "책 통계 제목");
   ok(/월별 읽은 권수/.test(t) && /월별 읽은 페이지/.test(t), "권수·페이지 차트");
   ok(/616쪽/.test(t.replace(/\s/g, "")), "샘플 책 페이지 합계 616쪽");
   ok(/장르/.test(t) && /소설/.test(t), "장르 순위");
-  $1('#statCard .stabs [data-sc="movie"]').click(); await sleep(120);
-  ok(/영화 통계/.test($1("#statCard").textContent) && /자주 간 극장|월별 본 영화/.test($1("#statCard").textContent), "영화 통계로 바뀜");
+  $1('#main .stabs [data-sc="movie"]').click(); await sleep(120);
+  ok(/자주 간 극장|월별 본 영화/.test($1("#statCard").textContent), "영화 통계로 바뀜");
+});
+T("달력 · 루틴 도장: 여러 개를 골라 한 번에 찍고, 지난날도 찍고, 다가올 날은 안 찍혀요", async () => {
+  await loadSamples(); W().location.hash = "calendar"; await wait(() => $1(".cal") && !$1("#fabR").hidden, 2000, "달력의 +루틴");
+  ok(!$1("#stampBtn"), "달력 머리말 체크 버튼 없음");
+  $1("#fabR").click(); await wait(() => $1("#habName"), 2000, "할 일 만들기");
+  setInput($1("#habName"), "헬스"); $1("#habSave").click(); await sleep(200);
+  ok($1(".cal.stamping"), "만들면 바로 도장 모드");
+  $1("#habAdd").click(); await wait(() => $1("#habName"), 2000, "할 일 만들기");
+  setInput($1("#habName"), "산책"); $1("#habSave").click(); await sleep(200);
+  [...$$("[data-hs]")].find(b => b.getAttribute("aria-pressed") === "false").click(); await sleep(100);
+  eq($$('[data-hs][aria-pressed="true"]').length, 2, "둘 다 고름");
+  const d = new Date(), pd = n => String(n).padStart(2, "0"), ym = d.getFullYear() + "-" + pd(d.getMonth() + 1);
+  const past = ym + "-01", fut = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  $1('.day[data-d="' + past + '"]').click(); await sleep(150);
+  ok($1('.day[data-d="' + past + '"] .hstamp'), "지난날 도장");
+  const fd = fut.getFullYear() + "-" + pd(fut.getMonth() + 1) + "-" + pd(fut.getDate());
+  const fb = $1('.day[data-d="' + fd + '"]'); if (fb) { fb.click(); await sleep(120); ok(!$1('.day[data-d="' + fd + '"] .hstamp'), "다가올 날은 안 찍힘"); }
+  const st = await storeAfterSave(); ok(st.habits && st.habits.length === 2 && st.habits.every(h => h.days.includes(past)), "둘 다 저장");
+  $1('.day[data-d="' + past + '"]').click(); await sleep(150);
+  const st2 = await storeAfterSave(); ok(st2.habits.every(h => !h.days.includes(past)), "다시 누르면 둘 다 지워짐");
+  $1('.day[data-d="' + past + '"]').click(); await sleep(150);
+  ok($1("#fabR").hidden && $1("#fab").hidden, "도장 모드에서는 아래 버튼 숨김");
+  $1("#stampDone").click(); await sleep(150);
+  ok(parseFloat(getComputedStyle($1(".cal")).getPropertyValue("--dayH")) >= 80, "달력 칸이 화면에 맞춰 커짐");
+  ok(!$1(".cal.stamping") && $1('.day[data-d="' + past + '"] .hring svg'), "평소 달력엔 날짜 옆 체크 고리");
 });
 T("모아보기 · 기록에 장르와 페이지를 적으면 저장되고, 페이지 칸은 책에만 보여요", async () => {
   await loadSamples();
@@ -920,7 +1032,7 @@ T("설정 · 종류마다 기록 항목과 숫자 칸을 정하면 담기 화면
   const fb = $1("#found button"); if (fb && !$1("#found").hidden) { fb.click(); await sleep(150); }
   const st = await storeAfterSave(); const e = st.entries.find(x => x.title === "한강 러닝"); ok(e, "저장됨"); eq(e.pages, 5.2, "소수 거리");
   W().location.hash = "stats"; await wait(() => $1("#statCard"), 2000, "모아보기");
-  [...$$("#statCard .stabs [data-sc]")].find(b => b.textContent === "러닝").click(); await sleep(150);
+  [...$$("#main .stabs [data-sc]")].find(b => b.textContent === "러닝").click(); await sleep(150);
   const t = $1("#statCard").textContent;
   ok(/월별 거리 \(km\)/.test(t) && /거리 합계/.test(t), "거리 통계");
   ok(!/장르/.test(t) && !/평균 별점/.test(t), "꺼 둔 칸 통계 없음");
@@ -941,7 +1053,7 @@ T("달력 · 하루에 여러 개면 네 칸까지 나눠 보이고, 종류 칩�
   $1('#main .chip[data-cf="movie"]').click(); await sleep(120);
   ok($1(".cmulti.g2", td()) && !$1(".more", td()), "영화만 두 칸");
   eq($$("#main .sect ~ * [data-id]").length || $$("#main [data-id]").length, 2, "이날 목록도 영화만");
-  ok(/영화 2개/.test($1(".calhead").textContent), "머리말에 종류");
+  ok(!/주웠어요/.test($1(".calhead").textContent), "머리말에 개수 문구 없음");
   $1('#main .chip[data-cf="all"]').click(); await sleep(80);
 });
 T("담기 · 모으는 중의 메모 칸은 이름만 '메모'이고 예시 문구가 없어요", async () => {

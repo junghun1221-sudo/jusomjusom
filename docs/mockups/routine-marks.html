@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>달력 칸 루틴 표시 — 여러 개일 때</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;}
+*{box-sizing:border-box;}
+body{margin:0;background:#E4E2DE;color:#1A1917;font-family:"Gowun Dodum",sans-serif;padding:26px 24px 60px;}
+.wrap{max-width:1200px;margin:0 auto;}
+h1{font-size:22px;margin:0 0 8px;}
+.lead0{color:#5E5B57;font-size:14px;line-height:1.7;margin:0 0 18px;max-width:900px;}
+.legend{display:flex;gap:12px;font-size:12.5px;margin:0 0 20px;flex-wrap:wrap;}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:18px;}
+.opt{background:#F7F6F3;border-radius:18px;border:1px solid #DAD6CF;padding:14px 12px 12px;}
+.opt h2{font-size:15px;margin:0 2px 2px;}
+.opt p{font-size:12.5px;color:#4A4744;line-height:1.6;margin:0 2px 10px;}
+.week{background:#fff;border-radius:12px;display:grid;grid-template-columns:repeat(7,1fr);padding:4px 2px;}
+.day{height:96px;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:3px;font:700 11px "Space Grotesk";}
+.n{padding:0 5px;border-radius:7px;line-height:16px;}
+.mini{width:40px;height:54px;border-radius:2px;box-shadow:0 2px 4px -2px rgba(0,0,0,.45);margin:auto 0;flex:none;}
+.cnt{font:600 9px "Space Grotesk";color:#7A766F;}
+</style></head><body><div class="wrap">
+<h1>달력 칸 루틴 표시 — 여러 개일 때</h1>
+<p class="lead0">지금은 날짜 옆에 점이 세로로 쌓여 세 개까지만 보여요. 한 주(일~토)에 루틴을 0~6개 찍고, 사진 기록이 있는 날도 섞어 그렸어요. 칸 크기는 휴대폰 실제 크기와 같아요.</p>
+<div class="legend" id="lg"></div>
+<div class="grid" id="g"></div>
+</div>
+<script>
+const H=[["헬스","#3F8A6B"],["산책","#D08A3C"],["일기","#4D7FB8"],["물 2L","#C6607A"],["독서","#7E6CC0"],["스트레칭","#2F9C9A"]];
+document.getElementById("lg").innerHTML=H.map(h=>'<span><i style="background:'+h[1]+'"></i>'+h[0]+"</span>").join("");
+/* 일~토: [찍은 루틴 개수, 사진 기록] */
+const W=[[1,0],[2,1],[3,0],[4,1],[5,0],[6,1],[0,1]];
+const ph=["linear-gradient(#2C3650,#5B6C8F)","linear-gradient(#F6D9A8 40%,#9DBA7E 40%)","linear-gradient(#E9A86B,#5B4C7A)","linear-gradient(#F2D9A6 40%,#6E8F58 40%)"];
+const tick='<svg viewBox="0 0 24 24" width="8" height="8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const O=[];
+/* A 날짜 아래 가로 점 줄 */
+O.push(["A. 날짜 아래 가로 점","점을 날짜 바로 아래 가로로 놓아요. 한 줄에 4개, 넘치면 다음 줄로 6개까지. 사진은 그 아래.",(n,p,i)=>{const d=H.slice(0,n);return '<span class="n">'+(i+7)+'</span><span style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:30px;min-height:'+(n?"":"0")+'">'+d.map(h=>'<i style="width:6px;height:6px;border-radius:50%;background:'+h[1]+'"></i>').join("")+"</span>"+(p?'<span class="mini" style="background:'+ph[i%4]+'"></span>':"");}]);
+/* B 칸 아래쪽 색 띠 */
+O.push(["B. 칸 맨 아래 색 띠","칸 아래쪽에 루틴 색을 나눈 얇은 띠. 몇 개든 같은 자리, 같은 크기라 달력이 가장 정돈돼 보여요. 많이 한 날일수록 띠가 알록달록해요.",(n,p,i)=>{const d=H.slice(0,n);return '<span class="n">'+(i+7)+"</span>"+(p?'<span class="mini" style="background:'+ph[i%4]+'"></span>':'<span style="flex:1"></span>')+(n?'<span style="display:flex;gap:1.5px;width:82%;height:5px;margin-bottom:4px">'+d.map(h=>'<i style="flex:1;border-radius:2px;background:'+h[1]+'"></i>').join("")+"</span>":'<span style="height:9px"></span>');}]);
+/* C 날짜 둘레 고리 */
+O.push(["C. 날짜를 두르는 고리","날짜 숫자 둘레를 루틴 색으로 나눈 고리로 감싸요. 도장을 찍은 느낌이 가장 강하고, 6개도 한 고리에 들어가요.",(n,p,i)=>{const d=H.slice(0,n);const bg=n?"conic-gradient("+d.map((h,k)=>h[1]+" "+(k/n*100+1)+"% "+((k+1)/n*100-1)+"%, #fff "+((k+1)/n*100-1)+"% "+((k+1)/n*100+1)+"%").join(",")+")":"none";return '<span style="width:24px;height:24px;border-radius:50%;background:'+bg+';display:grid;place-items:center;margin-top:-2px"><span class="n" style="background:#fff;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;padding:0">'+(i+7)+"</span></span>"+(p?'<span class="mini" style="background:'+ph[i%4]+';margin-top:auto"></span>':"");}]);
+/* D 개수 도장 */
+O.push(["D. 체크 도장 + 개수","날짜 옆에 작은 체크 도장 하나와 개수. 색은 첫 번째 루틴 색. 가장 간단하고 깔끔하지만 어떤 루틴인지는 날짜를 눌러야 보여요.",(n,p,i)=>'<span style="display:flex;align-items:center;gap:2px"><span class="n">'+(i+7)+"</span>"+(n?'<span style="width:13px;height:13px;border-radius:50%;background:'+H[0][1]+';display:grid;place-items:center;transform:rotate(-12deg)">'+tick+'</span>'+(n>1?'<span class="cnt">'+n+"</span>":""):"")+"</span>"+(p?'<span class="mini" style="background:'+ph[i%4]+'"></span>':"")]);
+/* E 사진 위 작은 점 띠 */
+O.push(["E. 사진 아래 붙은 점 줄","사진이 있으면 사진 바로 아래에, 없으면 칸 가운데에 가로 점 줄. 점 6개까지 한 줄(작게)로 넣어요.",(n,p,i)=>{const d=H.slice(0,n);const dots='<span style="display:flex;gap:2px;justify-content:center">'+d.map(h=>'<i style="width:5px;height:5px;border-radius:50%;background:'+h[1]+'"></i>').join("")+"</span>";return '<span class="n">'+(i+7)+"</span>"+(p?'<span style="margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:4px"><span class="mini" style="background:'+ph[i%4]+';margin:0"></span>'+(n?dots:"")+"</span>":(n?'<span style="margin:auto 0">'+dots+"</span>":""));}]);
+/* F 루틴만 있는 날은 큰 도장 */
+O.push(["F. 사진 없는 날은 큰 도장","사진 기록이 없는 날은 칸 가운데 큰 도장(여러 개면 색 나눔), 사진이 있는 날은 사진 아래 색 띠. 빈 칸이 줄어 달력이 더 꽉 차 보여요.",(n,p,i)=>{const d=H.slice(0,n);const bg=n===1?d[0][1]:"conic-gradient("+d.map((h,k)=>h[1]+" "+(k/n*100)+"% "+((k+1)/n*100)+"%").join(",")+")";
+  return '<span class="n">'+(i+7)+"</span>"+(p?'<span style="margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:3px"><span class="mini" style="background:'+ph[i%4]+';margin:0"></span>'+(n?'<span style="display:flex;gap:1.5px;width:40px;height:4px">'+d.map(h=>'<i style="flex:1;border-radius:2px;background:'+h[1]+'"></i>').join("")+"</span>":"")+"</span>":(n?'<span style="margin:auto 0;width:30px;height:30px;border-radius:50%;background:'+bg+';display:grid;place-items:center;transform:rotate(-12deg);box-shadow:0 2px 4px -2px rgba(0,0,0,.35)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':""));}]);
+document.getElementById("g").innerHTML=O.map(o=>'<div class="opt"><h2>'+o[0]+"</h2><p>"+o[1]+'</p><div class="week">'+W.map((w,i)=>'<div class="day">'+o[2](w[0],w[1],i)+"</div>").join("")+"</div></div>").join("");
+</script>
+</body></html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 일 도장 — 어디서 찍을까</title>
+<style>
+@font-face{font-family:"Gowun Dodum";src:url(../../www/fonts/GowunDodum-Regular.woff2) format("woff2");}
+@font-face{font-family:"Space Grotesk";src:url(../../www/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;}
+*{box-sizing:border-box;}
+body{margin:0;background:#E4E2DE;color:#1A1917;font-family:"Gowun Dodum",sans-serif;padding:26px 24px 60px;}
+.wrap{max-width:1560px;margin:0 auto;}
+h1{font-size:22px;margin:0 0 8px;}
+.lead0{color:#5E5B57;font-size:14px;line-height:1.7;margin:0 0 22px;max-width:1000px;}
+.phones{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;}
+.ph{width:300px;height:620px;background:#F7F6F3;border-radius:26px;border:1px solid #DAD6CF;overflow:hidden;box-shadow:0 12px 30px -16px rgba(0,0,0,.3);position:relative;}
+.cap{width:300px;font-size:12.5px;color:#4A4744;line-height:1.6;margin:10px 4px 0;}
+.cap b{color:#1A1917;font-size:13.5px;display:block;margin-bottom:2px;}
+.cap em{font-style:normal;color:#3F8A6B;}
+.hd{padding:14px 14px 2px;display:flex;justify-content:space-between;align-items:flex-start;}
+.hd h2{margin:0;font-size:18px;}
+.hd small{color:#7A766F;font-size:10.5px;display:block;}
+.body{padding:2px 10px;}
+.mh{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;}
+.mh .ar{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #E6E2DB;display:grid;place-items:center;font-size:13px;}
+.mh .m{text-align:center;}
+.mh .m b{font-size:15px;display:block;}
+.mh .m small{font-size:9.5px;color:#7A766F;}
+.cchips{display:flex;gap:8px;font-size:10.5px;margin:2px 2px 6px;color:#4A4744;align-items:center;}
+.cchips b{border-bottom:2px solid #1A1917;padding-bottom:1px;}
+.cchips i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:3px;vertical-align:1px;}
+.cal{background:#fff;border-radius:12px;padding:6px 4px 4px;position:relative;}
+.wds,.days{display:grid;grid-template-columns:repeat(7,1fr);}
+.wds span{text-align:center;font-size:9.5px;color:#4A4744;padding-bottom:3px;}
+.day{height:42px;position:relative;text-align:center;font:9.5px "Space Grotesk";color:#1A1917;}
+.day .n{display:inline-block;min-width:16px;line-height:16px;border-radius:8px;}
+.day.tod .n{background:#1A1917;color:#fff;}
+.day.sel{background:#F3F0EA;border-radius:7px;}
+.day.fut{opacity:.4;}
+.day .mini{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:16px;height:20px;border-radius:2px;}
+.day .hs{position:absolute;top:2px;right:3px;display:flex;flex-direction:column;gap:2px;}
+.day .hs i{width:6px;height:6px;border-radius:50%;box-shadow:0 0 0 1.5px #fff;}
+.ck{width:14px;height:14px;border-radius:50%;border:1.5px solid #CFC8BD;display:inline-grid;place-items:center;vertical-align:middle;flex:none;}
+.ck.on{border:0;}
+.ck svg{width:8px;height:8px;}
+.fab{position:absolute;right:14px;bottom:62px;background:#1A1917;color:#fff;border-radius:999px;padding:9px 14px;font-size:12.5px;box-shadow:0 6px 16px -6px rgba(0,0,0,.4);}
+.nav{position:absolute;left:0;right:0;bottom:0;height:50px;background:rgba(247,246,243,.96);border-top:1px solid #E6E2DB;display:flex;justify-content:space-around;align-items:center;font-size:9.5px;color:#9A958D;}
+.nav b{color:#1A1917;}
+.dim{position:absolute;inset:0;background:rgba(26,25,23,.35);}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 16px;box-shadow:0 -8px 24px rgba(0,0,0,.15);}
+.sheet h4{margin:0 0 2px;font-size:14px;}
+.sheet .sub{font-size:11px;color:#7A766F;margin:0 0 10px;}
+.btn{border:1px solid #E1DCD3;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;}
+.btn.k{background:#1A1917;color:#fff;border-color:#1A1917;}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #E1DCD3;background:#fff;border-radius:999px;padding:5px 11px 5px 6px;font-size:12px;}
+.grid7{display:grid;grid-template-columns:44px repeat(7,1fr);gap:3px 2px;align-items:center;font-size:11px;}
+.grid7 .h{text-align:center;font:9.5px "Space Grotesk";color:#9A958D;}
+.grid7 .h b{display:block;font:600 11px "Space Grotesk";color:#1A1917;}
+.grid7 .h.t b{background:#1A1917;color:#fff;border-radius:8px;width:18px;margin:0 auto;}
+.cell{height:24px;display:grid;place-items:center;}
+.cell .ck{width:18px;height:18px;}
+.cell .ck svg{width:10px;height:10px;}
+.cell.fut .ck{border-style:dashed;opacity:.5;}
+.pop{position:absolute;background:#fff;border-radius:14px;box-shadow:0 10px 28px -6px rgba(0,0,0,.3);padding:10px 11px;width:170px;z-index:3;}
+.pop:after{content:"";position:absolute;width:12px;height:12px;background:#fff;transform:rotate(45deg);left:var(--ax,30px);top:-5px;}
+.pop b{font-size:12px;display:block;margin-bottom:6px;}
+.pop .r{display:flex;align-items:center;gap:7px;font-size:12px;padding:5px 2px;}
+.toast{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);background:#2A2825;color:#fff;border-radius:999px;padding:7px 13px;font-size:11px;white-space:nowrap;}
+.banner{position:absolute;left:10px;right:10px;top:58px;background:#2A2825;color:#fff;border-radius:12px;padding:8px 11px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;z-index:2;}
+.banner .pill{background:transparent;color:#fff;border-color:#55524D;padding:3px 9px 3px 5px;font-size:11px;}
+.notes{max-width:1240px;margin:28px 0 0;font-size:13.5px;line-height:1.8;color:#3F3C39;background:#F7F6F3;border-radius:16px;padding:16px 20px;border:1px solid #DAD6CF;}
+</style></head><body><div class="wrap">
+<h1>한 일 도장 — 어디서 찍을까</h1>
+<p class="lead0">달력 모습은 그대로 두고, 한 일을 찍는 자리만 다르게 한 다섯 가지예요. 모두 <b>깜빡하고 못 찍은 지난날도</b> 찍을 수 있게 했어요(다가올 날은 못 찍어요). 초록 = 헬스, 주황 = 산책.</p>
+<div class="phones" id="phones"></div>
+<div class="notes"><b>공통</b> · 도장은 도감 카드가 되지 않아요 · 다시 누르면 지워져요 · 할 일 이름·색은 설정 → 한 일 관리 · 날짜 칸에는 오른쪽 위 작은 점만.</div>
+</div>
+<script>
+const G="#3F8A6B",O="#D08A3C";
+const tick='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ck=c=>c?'<span class="ck on" style="background:'+c+'">'+tick+"</span>":'<span class="ck"></span>';
+const gym=[1,3,4,7,8,10,11,13],walk=[2,5,9,12];
+const rec={3:"linear-gradient(#2C3650,#5B6C8F)",9:"#E9E6E0",13:"linear-gradient(#F6D9A8 40%,#9DBA7E 40%)",14:"linear-gradient(#F2D9A6 40%,#6E8F58 40%)"};
+function cal(o){o=o||{};let h='<div class="cal"><div class="wds">'+"일월화수목금토".split("").map((d,i)=>"<span"+(i===0?' style="color:#C0574E"':i===6?' style="color:#3D5FB0"':"")+">"+d+"</span>").join("")+'</div><div class="days"><span></span><span></span>';
+  for(let d=1;d<=31;d++){const a=[];if(gym.includes(d)||(o.extra&&o.extra.includes(d)))a.push(G);if(walk.includes(d))a.push(O);
+    const hs=a.length?'<span class="hs">'+a.map(c=>'<i style="background:'+c+'"></i>').join("")+"</span>":"";
+    const ring=o.mode&&d<=14&&!a.length?'<span style="position:absolute;left:50%;top:21px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;border:1.5px dashed #CFC8BD"></span>':"";
+    const big=o.mode&&a.includes(G)?'<span style="position:absolute;left:50%;top:20px;transform:translateX(-50%) rotate(-12deg);width:18px;height:18px;border-radius:50%;background:'+G+';display:grid;place-items:center;opacity:.9">'+tick.replace('stroke-width="4"','stroke-width="4" width="10" height="10"')+"</span>":"";
+    h+='<div class="day'+(d===14?" tod":"")+(d===(o.sel||14)?" sel":"")+(d>14?" fut":"")+'"><span class="n">'+d+"</span>"+(o.mode?(big||ring):(rec[d]?'<span class="mini" style="background:'+rec[d]+'"></span>':""))+(o.mode?"":hs)+"</div>";}
+  return h+"</div>"+(o.pop||"")+"</div>";}
+const head=(right)=>'<div class="hd"><div><h2>달력</h2><small>날짜별로 보는 수집첩</small></div>'+(right||"")+"</div>";
+const month=(sub)=>'<div class="mh"><span class="ar">‹</span><div class="m"><b>2026년 12월</b><small>'+(sub||"이번 달에 5개 주웠어요")+'</small></div><span class="ar">›</span></div>';
+const chips=(extra)=>'<div class="cchips"><b>전체 5</b><span><i style="background:#4F8475"></i>책 1</span><span><i style="background:#5A6CB0"></i>영화 1</span><span><i style="background:#8E6FC6"></i>장소 2</span>'+(extra||"")+"</div>";
+const nav='<div class="nav"><span>도감</span><span>진열장</span><b>달력</b><span>모아보기</span><span>설정</span></div>';
+const P=[];
+/* A: 날짜 길게 누르기 */
+P.push(['<div class="ph">'+head()+'<div class="body">'+month()+chips()+cal({sel:10,pop:'<div class="pop" style="left:96px;top:150px;--ax:40px"><b>12월 10일 목요일</b><div class="r">'+ck(G)+'헬스</div><div class="r">'+ck()+'산책</div></div>'})+'</div><div class="fab">+ 담기</div>'+nav+"</div>",
+ "A. 날짜를 길게 누르기","달력에서 날짜를 꾹 누르면 그날의 한 일 목록이 작게 떠요. 지난날도 같은 방법. <em>화면에 버튼이 하나도 안 늘어요.</em> 대신 처음엔 모를 수 있어 한 번 안내가 필요해요."]);
+/* B: 담기 버튼 옆 작은 도장 버튼 */
+P.push(['<div class="ph">'+head()+'<div class="body">'+month()+chips()+cal()+'</div><div class="fab">+ 담기</div><div style="position:absolute;right:104px;bottom:62px;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #E1DCD3;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.3)"><span class="ck on" style="background:'+G+';width:20px;height:20px">'+tick+'</span></div>'+nav+'<div class="dim" style="background:rgba(26,25,23,.25)"></div><div class="sheet"><h4>한 일 도장</h4><p class="sub">이번 주 · 빈 칸을 누르면 찍혀요</p><div class="grid7"><span></span>'+["7","8","9","10","11","12","13"].map((d,i)=>'<span class="h">'+"월화수목금토일"[i]+"<b>"+d+"</b></span>").join("")+'<span>헬스</span>'+[1,1,0,1,1,0,1].map(v=>'<span class="cell">'+ck(v?G:"")+"</span>").join("")+'<span>산책</span>'+[0,0,1,0,0,1,0].map(v=>'<span class="cell">'+ck(v?O:"")+"</span>").join("")+'</div><div style="display:flex;justify-content:space-between;margin-top:12px"><span class="btn">‹ 지난주</span><span class="btn k">다 됐어요</span></div></div></div>',
+ "B. 담기 옆 작은 도장 버튼","오른쪽 아래 '+ 담기' 옆에 동그란 도장 버튼. 누르면 <em>한 주가 표로</em> 떠서 지난 며칠을 한꺼번에 채우기 좋아요. 지난주로도 넘길 수 있어요."]);
+/* C: 머리말 오른쪽 아이콘 → 도장 모드 */
+P.push(['<div class="ph">'+head('<span class="pill" style="background:#1A1917;color:#fff;border-color:#1A1917;margin-top:4px">'+ck("#fff").replace("background:#fff","background:rgba(255,255,255,.25)")+"도장 찍는 중</span>")+'<div class="body">'+month("헬스 · 12월에 9번")+'<div class="cchips"><span class="pill" style="padding:3px 9px 3px 5px;font-size:11px;border-color:'+G+';color:'+G+'"><span class="ck on" style="background:'+G+';width:11px;height:11px"></span>헬스</span><span class="pill" style="padding:3px 9px 3px 5px;font-size:11px"><span class="ck" style="width:11px;height:11px"></span>산책</span></div>'+cal({mode:1,extra:[14]})+'<div style="text-align:center;margin-top:10px"><span class="btn k">다 찍었어요</span></div></div><div class="toast">12월 14일 헬스 도장 쾅!</div>'+nav+"</div>",
+ "C. 머리말 버튼으로 도장 모드","달력 오른쪽 위 작은 도장 버튼을 누르면 달력이 잠깐 <em>도장판</em>이 돼요. 할 일을 고르고 날짜를 톡톡 누르면 바로 찍혀요. 한 달치 놓친 날을 채우기 가장 쉬워요."]);
+/* D: 칩 줄 끝에 '한 일' 칩 */
+P.push(['<div class="ph">'+head()+'<div class="body">'+month()+chips('<span style="margin-left:auto;border:1px dashed #CFC8BD;border-radius:999px;padding:2px 8px;color:#4A4744">'+'<span class="ck on" style="background:'+G+';width:10px;height:10px"></span> 한 일</span>')+cal({sel:12})+'<div style="display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:12px"><b style="font-size:13px">12월 12일 토요일</b><span style="margin-left:auto" class="pill">'+ck()+'헬스</span><span class="pill">'+ck(O)+'산책</span></div></div><div class="fab" style="bottom:62px">+ 담기</div>'+nav+"</div>",
+ "D. 고른 날 이름 옆 (지난 시안 자리, 더 작게)","날짜를 누르면 그날 이름 옆에 작은 할 일 버튼이 붙어요. 지난날도 날짜만 누르면 돼요. 칩 줄 끝 '한 일'은 할 일 점만 따로 보기."]);
+/* E: 담기 화면 맨 위 */
+P.push(['<div class="ph" style="background:#B9B6B1">'+'<div class="sheet" style="top:70px;padding-top:14px"><p style="margin:0 0 4px;font-size:10.5px;color:#7A766F">무엇을 담을까요?</p><div style="display:flex;gap:6px;margin-bottom:12px"><span class="pill" style="padding:6px 11px">기억 담기</span><span class="pill" style="padding:6px 11px;background:#1A1917;color:#fff;border-color:#1A1917">한 일 도장</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:14px">날짜</b><span class="pill" style="padding:5px 11px">‹ 12월 13일 (토) ›</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill" style="padding:8px 13px 8px 8px;border-color:'+G+'">'+ck(G)+'헬스</span><span class="pill" style="padding:8px 13px 8px 8px">'+ck()+'산책</span><span class="pill" style="padding:8px 12px;border-style:dashed;color:#9A958D">+ 새 할 일</span></div><p class="sub" style="margin-top:10px">어제는 헬스를 찍지 않았어요. 지금 찍을까요?</p><div style="display:flex;gap:8px;margin-top:14px"><span class="btn" style="flex:1;text-align:center">닫기</span><span class="btn k" style="flex:1;text-align:center">찍기</span></div></div></div>',
+ "E. '+ 담기'를 누르면 고르기","담기 버튼 하나로 '기억 담기 / 한 일 도장' 중에 골라요. 날짜를 ‹ › 로 바꿔 지난날도 찍고, <em>어제 빠뜨린 걸 먼저 알려 줘요.</em> 달력 화면은 전혀 안 바뀌어요."]);
+document.getElementById("phones").innerHTML=P.map(p=>"<div>"+p[0]+'<p class="cap"><b>'+p[1]+"</b>"+p[2]+"</p></div>").join("");
+</script>
+</body></html>
