@@ -1467,7 +1467,7 @@ let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):(()=>{try
 let shelfStyle="",shelfFilter="all",bookFace="spine",shelfOrder=[],orderMode=false,orderSel="";
 let looks=null,edit=null;
 const GKEY="jusom-group-";
-function groupMode(v){if(v!=="shelf")return "month";try{return localStorage.getItem(GKEY+v)==="month"?"month":"all";}catch(e){return "all";}}
+function groupMode(v){const d=v==="shelf"?"all":"month";if(v!=="shelf"&&v!=="dogam")return "month";try{const s=localStorage.getItem(GKEY+v);return s==="month"||s==="all"?s:d;}catch(e){return d;}}/* 진열장은 처음 전체, 도감은 처음 월별 */
 function setGroupMode(v,m){try{localStorage.setItem(GKEY+v,m);}catch(e){}render();}
 function grpHTML(v){const m=groupMode(v);return '<div class="mseg" role="group" aria-label="진열 방식"><button data-grp="all" aria-pressed="'+(m==="all")+'">전체</button><button data-grp="month" aria-pressed="'+(m==="month")+'">월별</button></div>';}
 function bindGrp(v){document.querySelectorAll("[data-grp]").forEach(b=>b.addEventListener("click",()=>setGroupMode(v,b.dataset.grp)));}
@@ -2008,7 +2008,7 @@ function renderHead(){
     return;
   }
   if(view==="dogam"){
-    const fon=sortMode!=="new"||special!=="none";const canE=n>0&&special!=="wish";
+    const fon=sortMode!=="new"||special!=="none"||groupMode("dogam")==="all";const canE=n>0&&special!=="wish";
     h='<div><div class="ht"><h1>주섬주섬</h1></div><p class="sub"><span class="vol">VOL. '+n+'</span> · 나만의 취향 수집첩</p></div>'
       +'<div class="hb">'+(canE?'<button class="hbtn" id="editBtn" aria-label="도감 편집">'+ARRANGE_IC+"</button>":"")+'<button class="hbtn" id="searchBtn" aria-label="검색" aria-expanded="'+(searchOpen||!!query)+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>'
       +'<button class="hbtn'+(fon?" on":"")+'" id="sortBtn" aria-label="늘어놓기'+(fon?", 바꿔 둠":"")+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>'+(fon?'<span class="dot"></span>':"")+"</button></div>";
@@ -2144,7 +2144,11 @@ function galleryHTML(list,nm,W,o){
     const B=bi%2===0?GAL_A:GAL_B;const mir=(bi>>1)%2===1;
     if(B.c)B.c.forEach(cx=>{const x=mir?340-cx:cx;cones+='<span class="gcone" style="left:'+px(x-95)+"px;top:"+px(y-36)+"px;width:"+px(190)+"px;height:"+px(300)+'px"></span>';});
     for(const s of B.s){
-      if(i>=list.length)break;const e=list[i++];
+      if(i>=list.length)break;
+      /* 액자 모양(가로/세로)에 맞는 것을 바로 뒤 몇 개 안에서 골라 앞으로 당긴다(순서는 거의 그대로) */
+      {const want=s[2]>s[3]*1.1?1:s[3]>s[2]*1.1?-1:0;if(want){const fit=x=>{if(x._prop)return 0;const a=itemAR(x);return a>=1.15?1:a<=.87?-1:0;};
+        if(fit(list[i])!==want){for(let j=i+1;j<Math.min(list.length,i+5);j++){if(fit(list[j])===want){list=list.slice();const [m]=list.splice(j,1);list.splice(i,0,m);break;}}}}}
+      const e=list[i++];
       const w=s[2],h=s[3],x=mir?340-s[0]-w:s[0];
       const pos="left:"+px(x)+"px;top:"+px(y+s[1])+"px;width:"+px(w)+"px;height:"+px(h)+"px";
       if(e._prop){const t="p:"+e.id;const dm=PROP_DIM[e.kind]||[40,44];const f=Math.min(px(w)/dm[0],px(h)/dm[1])*(e.size==="small"?.75:1);
@@ -2169,7 +2173,9 @@ function gridHTML(list,nm,tier,W,o){
     if(e._prop){const t="p:"+e.id;const big=e.size==="big";const cs=big?Math.min(2,g.cols):1,rs=big?2:1;const k=e.size==="small"?.75:1;
       const bw=cs*cw+(cs-1)*gap-14,bh=rs*g.rowH+(rs-1)*gap-(tier.id==="glass"?30:20);const dm=PROP_DIM[e.kind]||[40,44];const f=Math.min(bw/dm[0],bh/dm[1])*k;
       return '<button class="scell pcell'+S(t)+'" data-sid="'+esc(t)+'" aria-label="소품: '+esc(PROP_NAME[e.kind]||"")+'" style="grid-column:span '+cs+";grid-row:span "+rs+'"><span class="spot"></span><span class="vw">'+propSVG(e.kind,Math.round(dm[0]*f),Math.round(dm[1]*f))+"</span></button>";}
-    const sh=shapeIn(e);const s0=sp[sh]||[1,1];const big=e.size==="big";const s=big?[Math.min(s0[0]+1,g.cols),s0[1]+1]:s0;const cs=Math.min(s[0],g.cols);
+    const sh=shapeIn(e);let s0=sp[sh]||[1,1];
+    /* 모양만 보지 않고 실제 비율로 칸을 고른다: 가로 사진은 가로 칸, 네모난 것은 네모 칸 */
+    const ar=itemAR(e);if(ar>=1.25&&s0[0]<=s0[1])s0=[2,1];else if(ar>.88&&ar<1.25&&s0[1]>s0[0])s0=s0[0]>=2?[2,2]:[1,1];const big=e.size==="big";const s=big?[Math.min(s0[0]+1,g.cols),s0[1]+1]:s0;const cs=Math.min(s[0],g.cols);
     const k=e.size==="small"?.78:1;
     const bw=(cs*cw+(cs-1)*gap-14)*k;const bh=(s[1]*g.rowH+(s[1]-1)*gap-(tier.id==="glass"?46:32)-(tier.id==="museum"?18:0))*k;
     const gold=false,gpos="";const v=vis(e,bw,bh);const rare=e.rating===5;const t="e:"+e.id;const hd=(e._d&&e._d.hide)||{};
@@ -2519,7 +2525,7 @@ function openThemePicker(){
   h+='<p class="lab2">선반 소재</p><div class="fchips">'+Object.keys(MATERIALS).map(k=>'<button type="button" class="chip" data-tmat="'+k+'">'+MATERIALS[k].nm+"</button>").join("")+"</div>";
   h+='<p class="lab2">장식</p><div class="fchips"><button type="button" class="chip" data-tdc="">없음</button>'+Object.keys(DECOS).map(k=>'<button type="button" class="chip" data-tdc="'+k+'">'+DECO_NAME[k]+"</button>").join("")+"</div>"+'<p class="lab2">그림자</p><div class="seg">'+Object.keys(SHADOWS).map(k=>'<button type="button" data-tsh="'+k+'">'+SHADOWS[k][0]+"</button>").join("")+"</div>";
   h+='<p class="lab2">조명</p><div class="seg">'+Object.keys(LIGHTS).map(k=>'<button type="button" data-tli="'+k+'">'+LIGHTS[k]+"</button>").join("")+"</div></details>";
-  if(!inEd)h+='<p class="lab2" style="margin-top:16px">책장 종류</p>'+tierRowsHTML(true);
+  h+='<p class="lab2" style="margin-top:16px">책장 종류</p>'+tierRowsHTML(true);/* 꾸미기 중에도 고를 수 있게(바로 저장됨) */
   h+='<div class="dfoot"><button class="btn" id="thCancel">취소</button><button class="btn primary" id="thApply">적용하기</button></div>';
   openSheet(h,"나만의 진열장");$("sheet").classList.add("tall");
   const paint=()=>{const s=themeSpec(st);themePreview=st;applyShelfTheme();setVars($("thPrev"),themeVars(st));$("thPrev").dataset.th=s.id+(s.dark?" dark":"");
@@ -2912,6 +2918,8 @@ function renderDogam(main){
     h+='<div class="empty">'+(!entries.length?'<div class="big">수집첩이 아직 텅 비어 있어요</div>오른쪽 아래 <b>＋ 담기</b>로 첫 기억을 담아보세요.'+(samplesAvailable?'<div style="margin-top:14px"><button class="btn" id="emptySample">샘플로 먼저 둘러보기</button></div>':""):special==="wish"?"모으는 중인 게 없어요. 보고 싶은 영화나 읽는 중인 책을 담아두세요.":special==="rare"?"아직 명예의 전당에 오른 기억이 없어요. 별 5개를 주면 여기에 올라요.":special==="pocket"?"정리할 기억이 없어요. 주머니가 깨끗해요!":"조건에 맞는 기억이 없어요.")+"</div>";
   }else if(special==="wish"||sortMode==="rating"){
     h+='<div class="sect"><h2>'+(special==="wish"?"모으는 중":"별 많은 순")+"</h2><small>"+list.length+"개</small></div>"+justifiedHTML(list,special==="wish"?null:nm,Math.min(640,main.clientWidth||362));
+  }else if(!E&&groupMode("dogam")==="all"){
+    h+='<div class="sect"><h2>'+(special==="pocket"?"정리 전":special==="rare"?"명예의 전당":filter!=="all"?esc(catOf(filter).name):"전체")+"</h2><small>"+list.length+"개</small></div>"+justifiedHTML(list,nm,Math.min(640,main.clientWidth||362));
   }else{
     const groups=[];list.forEach(e=>{const k=e.date.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k:k,items:[]};groups.push(g);}g.items.push(e);});
     groups.forEach(g=>{const p=g.k.split("-");h+='<div class="sect mhd"><h2><span class="sr">'+p[0]+"년 "+(+p[1])+'월</span><b aria-hidden="true">'+(+p[1])+'</b><span class="my" aria-hidden="true">'+MON[+p[1]-1]+" "+p[0]+"</span></h2><small>"+g.items.length+"개</small></div>"+justifiedHTML(g.items,nm,Math.min(640,main.clientWidth||362));});
@@ -2932,11 +2940,13 @@ function openSort(){
   const opt=(attr,k,l,cur)=>'<button type="button" data-'+attr+'="'+k+'" aria-pressed="'+(cur===k)+'">'+l+"</button>";
   let h='<p class="eyebrow">ARRANGE</p><h3>늘어놓기</h3><div class="field"><span class="lab">늘어놓는 순서</span><div class="seg" role="group" aria-label="늘어놓는 순서">'+opt("so","new","최근 것부터",sortMode)+opt("so","old","처음 것부터",sortMode)+opt("so","rating","별 많은 순",sortMode)+"</div></div>";
   h+='<div class="field"><span class="lab">모아 보기</span><div class="seg" role="group" aria-label="모아 보기">'+opt("spc","none","전체",special)+opt("spc","rare","명예의 전당",special)+opt("spc","pocket","정리 전",special)+opt("spc","wish","모으는 중",special)+"</div></div>";
+  h+='<div class="field"><span class="lab">진열 방식</span>'+grpHTML("dogam").replace('class="mseg"','class="seg"')+"</div>";
   h+='<div class="actions"><button class="btn" id="soReset">처음대로</button><button class="btn primary" id="soDone">확인</button></div>';
   openSheet(h,"늘어놓기");
   const bind=(attr,set)=>document.querySelectorAll("[data-"+attr+"]").forEach(b=>b.addEventListener("click",()=>{set(b.dataset[attr]);document.querySelectorAll("[data-"+attr+"]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();}));
   bind("so",v=>{sortMode=v;});bind("spc",v=>{special=v;});
-  $("soReset").addEventListener("click",()=>{sortMode="new";special="none";closeSheet();render();});
+  document.querySelectorAll("#sheet [data-grp]").forEach(b=>b.addEventListener("click",()=>{setGroupMode("dogam",b.dataset.grp);document.querySelectorAll("#sheet [data-grp]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();}));
+  $("soReset").addEventListener("click",()=>{sortMode="new";special="none";closeSheet();setGroupMode("dogam","month");});
   $("soDone").addEventListener("click",closeSheet);
 }
 /* 진열장 '보기': 진열 방식(전체/월별)은 바로 바뀌고, 책장·테마는 나만의 진열장 창으로 */

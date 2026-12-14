@@ -234,6 +234,17 @@ T("개인 백업 파일을 불러오면 기록이 하나도 빠지지 않아요"
   }
 });
 
+T("도감 · 늘어놓기에서 진열 방식을 전체로 바꾸면 달 구분 없이 한 줄기로 보여요", async () => {
+  await loadSamples();
+  ok($$("#main .sect").length > 1, "처음엔 월별");
+  $1("#sortBtn").click(); await wait(() => $1('#sheet [data-grp="all"]'), 2000, "진열 방식");
+  $1('#sheet [data-grp="all"]').click(); await sleep(100);
+  eq($$("#main .sect").length, 1, "전체는 한 덩어리");
+  $1('#sheet [data-grp="month"]').click(); await sleep(100);
+  ok($$("#main .sect").length > 1, "월별로 돌아옴");
+  $1("#soDone").click();
+});
+
 T("표 백업: 엑셀로 받은 걸 다시 읽으면 같고, 다른 앱 CSV도 칸 이름으로 맞춰 불러와요", async () => {
   await loadSamples();
   const J = W().jusomTable, rows = J.tableRows();

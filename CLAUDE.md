@@ -47,7 +47,7 @@
   - photo는 위아래가 물결처럼 파인 옛날 사진(`printV`, CSS mask라 그림자는 `.s-photo`의 drop-shadow로), 책 표지 사진은 직각 모서리에 표지 비율 그대로(`bookAR`, 잘리지 않게), polaroid는 두 장 겹친 즉석 사진(`polV`, 아래 여백에 제목·날짜), ticket은 귀퉁이가 파인 종이 티켓 안의 사진 창(`tkC`, 글자는 사진 밖 종이에만). 시안 비교는 `docs/mockups/card-designs.html`.
 - 도감 배치: 줄 맞춤(justified) `justifiedHTML()` — 줄마다 높이를 조정해 폭을 꽉 채움.
 - 진열장 머리말: 동그란 버튼 꾸미기(`#ordStart`)·사진으로 남기기(`#shotBtn`)·보기(`#viewBtn` → `openShelfView()`: 전체/월별, 책장과 테마 `#tierBtn` → `openThemePicker()`). 회색 설명 글("N개를 진열해 두었어요")은 둔다.
-- 진열장 4단계: 원목 책장 → 유리 진열장(30) → 조명 갤러리(60) → 나만의 미술관(100). `TIERS`, `woodHTML()`, `gridHTML()`.
+- 진열장 4단계: 원목 책장 → 유리 진열장(30) → 조명 갤러리(60) → 나만의 미술관(100). `TIERS`, `woodHTML()`, `gridHTML()`. 유리·미술관 칸(`SPAN_G`)은 모양만이 아니라 `itemAR()`로 고른다(가로 1.25 이상은 가로 칸, 네모는 네모 칸). 갤러리 벽은 액자 가로/세로에 맞는 것을 바로 뒤 4개 안에서 당겨 온다. 꾸미기 → 테마에서도 책장 종류를 고를 수 있다(바로 저장).
 - 보이는 모습은 기록과 따로 `looks`에 저장한다 (`cleanLooks()` 참고). 기록(entry)은 건드리지 않는다.
   - `looks.dogam` {order, items:{id:{size,design}}} — 도감 편집
   - `looks.shelf` {order, items:{id:{size,archived,design}}, shelves:[{id,name,slots:["e:id"|"p:id"]}]|null, props, noDeco} — 진열장 꾸미기·보관함·소품
@@ -59,6 +59,7 @@
   - order가 null이면 예전 공용 `shelfOrder`, size가 없으면 예전 `entry.size`를 따른다(하위 호환). 화면은 `asLook(ctx,e)`로 만든 복사본을 그린다.
 - 편집 모드: `edit`(draft·undo·sel) — `startEdit()`/`finishEdit()`. 도감 편집과 진열장 꾸미기가 같은 구조, 길게 누르기·끌기는 `onPressDown`/`onPressMove`/`beginDrag`. 길게 눌러 편집이 켜진 뒤 손을 떼지 않고 끌면 바로 옮기고(`press.armed`, 누른 칸은 `.dhold`에 맡겨 터치 유지), 편집 중에는 끌기만 해도 옮긴다(터치는 옆으로 끌 때만, 위아래는 화면 넘기기).
 - 도감 한 줄에는 카드가 많아야 3개(`justifiedHTML`).
+- 도감 진열 방식: 늘어놓기(`openSort`)의 "진열 방식" 전체/월별(`groupMode("dogam")`, 처음 월별, 기기별 localStorage). 전체는 달 구분 없이 한 덩어리. 편집 중에는 늘 월별.
 - 다시 보기·다시 가기: 같은 종류 + 같은 제목(띄어쓰기·문장부호 무시, `rvKey`)이면 날짜 순으로 센다(`revisitMap()`, 한 번 그리는 동안만 저장). 두 번째부터 카드 글줄에 `.pk.rv` "두 번째" 표시, 자세히 보기에 "같은 기억, 다른 날" 줄(`.rvrow`, 누르면 그 기록으로).
 - 진열장 티켓(`vis0` ticket): 네 귀퉁이가 둥글게 파인 크림색 종이 티켓(`.tkp`, radial-gradient mask) 안에 귀퉁이가 작게 파인 사진(`.tkp>i`), 글자 없음. 도감 티켓 카드(`.s-ticket .ppr` + `.tkw`)도 같은 모양. 바닥 그림자는 `.v-tk::after`. 칸은 세로(`WOOD_BOX.ticket`, `SPAN_G` [1,2]). 시안 `docs/mockups/shelf-ticket2.html`의 1.
 - 수집품 디자인: `PRESETS`(기존 9가지 모양을 재사용), `openDesign(ctx,id)`, `designCls()`. 질감·스티커·입체 효과는 `decoLayers()`(`TEXTURES`, `STK_SVG`, `FXS`).
