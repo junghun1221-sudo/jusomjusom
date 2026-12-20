@@ -979,8 +979,8 @@ nav.bar{background:var(--navbg);-webkit-backdrop-filter:blur(16px);backdrop-filt
 .tstrip b{font-size:15px;font-weight:700;color:var(--cat);line-height:1;}
 .tstrip span{font-size:8px;letter-spacing:.08em;white-space:nowrap;}
 .tstrip em{font-style:normal;font-family:var(--fd);font-size:9px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.jgrid{display:flex;flex-direction:column;gap:10px;}
-.jrow{display:flex;gap:8px;justify-content:space-between;}
+.jgrid{display:flex;flex-direction:column;gap:3px;}
+.jrow{display:flex;gap:3px;justify-content:space-between;}
 .jrow.last{justify-content:flex-start;}
 .jitem{flex:none;min-width:0;}
 .jitem>.mcard{height:100%;width:100%;}
@@ -1827,17 +1827,23 @@ function itemAR(e){
   return ({poster:.75,book:.69,ticket:.81,photo:1,polaroid:1,postcard:1.33,receipt:.62,record:1,memo:1.15})[sh]||1;
 }
 function justifiedHTML(list,nm,W){
-  const GAP=8,PADW=12,CAPH=38,BASE=W<480?150:180;
+  const GAP=3,PADW=12,CAPH=38,BASE=W<480?150:180;
   const factor=r=>r.some(e=>e.size==="big")?1.55:(r.every(e=>e.size==="small")?.72:1);
   const fit=(r,sum)=>(W-PADW*r.length-GAP*(r.length-1))/sum;
   const rows=[];let row=[],sum=0;
+  /* 한 줄은 기본 3칸(카드 하나가 폭의 1/3쯤).
+     아주 넓은 카드가 모여 줄이 너무 낮아지면 그 앞에서 줄을 넘긴다 */
+  /* 크게 한 카드도 가로로 넓은 것만 2칸. 세로 카드는 늘 1칸이라 한 줄에 세로 두 개만 놓이지 않는다 */
+  const slot=e=>e.size==="big"&&itemAR(e)>=1.15?2:1;let used=0;
   list.forEach(e=>{
-    row.push(e);sum+=itemAR(e);
-    const target=BASE*factor(row);
-    /* 한 줄에는 많아야 3개(가장 작은 카드가 폭의 1/3) */
-    if(row.length>=3||sum*target+PADW*row.length+GAP*(row.length-1)>=W){rows.push({items:row,h:Math.min(fit(row,sum),BASE*2.4)});row=[];sum=0;}
+    const a=itemAR(e);
+    if(row.length&&fit(row.concat(e),sum+a)<BASE*.4){rows.push({items:row,h:Math.min(fit(row,sum),BASE*2.4)});row=[];sum=0;used=0;}
+    row.push(e);sum+=a;used+=slot(e);
+    if(used>=3){rows.push({items:row,h:Math.min(fit(row,sum),BASE*2.4)});row=[];sum=0;used=0;}
   });
-  if(row.length)rows.push({items:row,h:Math.min(BASE*factor(row),fit(row,sum)),last:true});
+  /* 덜 찬 마지막 줄도 카드 하나가 폭의 1/3쯤만 차지하게(두 개라고 반씩 커지지 않게). 크게 해 둔 카드가 있으면 그대로 */
+  const third=(W-GAP*2)/3-PADW;
+  if(row.length)rows.push({items:row,h:Math.min(fit(row,sum),third*used/sum),last:true});
   return '<div class="jgrid">'+rows.map(r=>'<div class="jrow'+(r.last?" last":"")+'">'+r.items.map(e=>{
     const w=Math.max(40,Math.floor(r.h*itemAR(e)+PADW));
     const E=edit&&edit.ctx==="dogam"&&!e.wish?edit:null;
@@ -2096,32 +2102,51 @@ function spineColor(e){
 function lum(hex){const v=parseInt(hex.slice(1),16);const r=(v>>16)&255,g=(v>>8)&255,b=v&255;return (0.299*r+0.587*g+0.114*b)/255;}
 function bookFaceOf(e){return e.face==="cover"||e.face==="spine"?e.face:(bookFace==="cover"?"cover":"spine");}
 function bookFaceIn(e){const s=e._d&&e._d.shape;if(s==="spine")return "spine";if(s==="cover"||s==="hardcover")return "cover";return bookFaceOf(e);}
+/* 책 쪽수(책 모양 종류에서 숫자 칸이 '쪽'일 때만). 없으면 0 */
+function bookPages(e){const c=catOf(e.cat);if(!isBookCat(c))return 0;const N=catNum(c);return N&&N.unit==="쪽"&&e.pages>0?Math.min(1500,e.pages):0;}
 function woodHTML(list,nm,W,o){
   o=o||{};const S=t=>o.sel&&o.sel.has(t)?" ssel":"";
-  const inner=W-24;const rows=[];let row=[],x=0,prevSp=false;
-  const close=()=>{if(prevSp){row.push('<span class="bookend" aria-hidden="true"></span>');x+=5;}row.used=x;rows.push(row);};
-  let curTok="";
-  const push=(html,w,isSp)=>{const gap=row.length?(isSp&&prevSp?2:8):0;if(row.length&&x+gap+w>inner){close();row=[];x=0;prevSp=false;}x+=(row.length?(isSp&&prevSp?2:8):0)+w;if(!isSp&&prevSp)row.push('<span class="bookend" aria-hidden="true"></span>');row.push(html);row.last=curTok;prevSp=isSp;};
-  list.forEach(e=>{
-    curTok=(e._prop?"p:":"e:")+e.id;
-    if(e._prop){const k=SZK[e.size||""]||1;const dm=PROP_DIM[e.kind]||[40,44];const w=Math.round(dm[0]*k),hh=Math.round(dm[1]*k);const t="p:"+e.id;
-      push('<button class="pobj'+S(t)+'" data-sid="'+esc(t)+'" aria-label="소품: '+esc(PROP_NAME[e.kind]||"")+'" style="width:'+w+'px;height:'+hh+'px">'+propSVG(e.kind,w,hh)+"</button>",w,false);return;}
+  const inner=W-24;
+  /* 1) 수집품마다 기본 폭과, 배율 f로 그리는 함수를 만든다 */
+  const items=list.map(e=>{
+    const tok=(e._prop?"p:":"e:")+e.id;
+    if(e._prop){const k=SZK[e.size||""]||1;const dm=PROP_DIM[e.kind]||[40,44];
+      return {tok,isSp:false,w:Math.round(dm[0]*k),mk:f=>{const w=Math.round(dm[0]*k*f),hh=Math.round(dm[1]*k*f);return '<button class="pobj'+S(tok)+'" data-sid="'+esc(tok)+'" aria-label="소품: '+esc(PROP_NAME[e.kind]||"")+'" style="width:'+w+'px;height:'+hh+'px">'+propSVG(e.kind,w,hh)+"</button>";}};}
     const sh=shapeIn(e);const rare=e.rating===5;const num=nm[e.id]||0;const lab=esc(nos(num)+" "+e.title);const k=SZK[e.size||""]||1;
-    const t="e:"+e.id;const dA=' data-id="'+esc(e.id)+'" data-sid="'+esc(t)+'"';const dc=designCls(e);
+    const dA=' data-id="'+esc(e.id)+'" data-sid="'+esc(tok)+'"';const dc=designCls(e);const pg=bookPages(e);
     if(sh==="book"&&bookFaceIn(e)==="spine"){
-      const n=hsh(e.id);const w=Math.round((24+n%10)*k);const hh=Math.round((108+(n>>3)%26)*k);
+      /* 책등 두께는 쪽수에 따라(얇은 책 ~ 두꺼운 책), 쪽수가 없으면 예전처럼 조금씩 다르게 */
+      const n=hsh(e.id);const bw=pg?16+22*Math.min(1,Math.sqrt(pg/900))+n%3:24+n%10;const bh=(pg?104+Math.min(14,pg/50):108)+(n>>3)%(pg?14:26);
       const col=(e._d&&e._d.color)||spineColor(e)||SPINE_COL[n%SPINE_COL.length];const fg=lum(col)>.6?"#1A1917":"#FFFFFF";
       const tex="tex"+((n>>5)%3);const hd=(e._d&&e._d.hide)||{};
-      push('<button class="sobj sp'+(rare?" rareo":"")+S(t)+dc+'"'+dA+' aria-label="'+lab+(rare?", 명예의 전당":"")+'"><span class="spine '+tex+(rare?" foil":"")+'" style="width:'+w+'px;height:'+hh+'px;background-color:'+col+';color:'+fg+'"><i class="bd"></i><span class="st">'+(hd.title?"":esc(e.title))+'</span><i class="bd"></i><span class="sno">'+(hd.no?"":String(num).padStart(3,"0"))+"</span>"+decoLayers(e)+"</span>"+(rare?'<span class="rib" aria-hidden="true"></span>':"")+"</button>",w,true);
-    }else if(sh==="book"){const w=Math.round(68*k);
-      push('<button class="sobj face'+(rare?" rareo":"")+S(t)+dc+'"'+dA+' aria-label="'+lab+'" style="width:'+w+'px">'+vis(e,w,Math.round(98*k))+(rare?'<span class="rib" aria-hidden="true"></span>':"")+"</button>",w,false);
-    }else{const bx=WOOD_BOX[sh]||[70,70];const w=Math.round(bx[0]*k);push('<button class="sobj'+(rare?" rareo":"")+S(t)+dc+'"'+dA+' aria-label="'+lab+'" style="width:'+w+'px">'+vis(e,w,Math.round(bx[1]*k))+"</button>",w,false);}
+      return {tok,isSp:true,w:Math.round(bw*k),mk:f=>'<button class="sobj sp'+(rare?" rareo":"")+S(tok)+dc+'"'+dA+' aria-label="'+lab+(rare?", 명예의 전당":"")+'"><span class="spine '+tex+(rare?" foil":"")+'" style="width:'+Math.round(bw*k*f)+'px;height:'+Math.round(bh*k*f)+'px;background-color:'+col+';color:'+fg+'"><i class="bd"></i><span class="st">'+(hd.title?"":esc(e.title))+'</span><i class="bd"></i><span class="sno">'+(hd.no?"":String(num).padStart(3,"0"))+"</span>"+decoLayers(e)+"</span>"+(rare?'<span class="rib" aria-hidden="true"></span>':"")+"</button>"};
+    }
+    if(sh==="book"){const pk=pg?.9+.2*Math.min(1,pg/700):1;const bw=68*k*pk,bh=98*k*pk;
+      return {tok,isSp:false,w:Math.round(bw),mk:f=>{const w=Math.round(bw*f);return '<button class="sobj face'+(rare?" rareo":"")+S(tok)+dc+'"'+dA+' aria-label="'+lab+'" style="width:'+w+'px">'+vis(e,w,Math.round(bh*f))+(rare?'<span class="rib" aria-hidden="true"></span>':"")+"</button>";}};}
+    const bx=WOOD_BOX[sh]||[70,70];
+    return {tok,isSp:false,w:Math.round(bx[0]*k),mk:f=>{const w=Math.round(bx[0]*k*f);return '<button class="sobj'+(rare?" rareo":"")+S(tok)+dc+'"'+dA+' aria-label="'+lab+'" style="width:'+w+'px">'+vis(e,w,Math.round(bx[1]*k*f))+"</button>";}};
   });
-  if(row.length)close();
-  if(o.deco===false&&!o.plan)return '<div class="shelfwall">'+rows.map(r=>'<div class="srow">'+r.join("")+'</div><div class="plank"></div>').join("")+"</div>";
+  /* 2) 줄 나누기: 채운 뒤 남은 자리가 넓어 다음 것을 조금 줄이면(86%까지) 들어가면 넣고,
+        아니면 남은 자리가 좁을 때 줄 전체를 조금 키워(116%까지) 꽉 채운다. 마지막 줄은 그대로 */
+  /* 칸 사이: 책등끼리 2, 책등 묶음 뒤 북엔드는 8+(9-4), 그 밖 8. 줄 끝 북엔드도 13 */
+  const gapOf=(a,b)=>a?(a.isSp&&b.isSp?2:a.isSp?21:8):0;const tail=r=>r.length&&r[r.length-1].isSp?13:0;
+  const rows=[];let i=0;
+  while(i<items.length){
+    const r=[];let gaps=0,ws=0;
+    while(i<items.length){const it=items[i];const g=gapOf(r[r.length-1],it);if(r.length&&gaps+g+ws+it.w+(it.isSp?13:0)>inner)break;gaps+=g;ws+=it.w;r.push(it);i++;}
+    let f=1;
+    if(i<items.length&&r.length){const nx=items[i];const g=gapOf(r[r.length-1],nx);const down=(inner-gaps-g-(nx.isSp?13:0)-4)/(ws+nx.w);
+      if(down>=.86){r.push(nx);i++;gaps+=g;ws+=nx.w;f=down;}
+      else{const up=(inner-gaps-tail(r)-4)/ws;if(up>1&&up<=1.16)f=up;}}
+    rows.push({r,f,used:gaps+ws*f+tail(r)});
+  }
+  /* 3) 그리기: 책등 묶음 끝에는 북엔드 */
+  const out=rows.map(({r,f,used})=>{const a=[];r.forEach((it,j)=>{const pv=r[j-1];if(pv&&pv.isSp&&!it.isSp)a.push('<span class="bookend" aria-hidden="true"></span>');a.push(it.mk(f));});
+    if(r.length&&r[r.length-1].isSp)a.push('<span class="bookend" aria-hidden="true"></span>');a.used=used;a.last=r.length?r[r.length-1].tok:"";return a;});
+  if(o.deco===false&&!o.plan)return '<div class="shelfwall">'+out.map(r=>'<div class="srow">'+r.join("")+'</div><div class="plank"></div>').join("")+"</div>";
   /* 빈자리 자동 소품. o.plan이 있으면 그리는 대신 어디에 무엇이 놓였는지 모아 준다(꾸미기에서 진짜 소품으로 바꿀 때) */
   const DECO=["plant","candle","bear","tulip","clock","frame","lamp","bookend"];
-  return '<div class="shelfwall">'+rows.map((r,ri)=>{
+  return '<div class="shelfwall">'+out.map((r,ri)=>{
     const left=inner-(r.used||0);let d="";const kinds=[];
     if(left>=46){const n=Math.min(left>=150?2:1,3);const seed=hsh((list[0]&&list[0].id||"")+ri);
       for(let k=0;k<n;k++){const kd=DECO[(seed+k*3)%DECO.length];const dm=PROP_DIM[kd];const f=Math.min(1.05,Math.max(.75,(left/(n+.4))/(dm[0]+10)));kinds.push({kind:kd,size:f<.9?"small":""});d+='<span class="deco'+(k===0?" first":"")+'" aria-hidden="true">'+propSVG(kd,Math.round(dm[0]*f),Math.round(dm[1]*f))+"</span>";}}
@@ -2131,8 +2156,7 @@ function woodHTML(list,nm,W,o){
       let sz="";if(need("")>left)sz="small";while(kinds.length&&need(sz)>left)kinds.pop();
       kinds.forEach(k=>{k.size=sz;});if(kinds.length)o.plan.push({after:r.last,kinds});}
     return '<div class="srow">'+r.join("")+d+'</div><div class="plank"></div>';}).join("")+"</div>";
-}
-/* 조명 갤러리: 시안(docs/mockups/shelf-real.html C)의 벽 배치를 그대로 되풀이한다.
+}/* 조명 갤러리: 시안(docs/mockups/shelf-real.html C)의 벽 배치를 그대로 되풀이한다.
    A 묶음(큰 세로 액자 + 오른쪽 가로 하나·작은 둘), B 묶음(작은 가로·정사각·넓은 가로). 좌표는 폭 340 기준, 두 묶음마다 좌우를 뒤집는다 */
 const GAL_A={h:176,s:[[24,4,118,160],[206,0,108,78],[212,94,44,58],[264,94,44,58]],c:[83,260]};
 const GAL_B={h:92,s:[[40,18,60,46],[116,4,70,70],[206,0,102,72]]};
